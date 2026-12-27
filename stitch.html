@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W047 · Follow the paper through a seam</title>
+<style>
+* {box-sizing:border-box}
+body {font:16px/1.42 system-ui,sans-serif; color:#111;background:#fff;margin:1.2rem auto;max-width:1230px;padding:0 1rem}
+header,nav,.tools {display:flex;flex-wrap:wrap;align-items:center;gap:.65rem 1.4rem}
+header {justify-content:space-between;border-bottom:2px solid;padding-bottom:.6rem}
+h1 {font:600 clamp(22px,3vw,34px) Georgia,serif;margin:0}
+p {margin:.75rem 0}
+small,footer {font-size:.83rem}
+button,select,input {font:inherit;accent-color:#111;color:inherit;vertical-align:middle;cursor:pointer;max-width:100%}
+select,button {padding:.35rem .52rem;background:white;border:1px solid;border-radius:4px}
+button:hover {background:#eee}
+nav {margin:1rem 0}.tools {margin:1rem 0 .3rem}
+nav label {display:flex;align-items:center;gap:.5rem}
+nav label:last-child {flex:auto}input[type=range]{flex:auto;min-width:80px;width:9rem}
+main {display:grid;gap:15px;grid-template-columns:repeat(3,minmax(0,1fr))}
+h2 {font:600 19px/1.25 Georgia,serif;margin:.55rem 0}
+canvas {display:block;width:100%;height:auto;margin-top:4px;aspect-ratio:1}
+.fabric {cursor:crosshair}
+output {font:13px ui-monospace,monospace;font-variant-numeric:tabular-nums;display:block;margin:.3rem 0;min-height:1.1rem}
+footer {border-top:1px solid;margin-top:1.3rem;padding:.9rem 0}
+a {color:inherit}
+@media(max-width:680px){main{display:block}article{padding:.25rem 0 .9rem}body{padding:0 .65rem}h2{margin-top:1rem}}
+</style>
+<header><h1>Follow the paper through a seam</h1><small>PHerc0139 &nbsp;/&nbsp; W047 &nbsp;/&nbsp; 9.362 µm</small></header>
+<p>Start on the lower edge and follow the fibres upwards. Select a point on any texture to locate the same grid vertex on all three surfaces. The lower panels follow the CT slice, with the surface in gold.</p>
+<nav>
+<select id="site" aria-label="Site"></select>
+<button id="reset">Recenter</button>
+<label>CT slice <b id="depth"></b><input type="range" min="-32" max="32" value="0" id="slice"></label>
+</nav>
+<div class="tools">
+<label><input id="show" type="checkbox" checked> Show mesh</label>
+<label><input id="ref" type="checkbox"> Compare VOLUTA T047 in cyan</label>
+<label><input id="offset" type="checkbox" checked> Sample both fits at +2 voxels</label>
+</div>
+<main></main>
+<p id="status" role="status"></p>
+<details><summary>How to compare these views</summary>
+<p>The registered mesh cuts across a gap at some locations. The middle fit favours this mesh at both edges. The last fit starts on the next M7 ridge at the upper edge. Both use the same inputs and solver. At touching layers the CT can support more than one path.</p>
+<p>Textures use the same grid coordinates, and share one contrast range at each site. The offset affects the two textures only. Mesh traces, selected XYZ and the TIFXYZ download always use the fitted geometry. Each CT frame spans 265 or 221 voxels. Slide through 65 slices to check whether an apparent crossing persists.</p>
+<p>One grid step is a quarter of a W047 cell. The small circle in a CT view marks a selected vertex only when its nearest integer Z matches the displayed slice. Texture windows extend beyond this slice range.</p></details>
+<footer>CT of Herculaneum Papyri by Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al. (2026), <a href="https://github.com/ScrollPrize/open-data">Vesuvius Challenge</a> and EduceLab. Comparison from <a href="https://github.com/AndreasHad04/pherc139-unrolled/tree/f213afe7e8ce8f6e6eb2b6037b82895b707b97ac">VOLUTA v1.1 by AndreasHad04</a>. Derived cuts, interpolation and annotations under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. <a href="https://github.com/sqa2022/rectobridge/blob/main/STITCH.md">Meshes and method</a>.</footer>
+<script>
+const sites=/*SITES*/;
+const id=s=>document.getElementById(s);
+const each=[0,1,2],titles=['Registered W047','Both ends anchored','Next ridge'];
+const size=780, make=(tag,root)=>root.appendChild(document.createElement(tag));
+for(const [index,row] of sites.entries())id('site').add(new Option('Site '+(index+1)+'  ·  '+row.center.join(', '),index));
+const panels=each.map(k=>{
+  const article=make('article',document.querySelector('main'));
+  make('h2',article).textContent=titles[k];
+  const fabric=make('canvas',article),xyz=make('output',article),cut=make('canvas',article);
+  fabric.className='fabric';cut.className='cut';
+  for(const c of [fabric,cut])c.height=c.width=size;
+  fabric.onclick=e=>{
+    const box=fabric.getBoundingClientRect();
+    const at=t=>Math.max(0,Math.min(count-1,Math.round((t*((count-1)*5+1)-.5)/5)));
+    selected=[at((e.clientY-box.y)/box.height),at((e.clientX-box.x)/box.width)];
+    id('slice').value=Math.round(node(k)[2])-row.center[2];
+    draw();
+  };
+  return {fabric,xyz,cut};
+});
+let row,count,selected,serial=0;
+const node=k=>row.nodes[k][selected[0]][selected[1]].map(v=>v/100);
+function reset(){
+  row=sites[+id('site').value];count=row.nodes[0].length;
+  selected=null;id('slice').value=0;draw();
+}
+function circle(ctx,x,y){
+  ctx.beginPath();ctx.arc(x,y,11,0,2*Math.PI);
+  for(const [color,w] of [['black',6],['white',3]]){
+    ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();
+  }
+}
+function trace(ctx,segments,scale,color){
+  ctx.beginPath();
+  const pos=x=>(x/100+.5)*scale;
+  for(let i=0;i<segments.length;i+=4){
+    ctx.moveTo(pos(segments[i]),pos(segments[i+1]));
+    ctx.lineTo(pos(segments[i+2]),pos(segments[i+3]));
+  }
+  ctx.lineCap='round';ctx.lineWidth=5;ctx.strokeStyle='#000a';ctx.stroke();
+  ctx.lineWidth=2.8;ctx.strokeStyle=color;ctx.stroke();
+}
+async function load(data){const im=new Image();im.src=data;await im.decode();return im}
+async function draw(){
+  const ticket=++serial,dz=+id('slice').value,z=row.center[2]+dz,index=32+dz;
+  id('depth').textContent=z;
+  const fields=id('offset').checked?[0,3,4]:each;
+  const [xy,...images]=await Promise.all([load(row.xy[index]),...fields.map(k=>load(row.textures[k]))]);
+  if(ticket!==serial)return;
+  const scale=size/xy.width,origin=(xy.width-1)/2;
+  for(const k of each){
+    const panel=panels[k],top=panel.fabric.getContext('2d'),ct=panel.cut.getContext('2d');
+    top.drawImage(images[k],0,0,size,size);ct.drawImage(xy,0,0,size,size);
+    if(id('show').checked)trace(ct,row.traces[k][index],scale,'#ffd657');
+    if(id('ref').checked)trace(ct,row.traces[3][index],scale,'#47f5fe');
+    panel.xyz.textContent='Select a texture point';
+    if(selected){
+      const p=node(k),toPixel=t=>(t*5+.5)*size/images[k].width;
+      circle(top,toPixel(selected[1]),toPixel(selected[0]));
+      panel.xyz.textContent='XYZ  '+p.map(v=>v.toFixed(2)).join('  ');
+      if(Math.round(p[2])===z)circle(ct,...p.slice(0,2).map((v,i)=>(v-row.center[i]+origin+.5)*scale));
+    }
+  }
+  const text=selected?'W047 row '+(24+(row.corner[0]+selected[0])/4)+', column '+(16+(row.corner[1]+selected[1])/4)+'. ':'';
+  const outside=selected&&each.every(k=>Math.abs(Math.round(node(k)[2])-row.center[2])>32);
+  id('status').textContent=text+(outside?'Selected vertices lie outside these 65 slices. ':'')+
+    'CT centered on XYZ '+row.center.slice(0,2).concat(z).join(', ')+'  ·  '+xy.width+' voxels across.';
+}
+for(const key of ['show','ref','offset','slice'])id(key).oninput=draw;
+id('site').onchange=reset;id('reset').onclick=reset;reset();
+</script></html>

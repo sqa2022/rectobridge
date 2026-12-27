@@ -2,6 +2,16 @@
 
 RectoBridge traces papyrus in a CT volume and exports TIFXYZ surfaces for Volume Cartographer. The tools run on a CPU.
 
+## Stay on the same sheet across a slip
+
+Look at the dark gap in the lower left image. The gold trace leaves the paper. Anchoring both ends of the trace keeps the error in place. Allowing the upper edge to move one ridge over follows the paper around the bend.
+
+**[Inspect three locations offline](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/stitch.html)** · **[Download the TIFXYZ surfaces](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/stitch-vc3d.zip)** · [Repair a different slip](STITCH.md)
+
+![The same W047 texture window and CT plane before and after repair, compared with VOLUTA](results/stitch-start.jpg)
+
+We followed the [seam reported on W044–W049](https://github.com/ScrollPrize/villa/issues/3076#issuecomment-8041655375) with a fit to the M7 mask. On five distinct windows, **405,264 of 513,477 vertices (78.93%)** lie within three voxels of the corresponding VOLUTA turn, up from **44.84%** on the original surfaces and **51.61%** with both ends anchored. [Full table, raw CT check and overlap](STITCH.md#six-windows).
+
 ## Follow a sheet without a seed
 
 **[Download 41 TIFXYZ patches](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/radial-vc3d.zip)** · **[Inspect the fibres and XY cuts offline](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/radial.html)** · [Benchmark, all meshes and reproduction](RADIAL.md)

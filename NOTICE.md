@@ -1,5 +1,9 @@
 # Data credits
 
+## Sheet repair
+
+The six W044–W049 windows in `results/stitch*` use the PHerc0139 20250728140407 scan, M7 prediction and t2 registrations credited under [Radial tracing](#radial-tracing), and the same VOLUTA v1.1 source, authors and licence. The meshes, viewer, pictures and measurements use [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). We subdivided the registrations, estimated normal displacements, extracted patches based on agreement with marked VOLUTA faces, sampled the CT and annotated cross-sections. We used the locations reported by [daskaersan and AndreasHad04](https://github.com/ScrollPrize/villa/issues/3076#issuecomment-8041655375). The code is MIT licensed.
+
 ## Branch desk
 
 The derived branch measurements and annotated cuts in `results/fork*` use [Vesuvius Challenge open data](https://github.com/ScrollPrize/open-data#license) under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). CT scans of Herculaneum Papyri by Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al. (2026). PHerc0139 20260102150214 and PHerc1451 20260319101107, 2.399 µm series, downsampled levels 1 and 2. Changes include local cuts, interpolation, intensity scaling, traces, comparison tables and a review interface.
