@@ -1,10 +1,22 @@
 # RectoBridge
 
-RectoBridge traces papyrus in a CT volume and exports a TIFXYZ surface for Volume Cartographer. Start from a sparse grid across a winding, an approved edge or a single point. Both solvers run on a CPU.
+RectoBridge traces papyrus in a CT volume and exports TIFXYZ surfaces for Volume Cartographer. The tools run on a CPU.
 
-**[Download four fitted windings and their controls](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/PHerc0139-w056-w059.zip)** · [Inspect the CT](WINDINGS.md) · [Reproduce the results](WINDINGS.md#replay-the-four-windings)
+## Find the next sheet
+
+Give the model one traced winding. It samples the public m7 surface prediction and proposes patches on the next winding, **without any points on the target**. Open the patches in VC3D to inspect them before growing a larger surface.
+
+**[Try the model offline](ADJACENT.md#run-the-example)** · [Download the interactive CT comparison](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/crossings.html) · [Get the training and test data](crossings/) · [Download 19 pairs of review meshes](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/review-patches.zip)
+
+On PHerc0139 the model found the next sheet within two voxels more often than following the first ridge on **all 19 held-out pairs**. Across 1,948,873 attempts, the share rose from **49.39% to 55.60%**. On verifiable rays, errors larger than six voxels fell from **21.82% to 13.76%**.
+
+![Textures and registered XY cuts on three pairs. Each model proposal sits between the first-ridge baseline and the reference.](results/next-xy.png)
+
+The conservative export retains **141.67 cm²** of source footprint. Of the 460,016 exported vertices, **78.85%** lie within two voxels of a reference hit. These are candidate meshes evaluated against existing traces. [Inspect the measurements, including a masked region and a two-step walk](ADJACENT.md).
 
 ## Four windings with one control in 64
+
+**[Download four fitted windings and their controls](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/PHerc0139-w056-w059.zip)** · [Inspect the CT](WINDINGS.md) · [Reproduce the results](WINDINGS.md#replay-the-four-windings)
 
 We sampled every eighth row and column of four PHerc0139 traces and hid the rest. Starting from those **9,342 points**, the solver follows the repeating layers in the public m7 surface prediction. The fitted grids cover **210.18 cm²** of previously traced papyrus. Across 563,733 withheld positions, mean 3D error fell from **5.43 to 2.61 voxels** relative to cubic interpolation through the same points.
 
@@ -148,5 +160,6 @@ For irregular holes, 16 real PHerc0800 outlines were replayed on 5,537 complete 
 
 ## Credit and data terms
 
-- [MIT](LICENSE) for the code and fitted geometric weights. The training grids, example coordinates and mesh review data derive from [ATLAS-15k](https://huggingface.co/datasets/Qualzz20/ATLAS-15k) by Samir Lerognon (Qualzz20), MIT. See [credits](NOTICE.md).
+- [MIT](LICENSE) for the software. The original gap-repair grids, example coordinates and mesh review data derive from [ATLAS-15k](https://huggingface.co/datasets/Qualzz20/ATLAS-15k) by Samir Lerognon (Qualzz20), MIT. See [credits](NOTICE.md).
+- The PHerc0139 crossing dataset, step model, example, derived meshes and images follow [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Segment identifiers and credits are in [NOTICE.md](NOTICE.md).
 - The CT comparisons, screenshot and CT views in the gallery are adapted from [Vesuvius Challenge open data](https://github.com/ScrollPrize/open-data) by Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al. (2026), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). These images use that same license. CT volumes remain at the original archive.

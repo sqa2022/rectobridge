@@ -6,3 +6,4 @@ numcodecs>=0.14
 urllib3>=2.2
 pyarrow>=18
 Pillow>=11
+PyYAML>=6.0
