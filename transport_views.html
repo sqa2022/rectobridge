@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tracing a sheet in PHerc0139</title>
+<style>
+*{box-sizing:border-box}
+body{margin:2% auto;padding:0 2%;max-width:1490px;color:#161616;background:white;font:16px/1.5 system-ui,sans-serif}
+a{color:inherit} h1{font:600 clamp(23px,3.2vw,36px) Georgia,serif;margin:0} h2{font-size:clamp(13px,1.5vw,19px);margin:0 0 7px}
+p{max-width:78ch;margin:.6em 0 1em} nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-block:1px solid;padding:12px 0}
+select,button{background:white;border:1px solid #333;border-radius:4px;font:inherit;padding:4px 9px;color:inherit}
+button,label,input,select{cursor:pointer;accent-color:black} label{display:inline-flex;align-items:center;gap:6px}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(3px,1.1vw,18px);margin-top:18px}
+article{min-width:0}img,canvas{display:block;width:100%;margin:0 0 8px} canvas{background:#eee;aspect-ratio:201/129}
+footer{border-top:1px solid;padding:12px 0;margin-top:18px;font-size:14px}
+small,output{font-variant-numeric:tabular-nums} small{display:block;overflow-wrap:anywhere}
+@media(max-width:680px){body{font-size:14px}nav{gap:8px} h2 span{display:block} section{overflow:auto;grid-template-columns:repeat(3,minmax(216px,1fr))}}
+</style>
+<h1>Tracing one sheet through a fold</h1>
+<p>PHerc0139, four windings and twelve sites. Each column pairs a surface texture with the same axial CT slice. Move through the stack to see where a trace crosses to the next sheet.</p>
+<nav>
+<label>Site <select id="sites"></select></label>
+<button id="next" type="button">Next site</button>
+<label>Crop <select id="crop"><option value="gap">Largest disagreement</option><option value="center">Centre of request</option></select></label>
+<label>CT slice <input type="range" id="level" min="0" max="8" value="4"><output id="depth"></output></label>
+<label><input type="checkbox" id="over" checked> Show traces</label>
+<label><input type="checkbox" id="compare"> Add reference in white</label>
+</nav>
+<section>
+<article><h2>Papyrus Front <span></span></h2><img alt="Papyrus Front surface"><canvas width="804" height="516"></canvas></article>
+<article><h2>RectoBridge <span></span></h2><img alt="RectoBridge surface"><canvas width="804" height="516"></canvas></article>
+<article><h2>Reference <span></span></h2><img alt="Reference surface"><canvas width="804" height="516"></canvas></article>
+</section>
+<small id="key"></small>
+<p>The largest one-sided request at each site, with both methods stopped at the requested boundary. Each score covers the full request. Compare its centre with the patch where the two estimates differ most along the normal. Both crops use a shared intensity window across methods. The gold line intersects the mesh at the indicated scan depth. The CT window stays fixed to the reference.</p>
+<footer>RectoBridge · <a href="https://github.com/sqa2022/rectobridge/blob/main/TRANSPORT.md">Method and data</a> · <a href="https://github.com/phantom755/papyrus-front">Papyrus Front</a> · <a href="https://github.com/nestorvfx/RectoLocalScrollSolvers">Benchmark</a><br>
+CT and reference traces adapted from Giorgio Angelotti et al. and the Vesuvius Challenge team, 2026. PHerc0139, 20250728140407, resampled, contrast adjusted and annotated. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</footer>
+<script>
+const panels=/*PANELS*/;
+const get=id=>document.getElementById(id);
+const sites=get('sites'), level=get('level');
+const data=x=>'data:image/webp;base64,'+x;
+panels.forEach((p,i)=>sites.add(new Option(p.site,i)));
+let version=0;
+function current(){
+  const item=panels[+sites.value];
+  return {...item,...item[get('crop').value]};
+}
+function paint(){
+  const row=current(), z=+level.value, id=++version;
+  get('depth').textContent='z '+(row.lo[2]+2*z);
+  const slab=new Image();
+  slab.onload=()=>{
+    if(version!==id)return;
+    document.querySelectorAll('canvas').forEach((canvas,j)=>{
+      const c=canvas.getContext('2d');
+      c.drawImage(slab,0,0,804,516);
+      function layer(index,color,lineWidth){
+        c.beginPath();
+        for(const [[x,y],[a,b]] of row.lines[z][index]){
+          c.moveTo(x*4+2,y*4+2);
+          c.lineTo(a*4+2,b*4+2);
+        }
+        c.lineWidth=lineWidth;
+        c.strokeStyle=color;
+        c.lineCap="round";
+        c.stroke();
+      }
+      if(get('compare').checked&&j<2)layer(2,'white',6);
+      if(get('over').checked)layer(j,'#ffcd38',3.5);
+    });
+  };
+  slab.src=data(row.ct[z]);
+}
+function show(){
+  const r=current();
+  document.querySelectorAll('article').forEach((a,j)=>{
+    a.querySelector('img').src=data(r.texture[j]);
+    a.querySelector('span').textContent=j<2?r.scores[j].toFixed(2):'';
+  });
+  get('key').textContent=r.key+' · '+r.n+' × '+r.n+' requested cells · '+r.width+' × '+r.width+' vertices shown · XY origin ('+r.lo.slice(0,2).join(', ')+') · 9.362 µm/voxel';
+  paint();
+}
+sites.onchange=get('crop').onchange=show;
+get('next').onclick=()=>{sites.selectedIndex=(sites.selectedIndex+1)%panels.length;show()};
+level.oninput=get('over').onchange=get('compare').onchange=paint;
+show();
+</script>
+</html>

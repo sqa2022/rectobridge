@@ -7,7 +7,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import numpy as np
 import torch
 
-from recenter import load, reconstruct
+import recenter
+import transport
 from repair import read_mesh, write_mesh
 from ripple import Surface
 from tracer import mask
@@ -25,18 +26,22 @@ INPUTS = (
 )
 
 
-def trace(folder, volume, model):
+def trace(folder, volume, model, slopes=False):
     g, meta = read_mesh(folder / "sheet.tifxyz", native=False)
     known, area = mask(folder / "known.png"), mask(folder / "area.png")
     np.testing.assert_array_equal(g[..., 2] > 0, known)
-    q = reconstruct(volume, g, known, area, 1 / meta["scale"][0], model)
+    pitch = 1 / meta["scale"][0]
+    if slopes:
+        q = transport.trace(volume, model, g, known, area, pitch)
+    else:
+        q = recenter.reconstruct(volume, g, known, area, pitch, model)
     np.testing.assert_array_equal(q[known], g[known])
     np.testing.assert_array_equal(q[..., 2] > 0, known | area)
     return q, meta
 
 
 def build(root, source, archive):
-    model = load()
+    model = recenter.load()
     files = {"origin.txt", ".zarray"}
     read = source.block
 
@@ -56,7 +61,7 @@ def build(root, source, archive):
             package.write(source.cache / entry, f"m7/{entry}")
 
 
-def replay(root, dest):
+def replay(root, dest, slopes=False):
     cache = root / "m7"
     for f in ("origin.txt", ".zarray"):
         if not (cache / f).is_file():
@@ -70,10 +75,10 @@ def replay(root, dest):
         return read(z, y, x)
 
     volume.block = local
-    model = load()
+    model = transport.load() if slopes else recenter.load()
     for name in CASES:
         folder = root / name
-        q, meta = trace(folder, volume, model)
+        q, meta = trace(folder, volume, model, slopes)
         target = dest / (name + ".tifxyz")
         write_mesh(target, q, meta, scale=meta["scale"][0])
         check, _ = read_mesh(target, native=False)
@@ -91,14 +96,18 @@ def main():
     parser.add_argument(
         "output", type=Path, help="Destination for meshes or a fresh ZIP with --build"
     )
-    parser.add_argument("--build", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--build", action="store_true")
+    mode.add_argument(
+        "--transport", action="store_true", help="Replay with the slope model"
+    )
     parser.add_argument("--cache", type=Path, default=Path("m7"))
     args = parser.parse_args()
     torch.set_num_threads(1)
     if args.build:
         build(args.folder, Surface(args.cache), args.output)
     else:
-        replay(args.folder, args.output)
+        replay(args.folder, args.output, args.transport)
 
 
 if __name__ == "__main__":

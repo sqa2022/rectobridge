@@ -2,6 +2,14 @@
 
 RectoBridge traces papyrus in a CT volume and exports TIFXYZ surfaces for Volume Cartographer. The tools run on a CPU.
 
+## Follow a sheet through a fold
+
+The [slope model](TRANSPORT.md) predicts how far a ridge rises between pairs of points. A single solve fits those differences while keeping every approved point fixed. Give it a traced edge or the rim of a gap.
+
+**[Trace two examples offline](TRANSPORT.md#run-the-example)** · [Compare twelve sites in native CT](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/transport.html) · [144 new requests](results/transport-paired.csv) · [80 public requests](results/transport-public.csv)
+
+On eight additional PHerc0139 windings, RectoBridge scored **84.11** against **82.38** for Papyrus Front with both methods limited to the requested cells. The biggest difference was on one-sided growth, **79.05 vs 75.66**. Enclosed gaps were tied. On the public benchmark, allowing each method its usual margin gave **90.59 vs 89.41**. [See the paired comparisons and where the methods fail](TRANSPORT.md).
+
 ## Find the next sheet
 
 Give the model one traced winding. It samples the public m7 surface prediction and proposes patches on the next winding, **without any points on the target**. Open the patches in VC3D to inspect them before growing a larger surface.
@@ -26,7 +34,7 @@ We sampled every eighth row and column of four PHerc0139 traces and hid the rest
 
 In W056, the orange line follows a neighbouring sheet. The phase fit in cyan recovers the traced layer. [Compare 21 consecutive XY cuts for each winding](WINDINGS.md#inspect-the-fits).
 
-## Extend a traced edge
+## Earlier edge model
 
 **[Try two W059 extensions offline](WINDINGS.md#two-requests-at-one-site)** · [Download the inputs](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/extension.zip) · [Compare all 80 public cases](results/recenter-requests.csv) · [Check 54 more requests](results/recenter-transfer.csv)
 
