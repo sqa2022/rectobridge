@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>RectoBridge · Candidate sheets in PHerc0139</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:1rem 2rem;max-width:1280px;color:#171717;font:16px/1.45 system-ui,sans-serif}
+header,section,details{border-top:1px solid #b7b7b7;padding:1rem 0}header{border:0}h1,h2,p,figure{margin:0 0 .6rem}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.035em}h2{font-size:1.25rem}
+small,figcaption,.note{color:#494949;font-size:14px}summary{cursor:pointer}
+label,select,input,button{font:inherit;color:inherit}select,button,input[type=text]{background:white;border:1px solid #999;border-radius:4px;padding:.4rem;max-width:100%}
+button{cursor:pointer;padding:.4rem .8rem}button:hover{background:#eee}input[type=range]{width:11em;max-width:52vw;accent-color:black}
+input[type=checkbox]{accent-color:black}select{min-height:2.25rem}.bar{display:flex;align-items:center;gap:.55rem .9rem;flex-wrap:wrap;margin-bottom:.8rem}
+.split,.pair{display:grid;grid-template-columns:1.12fr 1fr;gap:1.5rem}
+.pair{grid-template-columns:1fr 1fr;gap:.8rem}canvas{width:100%;display:block;background:#f7f7f7;outline-offset:3px}
+#map{cursor:crosshair}figcaption{padding-top:.35rem}#readout{margin:0 0 .4rem}
+.code,#point,#zLabel{font:15px/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+#point{font-size:1.1rem;width:18em}#marks{display:grid;grid-template-columns:1fr min-content;gap:.35rem;padding:.7rem 0}
+#marks span:nth-child(even){font-variant-numeric:tabular-nums}i{display:inline-block;width:.72em;height:.72em;margin-right:.6em}
+#textures img{width:100%;display:block;object-fit:contain;max-height:36rem}#textures{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+#textures[hidden]{display:none}#textureTitle{margin:0 0 .5rem}#credit{white-space:pre-wrap;overflow-wrap:anywhere}#which{min-height:1.5rem}
+@media(max-width:760px){body{padding:.65rem}.split,.pair{grid-template-columns:minmax(0,1fr);gap:.5rem}.bar{gap:.55rem}select{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+<small>RectoBridge &nbsp; / &nbsp; PHerc0139 &nbsp; / &nbsp; 20250728140407</small>
+<h1>Candidate sheets between registered windings</h1>
+<p id="summary"></p>
+<p class="note">Each file holds one local layer. The grid follows the lower registration. Gaps in the drawing mark places excluded from the export. All coordinates are in the original 9.362 µm scan.</p>
+</header>
+<section>
+<div class="bar">
+<label for="chart">Chart</label><select id="chart"></select>
+<label for="patch">Patch</label><select id="patch"></select>
+<button id="outlier">Inspect the 8.83 voxel difference</button>
+</div>
+<div class="split">
+<figure>
+<canvas width="928" height="726" id="map" aria-label="Select an exported point on the grid" tabindex="0"></canvas>
+<figcaption>Click a point to read XYZ. Use ← and → on the map to step through vertices. The crosshair follows the selection.</figcaption>
+</figure>
+<div>
+<div class="code" id="file"></div><p id="size" class="note"></p>
+<p id="readout"></p>
+<div class="bar"><input id="point" aria-label="XYZ in full-resolution scan voxels" type="text" readonly><button id="copy">Select XYZ</button></div>
+<p id="which"></p>
+<h2>Comparison with VOLUTA</h2>
+<div id="marks"></div>
+<button id="conflict">Next count difference</button>
+<p id="diff" role="status" class="note"></p>
+<p class="note">The comparison requires two unique matching anchors and an unbroken sequence of turns marked as read. The other mesh has errors of its own. A grey point has no qualifying comparison.</p>
+</div>
+</div>
+</section>
+<section>
+<h2>Registered XY sections</h2>
+<div class="bar"><label for="example">Scan window</label><select id="example"></select><button id="locate">Locate on map</button></div>
+<div class="bar">
+<label><input id="draw" type="checkbox" checked> Traces</label>
+<label><input id="anchors" type="checkbox" checked> Anchors</label>
+<label for="z">Slice</label><input id="z" type="range" min="0" max="16" value="8"><output id="zLabel" for="z"></output>
+</div>
+<div class="pair">
+<figure><canvas id="baseline" aria-label="Scroll Between in axial CT"></canvas><figcaption>Scroll Between with the same number of layers</figcaption></figure>
+<figure><canvas id="local" aria-label="Exported RectoBridge patches in axial CT"></canvas><figcaption>RectoBridge after screening</figcaption></figure>
+</div>
+<p class="note" id="aim"></p>
+<p class="note">White lines show the bounding surfaces, blue the first intervening sheet and orange the second. Press H to hide or show all lines. Use ← and → to move through depth.</p>
+<p id="textureTitle"></p><div id="textures"></div>
+</section>
+<details><summary>Data, methods and licences</summary><p id="credit"></p></details>
+<script>
+"use strict";
+const [charts, samples] = __RESULTS__;
+const $ = id => document.getElementById(id);
+$("credit").textContent = __CREDIT__;
+const palette = ["#999999","#c67b00","#157469","#4465b6","#be1751"];
+const labels = ["No comparison", "Different layer count", "Same count, within 2 voxels", "Same count, over 2 to 8", "Same count, over 8"];
+const number = v => v.toLocaleString("en-US"), wind = n => "W"+String(n).padStart(3,"0");
+const pair = a => wind(a)+"–"+wind(a+1), rowSize = 7;
+let chart, pts, indices, point, zoom, generation = 0;
+function add(node, name, value) { node.add(new Option(name,String(value))); }
+charts.forEach((c,i) => add($("chart"), pair(c.a)+" · layer "+c.j+" of "+c.k+" · "+c.area.toFixed(3)+" cm²",i));
+$("summary").textContent = charts.length+" charts across "+ new Set(charts.map(c=>c.a)).size+" intervals, "+
+    number(charts.reduce((s,c)=>s+c.n,0))+" vertices and "+charts.reduce((s,c)=>s+c.area,0).toFixed(2)+" cm² for review.";
+function read(c) {
+    const bytes = Uint8Array.from(atob(c.data), v=>v.charCodeAt(0));
+    const data = new DataView(bytes.buffer);
+    return Array.from({length:c.n},(_,i)=> Array.from({length:rowSize},(_,j)=>data.getUint16((i*rowSize+j)*2,true)));
+}
+function openChart(index) {
+    $("chart").value=index; chart=charts[index]; pts=read(chart);
+    $("file").textContent=chart.name;
+    $("size").textContent=number(chart.n)+" vertices · "+chart.area.toFixed(3)+" cm² · "+chart.h+" × "+chart.w+" grid";
+    const tally=new Map(), count=[0,0,0,0,0];
+    for (const p of pts) { tally.set(p[6],(tally.get(p[6])||0)+1); count[p[5]]++; }
+    $("patch").replaceChildren(); add($("patch"), "Whole chart",0);
+    [...tally].sort((a,b)=>b[1]-a[1]).forEach(([k,n])=>add($("patch"),"#"+k+" · "+number(n)+" vertices",k));
+    $("marks").replaceChildren();
+    labels.forEach((s,i)=>{
+        const label=document.createElement("span"), value=document.createElement("span"), dot=document.createElement("i");
+        dot.style.background=palette[i];label.append(dot,s);value.textContent=number(count[i]);$("marks").append(label,value);
+    });
+    $("conflict").disabled=!count[1];$("diff").textContent="";
+    choosePatch();
+}
+function choosePatch() {
+    const group=+$("patch").value;
+    indices=pts.map((_,i)=>i).filter(i=>!group||pts[i][6]===group);
+    let l=0,t=0,r=chart.w-1,b=chart.h-1;
+    if (group) {
+        l=chart.w;t=chart.h;r=0;b=0;
+        for(const i of indices) {
+            const [y,x]=pts[i];
+            l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);
+        }
+    }
+    const scale=Math.min(880/(r-l+1),682/(b-t+1));
+    zoom = {s:scale,x:464-scale*(l+r)/2,y:363-scale*(t+b)/2};
+    select(indices[Math.floor(indices.length/2)]);
+}
+function select(i) {
+    point=i;
+    const p=pts[i], {s,x,y}=zoom, ctx=$("map").getContext("2d");
+    ctx.clearRect(0,0,928,726);
+    const box=Math.max(2,Math.ceil(s));
+    for (const j of indices) {
+        const q=pts[j];ctx.fillStyle=palette[q[5]];
+        ctx.fillRect(Math.round(x+s*q[1]-box*.5),Math.round(y+s*q[0]-box*.5),box,box);
+    }
+    const u=x+s*p[1], v=y+s*p[0];
+    ctx.beginPath();ctx.moveTo(u-16,v);ctx.lineTo(u+16,v);ctx.moveTo(u,v-16);ctx.lineTo(u,v+16);
+    ctx.lineWidth=6;ctx.strokeStyle="white";ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle="black";ctx.stroke();
+    $("point").value=p.slice(2,5).map(a=>a/4).join(" ");
+    $("readout").textContent="Patch "+p[6]+" · row "+p[0]+", column "+p[1]+" · XYZ in voxels";
+    $("which").textContent=labels[p[5]];
+}
+function locate(i) { $("patch").value=pts[i][6];choosePatch();select(i); }
+$("chart").onchange=()=>openChart(+$("chart").value);$("patch").onchange=choosePatch;
+$("copy").onclick=()=>{ $("point").focus();$("point").select(); };
+$("map").onclick=e=>{
+    const rect=e.target.getBoundingClientRect();
+    const x=((e.clientX-rect.left)*928/rect.width-zoom.x)/zoom.s;
+    const y=((e.clientY-rect.top)*726/rect.height-zoom.y)/zoom.s;
+    let nearest=Infinity, pick=0;
+    for (const i of indices){
+        const d=(pts[i][0]-y)**2+(pts[i][1]-x)**2;
+        if (d<nearest){nearest=d;pick=i;}
+    }
+    select(pick);
+};
+$("conflict").onclick=()=>{
+    for(let j=1;j<=pts.length;j++){
+        const i=(point+j)%pts.length;
+        if(pts[i][5]===1){locate(i);$("diff").textContent="Showing the next difference across the chart.";break;}
+    }
+};
+function scan() { return samples[+$("example").value]; }
+function onMap(){
+    const s=scan();openChart(charts.findIndex(c=>c.a===s.a&&c.k===s.k&&c.j===1));
+    locate(pts.findIndex(p=>p[0]===s.y&&p[1]===s.x));
+}
+$("locate").onclick=()=>{onMap();$("chart").scrollIntoView({block:"start"});};
+samples.forEach((s,i)=>add($("example"),pair(s.a)+" · "+(s.radius===0?"8.83 voxel difference":s.k===1?"one sheet":"two sheets"),i));
+function show() {
+    const ticket=++generation, s=scan(), z=+$("z").value;
+    $("zLabel").textContent="Z "+(s.origin[2]+z);
+    const image=new Image();
+    image.onload=()=>{
+        if(ticket!==generation)return;
+        ["baseline","local"].forEach((id,m)=>{
+            const el=$(id), ctx=el.getContext("2d"), mag=6;
+            el.width=image.width*mag;el.height=image.height*mag;ctx.scale(mag,mag);
+            ctx.drawImage(image,0,0);
+            const path=(slot,color,weight)=>{
+                ctx.strokeStyle=color; ctx.lineWidth=weight; ctx.lineCap="round";ctx.beginPath();
+                for(const [a,b] of s.lines[z][slot]){ctx.moveTo(a[0]+.5,a[1]+.5);ctx.lineTo(b[0]+.5,b[1]+.5);}
+                ctx.stroke();
+            };
+            if ($("anchors").checked){path(2*s.k,"white",.5);path(2*s.k+1,"white",.5);}
+            if ($("draw").checked){path(m*s.k,"#009eff",.87);if(s.k===2)path(m*s.k+1,"#ef7b16",.87);}
+        });
+    };
+    image.src=s.images[z];
+}
+function change(){
+    const s=scan(); $("z").value=8;
+    $("aim").textContent="Selected vertex "+s.pt.join(", ")+" · XY origin "+s.origin.slice(0,2).join(", ")+
+        (s.radius===0?". The selected vertex is near the upper left of this crop.":".");
+    $("textures").hidden=!s.tex.length;
+    $("textureTitle").textContent=s.tex.length?"Surface textures at the same location, "+(s.radius*2*20.5*.009362).toFixed(2)+" mm across":"";
+    $("textures").replaceChildren();
+    for(let i=0;i<s.k&&s.tex.length;i++)for(let j=0;j<2;j++){
+        const fig=document.createElement("figure"), caption=document.createElement("figcaption"), img=new Image();
+        caption.textContent=(j?"RectoBridge":"Scroll Between")+" · layer "+(i+1);
+        img.src=s.tex[j*s.k+i];img.alt=caption.textContent+" surface texture";fig.append(img,caption);$("textures").append(fig);
+    }
+    show();
+}
+$("example").onchange=change; $("z").oninput=show;$("draw").onchange=show;$("anchors").onchange=show;
+$("outlier").onclick=()=>{$("example").value=samples.findIndex(s=>s.radius===0);change();onMap();};
+document.addEventListener("keydown",e=>{
+    if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches("input,select"))return;
+    if(e.key.toLowerCase()==="h"){$("anchors").checked=$("draw").checked=!($("anchors").checked||$("draw").checked);show();}
+    if(!["ArrowLeft","ArrowRight"].includes(e.key))return;
+    e.preventDefault();const move=e.key==="ArrowLeft"?-1:1;
+    if (e.target===$("map")) select(indices[(indices.indexOf(point)+move+indices.length)%indices.length]);
+    else {$("z").value=+$("z").value+move;show();}
+});
+openChart(0);change();
+</script>
+</body>
+</html>

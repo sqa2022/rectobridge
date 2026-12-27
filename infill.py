@@ -112,11 +112,7 @@ def position(p, width):
     return z, confidence
 
 
-@torch.inference_mode()
-def predict(net, x, width, k=None, *, count_only=False):
-    """Average count logits across valid rays and both depth orientations."""
-    if k is not None and k not in (0, 1, 2, 3):
-        raise ValueError("Choose zero through three sheets")
+def encode(net, x, width, count_only):
     forward = torch.from_numpy(x).permute(2, 0, 1)[None]
     mask = forward[0, 82] > 0
     if not mask.any() or mask.sum().item() != len(width):
@@ -126,10 +122,19 @@ def predict(net, x, width, k=None, *, count_only=False):
     scores = []
     for view in (forward, backward):
         code, logits = net.embed(view)
-        scores.append(logits[0, :, mask].mean(1))
+        scores.append(logits[0, :, mask])
         if not count_only:
             embeddings.append(code)
-    votes = torch.stack(scores).mean(0).softmax(0).numpy()
+    return mask, embeddings, scores
+
+
+@torch.inference_mode()
+def predict(net, x, width, k=None, *, count_only=False):
+    """Average count logits across valid rays and both depth orientations."""
+    if k is not None and k not in (0, 1, 2, 3):
+        raise ValueError("Choose zero through three sheets")
+    mask, embeddings, scores = encode(net, x, width, count_only)
+    votes = torch.stack([s.mean(1) for s in scores]).mean(0).softmax(0).numpy()
     if k is None:
         k = int(votes.argmax())
     if k == 0 or count_only:
@@ -143,3 +148,32 @@ def predict(net, x, width, k=None, *, count_only=False):
         part = dist[:, :, mask].permute(2, 0, 1)
         p = part if p is None else p + part
     return votes, *position((p * 0.5).numpy(), width)
+
+
+@torch.inference_mode()
+def local_fit(net, x, width):
+    """Choose a count on each ray. Unoccupied slots have NaN depth and zero mass."""
+    if net.training:
+        raise ValueError("Use an evaluation model for per-ray fitting")
+    mask, codes, scores = encode(net, x, width, False)
+    votes = torch.stack(scores).mean(0).T.softmax(1)
+    count = votes.argmax(1)
+    z = np.full((len(width), 3), np.nan)
+    quality = np.zeros_like(z)
+    # Spatial context is already in the embedding. Only the pointwise head
+    # depends on k, so it can run on a compact row of rays with the same count.
+    features = [code[:, :, mask] for code in codes]
+    for k in (1, 2, 3):
+        take = count == k
+        if not take.any():
+            continue
+        distributions = []
+        for t in features:
+            dist = net.slots(t[:, :, None, take], torch.tensor([k]))
+            distributions.append(dist[0, :k, :, 0].softmax(1))
+        mean = (distributions[0] + distributions[1].flip((0, 1))) * 0.5
+        select = take.numpy()
+        z[select, :k], quality[select, :k] = position(
+            mean.permute(2, 0, 1).numpy(), width[select]
+        )
+    return votes.numpy(), z, quality

@@ -1,6 +1,8 @@
 # How many sheets are missing?
 
-Two surface registrations can have consecutive names and still enclose a sheet of papyrus. [Scroll Between](https://github.com/HTC682/scroll-between/tree/98a732025d8cf91cda78d758638b38d2959a72ac) identified a possible gap between W046 and W047 of PHerc0139. We asked whether a model given just the bracket geometry and the m7 profiles could flag such gaps and place the missing surfaces.
+This page covers a single count for each pair of meshes. The [local solver](GAPS.md) also handles a changing number of sheets and includes a review map for all 36 adjacent intervals.
+
+Two surface registrations can have consecutive names and still enclose a sheet of papyrus. In PHerc0139, W046 largely repeats W045. The [earlier report by nerln](https://github.com/ScrollPrize/villa/issues/1547) and [axial checks by mrluker](https://github.com/ScrollPrize/villa/issues/3076) document the problem and the gap before W047. We asked whether a model given just the bracket geometry and the m7 profiles could flag such gaps and place the missing surfaces.
 
 [Download the W046–047 candidate](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/infill-w046.zip) · [Inspect the CT offline](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/infill.html) · [Layer counts](results/infill-count.csv) · [Depth comparisons](results/infill.csv)
 
@@ -15,7 +17,7 @@ python brackets.py fit results/bracket-46-47.npz proposal
 
 The input contains 97,398 rays, their positions in the lower chart and packed m7 samples. The model gave one intervening sheet the highest score (0.832). The resulting TIFXYZ surface has **73,013 vertices, 67,695 complete quads and 25.67 cm²** after screening. Open it in VC3D with PHerc0139 scan 20250728140407. For the full fit, including uncertain areas, choose a fresh directory and add `--threshold 0`.
 
-This sheet has no intermediate registration to verify it against. The area describes the proposal. The first window in the [offline atlas](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/infill.html) shows equal spacing, Scroll Between and the learned fit. Move through z with the arrow keys and press H to inspect the underlying CT.
+This sheet has no official intermediate t2 registration to verify it against. The area describes the proposal. Other reconstructions include [Scroll Between](https://github.com/HTC682/scroll-between), [a candidate ink map using Scroll Layers](https://github.com/rotem4997/pherc0139-missing-sheet-ink) and [VOLUTA's whole-scroll reconstruction](https://github.com/AndreasHad04/pherc139-unrolled). The first window in the [offline atlas](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/infill.html) shows equal spacing, Scroll Between and the learned fit. Move through z with the arrow keys and press H to inspect the underlying CT.
 
 ## Count first
 

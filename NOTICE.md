@@ -1,10 +1,16 @@
 # Data credits
 
+## Local gaps
+
+The variable-count meshes, review tables, figures and offline viewer (`results/gaps*`, `gap-views.png`, `gap-*.csv`, `turn-audit.csv`, `chart-check.csv`) extend the intervening-layer study below. They use the same PHerc0139 data, credits and [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) terms. The review tool samples raw scan patches, adjusts contrast, traces surface intersections and overlays them on axial sections. Individual vertices in the map are rounded to quarter voxels. The exported TIFXYZ coordinates retain float32 precision.
+
+The cross-check uses [VOLUTA PHerc. 139 v1.1](https://github.com/AndreasHad04/pherc139-unrolled/tree/f213afe7e8ce8f6e6eb2b6037b82895b707b97ac) by AndreasHad04, turns 043–050 and accompanying quality marks, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Source scan and published wraps by the Vesuvius Challenge and EduceLab. We intersect the turn meshes with registration normals and report counts, positional agreement and review flags. The VOLUTA data are used for comparison only. See the [original credits](https://github.com/AndreasHad04/pherc139-unrolled/blob/f213afe7e8ce8f6e6eb2b6037b82895b707b97ac/README.md#licence-and-credits).
+
 ## Intervening layers
 
 The PHerc0139 inputs to the two-ended solver are the t2 registrations and m7 mask of scan 20250728140407, with the Vesuvius Challenge attribution and CC BY-NC 4.0 terms in the following section. This applies to the derived meshes, ray data, crops, plots, tables and learned parameters in `results/infill*`, `results/bracket-46-47.npz`, `infill23.npz` and `infill47.npz`. The study samples profiles between meshes, trains models for layer count and position, traces intermediate surfaces, evaluates them against hidden registrations and renders CT textures and section overlays. [The input list](https://github.com/sqa2022/rectobridge/blob/main/layers.py) identifies the registrations.
 
-The ray geometry, evaluation protocol, ten PHerc0139 comparison pairs and the W046–047 candidate were introduced by HTC682, [Scroll Between](https://github.com/HTC682/scroll-between/tree/98a732025d8cf91cda78d758638b38d2959a72ac), copyright 2026 HTC682, [MIT license](https://github.com/HTC682/scroll-between/blob/98a732025d8cf91cda78d758638b38d2959a72ac/LICENSE). The sampling and comparison scripts import a separate checkout. Its forward solver provides the baseline depths and associated overlays. The neural count and position estimator, training code and offline fitter are part of RectoBridge.
+The ray geometry, evaluation protocol and ten PHerc0139 comparison pairs follow HTC682, [Scroll Between](https://github.com/HTC682/scroll-between/tree/98a732025d8cf91cda78d758638b38d2959a72ac), copyright 2026 HTC682, [MIT license](https://github.com/HTC682/scroll-between/blob/98a732025d8cf91cda78d758638b38d2959a72ac/LICENSE). Earlier reports on the W046–047 gap include [nerln's investigation](https://github.com/ScrollPrize/villa/issues/1547) and [mrluker's axial survey](https://github.com/ScrollPrize/villa/issues/3076). The sampling and comparison scripts import a separate checkout. Its forward solver provides the baseline depths and associated overlays. The neural count and position estimator, training code and offline fitter are part of RectoBridge.
 
 ## PHerc0139 winding study
 

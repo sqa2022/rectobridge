@@ -2,6 +2,16 @@
 
 RectoBridge traces papyrus in a CT volume and exports TIFXYZ surfaces for Volume Cartographer. The tools run on a CPU.
 
+## Where did the next sheet go?
+
+Between W046 and W047 in PHerc0139, the scans show places with room for one intervening sheet, places with two and places where the registered sheets meet. We let the count change across the surface and searched all 36 consecutive pairs from W023 to W059.
+
+**[Download 29 candidate surfaces](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/gaps.zip)** · **[Inspect the grid and CT offline](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/gaps.html)** · [Methods and reproduction](GAPS.md)
+
+The patches span **27.05 cm² in 25 intervals** after screening against all 37 registrations. On 322,272 rays with matched anchors in VOLUTA, the fraction matching both the layer count and every position within two voxels rose from **77.36% with a constant count to 84.62% locally**. These are comparisons between reconstructions. The viewer marks disagreements and links them to scan coordinates.
+
+![Matched CT sections and surface textures at one- and two-layer locations](results/gap-views.png)
+
 ## Find sheets between two traces
 
 Give the model two overlapping windings. It estimates how many sheets lie between them, places the surfaces in order and exports patches for review. [Try the W046–047 candidate offline](INFILL.md#run-the-example) or [inspect 208 axial cuts](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/infill.html).
