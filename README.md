@@ -24,7 +24,17 @@ We sampled every eighth row and column of four PHerc0139 traces and hid the rest
 
 ![Four paired reconstructions, each with native CT texture and an axial cut through the same region.](results/turns.png)
 
-In W056, the orange line follows a neighbouring sheet. The phase fit in cyan recovers the traced layer. [Compare 21 consecutive XY cuts for each winding](WINDINGS.md#inspect-the-fits). In a separate [80-case benchmark](WINDINGS.md#starting-from-an-approved-edge), the automatic tracer scored 85.59, between GrowPatch (83.57) and GrowPatch with SurfNet (87.47).
+In W056, the orange line follows a neighbouring sheet. The phase fit in cyan recovers the traced layer. [Compare 21 consecutive XY cuts for each winding](WINDINGS.md#inspect-the-fits).
+
+## Extend a traced edge
+
+**[Try two W059 extensions offline](WINDINGS.md#two-requests-at-one-site)** · [Download the inputs](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/extension.zip) · [Compare all 80 public cases](results/recenter-requests.csv) · [Check 54 more requests](results/recenter-transfer.csv)
+
+The tracer corrects abrupt changes in the grid, then a 32,209-parameter model moves each proposed point along its normal. The approved surface stays fixed. On 80 public PHerc0139 requests, average credit rose from **85.59 to 87.60**. GrowPatch with SurfNet scored **87.47** on the same requests. The refined tracer beat that combination on 19 of 28 open extensions and 11 of 28 enclosed gaps.
+
+On 18 additional windings, the refined tracer improved 44 of 54 requests. The number of requests with more than 10% zero-credit area fell from **22 to 9**. [See the evaluation and training protocol](WINDINGS.md#refining-a-phase-trace).
+
+![Two W059 extensions and paired score changes across 18 windings](results/extensions.png)
 
 ## Fit a grid of anchors on raw CT
 

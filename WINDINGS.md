@@ -58,6 +58,77 @@ The phase fit beats GrowPatch on 45 of 80 requests and GrowPatch + SurfNet on 32
 
 The CPU evaluator uses the original 32-triangle closest-point test, coverage rule and credit function. A KD-tree finds the nearest centred float32 node. The original uses dense float32 products, which can break near ties differently. We ran both on the 80 raw CT fits. Case credit, coverage and zero-credit rates agreed on all 80 to the published four decimals.
 
+## Refining a phase trace
+
+Where two parts of a front meet, the inferred surface sometimes jumps to a neighbouring sheet. [The refinement](recenter.py) looks for grid edges with an unusual length or direction. Two rounds of robust averaging over nearby parallel edges estimate a local tangent. A sparse least-squares fit integrates the proposed edge changes into a displacement field and holds the approved vertices fixed. The tracer then resolves the local phase. Where the greatest distance to a known cell exceeds 0.8 times the square root of the requested cell count, it repeats the update at half strength.
+
+The last step uses a **32,209-parameter model** to estimate a signed offset along each surface normal. Its inputs are 31 samples of the m7 surface prediction, two masks and three measures of local bending. The masks distinguish previously traced cells from the proposed area. Reconstruction needs no clicks inside the request.
+
+### Public requests
+
+| Request | Cases | Phase | Refined | GrowPatch | GrowPatch + SurfNet | Refined wins vs combination |
+|---|---:|---:|---:|---:|---:|---:|
+| Fill | 28 | 89.25 | 91.19 | 84.24 | 92.18 | 11 |
+| Extend | 28 | 81.21 | 83.98 | 81.82 | 82.70 | 19 |
+| Context | 24 | 86.42 | 87.64 | 84.82 | 87.53 | 13 |
+| All | 80 | 85.59 | 87.60 | 83.57 | 87.47 | 43 |
+
+These are the same [80 public requests](results/recenter-requests.csv) and scoring rules described above. Development included comparing refinement variants on this set. The largest gain over GrowPatch with SurfNet is on open extensions. Overall the methods are close. The mean difference is +0.13 points, with a 95% site bootstrap interval of −1.63 to +2.13. Relative to GrowPatch alone the difference is +4.03 points (+1.14 to +7.51).
+
+Refinement improves 55 of 80 phase traces. Mean zero-credit area drops from 7.86% to 4.50%. The number of cases above 10% drops from 21 to 10, against 9 for GrowPatch with SurfNet. We recomputed the phase column from masked inputs. Four meshes differed from the earlier run, with a maximum case score change of 0.01 points.
+
+### Transfer to other windings
+
+The model learned from 90 windows on W047–055. We took the fixed method to **W023–040** on the same scan. These windings were held out of the local refinement experiments. They also appear in the separate adjacent-sheet study. Each contributes a one-sided extension, a gap between two sides and an enclosed hole. Each test hides 112 × 112 sites in a 160 × 160 window. The reference comes from cubic resampling of the team's registered grid at quarter pitch. Only the approved part enters the tracer.
+
+| Request | Cases | Phase | Refined | Phase zero-credit area | Refined zero-credit area |
+|---|---:|---:|---:|---:|---:|
+| One side | 18 | 73.09 | 75.29 | 18.54% | 13.20% |
+| Two sides | 18 | 82.48 | 88.92 | 9.86% | 2.90% |
+| Enclosed | 18 | 85.49 | 88.21 | 7.84% | 4.77% |
+| All | 54 | 80.36 | 84.14 | 12.08% | 6.96% |
+
+Across [677,376 requested positions](results/recenter-transfer.csv), refinement improves 44 of 54 cases and 16 of 18 winding averages. Equal case weighting gives **+3.78 points** (95% interval +2.18 to +5.53). The number of cases above 10% zero-credit area drops from 22 to 9. The transfer comparison uses the same forward metric with a fixed 13-voxel layer period. It compares the two stages of our solver. We resample whole windings 10,000 times with all three requests together. The interval describes variation across these windings of PHerc0139.
+
+## Two requests at one site
+
+![Credit on W059 and mean score differences on W023–040](results/extensions.png)
+
+On W059, site 1, the 40-column request has a band of zero-credit cells extending to the right edge. Refinement removes most of it and raises credit from 79.17 to 95.71. On the 80-column request, more cells receive partial credit and the mean drops from 80.89 to 68.47. The two requests share a centre and have different boundaries. For a difficult extension, inspect a short section before continuing from the new edge.
+
+[Download the example](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/extension.zip) or use the copy in the repository. It contains the approved coordinates, masks and required m7 blocks. The demo runs offline after dependency installation and checks both exported TIFXYZ meshes. Choose a fresh destination.
+
+```sh
+python -m pip install -r requirements.txt torch
+python -m zipfile -e results/extension.zip sample
+python recenter_demo.py sample fitted
+python recenter_eval.py public results/recenter-requests.csv --report-only
+python recenter_eval.py transfer results/recenter-transfer.csv --report-only
+```
+
+For another fine PHerc0139 grid at about 5.1 voxels per cell, run the tracer directly. The first run fetches any missing m7 blocks.
+
+```sh
+python recenter.py sheet.tifxyz known.png area.png fit.tifxyz --cache m7
+```
+
+### Reproduce the local evaluation
+
+The [training script](train_recenter.py) generates ten masked problems per training winding. It fits on 40 × 40 crops of phase traces. The target is the signed distance to the local reference plane along the draft normal. The loss downweights large shifts and excludes unreliable normal intersections. The fixed seed, 1,150 AdamW steps and CPU model are in the script.
+
+The following commands use the public Vesuvius data bucket, the original [RectoLocalScrollSolvers](https://github.com/nestorvfx/RectoLocalScrollSolvers/tree/54435f432b755469c4214105037507f667dd18f9) scorer and all 134 requests. The two evaluation commands use the bundled weights. Training and repacking the demo are optional. Reuse the same cache and a fresh training directory.
+
+```sh
+git clone https://github.com/nestorvfx/RectoLocalScrollSolvers.git comparison
+git -C comparison checkout 54435f432b755469c4214105037507f667dd18f9
+python windings.py comparison windings
+python recenter_eval.py public requests.csv
+python recenter_eval.py transfer transfer.csv
+python extension_plot.py comparison windings extensions.png
+python train_recenter.py training retrained.npz
+python recenter_demo.py windings rebuilt.zip --build
+```
+
 ## Replay the four windings
 
 Use Python 3.11 or later. The [offline viewer](#inspect-the-fits) and the mesh archive work without a scan download. To fit the first winding from the archive, extract the ZIP into the working directory and run the following. The first fit reads m7 chunks from the Vesuvius public bucket and caches them locally.
