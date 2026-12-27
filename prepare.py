@@ -42,6 +42,8 @@ def get(url):
         resp = POOL.request("GET", url, redirect=False)
         if resp.status == 200:
             return resp.data
+        if resp.status == 404:
+            raise FileNotFoundError(f"{url}: HTTP 404")
         if resp.status < 500:
             break
         time.sleep(1 + i)
@@ -73,15 +75,26 @@ class Volume:
         if any(meta[k] != v for k, v in spec.items()):
             raise ValueError(f"Unsupported layout: {meta}")
         self.end = np.array(meta["shape"][::-1])
+        self.fill = meta["fill_value"]
         if scroll in RESERVED:
             self.end[2] = (self.end[2] * 2 // 3) // SIDE * SIDE
 
     def read(self, ijk):
         x, y, z = ijk
+        if min(ijk) < 0 or np.any(np.array(ijk) * SIDE >= self.end):
+            raise ValueError("Outside the permitted CT extent")
         name = f"{z}/{y}/{x}"
         path = self.cache / name.replace("/", "_")
         if not path.exists():
-            data = get(f"{self.url}/{name}")
+            try:
+                data = get(f"{self.url}/{name}")
+            except FileNotFoundError:
+                # Zarr v2 allows absent chunks. Only a 404 on an in-bounds
+                # chunk with a defined fill value has this interpretation.
+                if self.fill is None:
+                    raise
+                data = bytes([self.fill]) * SIDE**3
+                path.with_suffix(".fill").write_text(str(self.fill))
             if len(data) != SIDE**3:
                 raise ValueError("Incomplete CT chunk")
             tmp = path.with_suffix(".part")

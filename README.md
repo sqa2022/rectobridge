@@ -1,6 +1,32 @@
 # RectoBridge
 
-Repair a gap in a traced papyrus sheet and inspect the result before taking it back to Volume Cartographer. RectoBridge uses the two intact banks of a gap to predict the missing coordinates. With a CT volume it can follow the local texture through the gap, even when the layer curves away from the interpolated surface.
+Trace a papyrus sheet from a point, a free edge or a sparse grid of anchors. RectoBridge reads the CT around the growing surface, fits its local slope and writes a TIFXYZ segment for Volume Cartographer. Inference runs on a CPU with a 149 KiB model.
+
+**[Open the offline sheet viewer](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/lattice/PHerc0800-x04412-y05107-z11818.html)** · [Nine reconstructions](TRACING.md#nine-sparse-reconstructions) · [Run the tracer](TRACING.md) · [Seven published examples](TRACING.md#external-examples)
+
+The viewer has three views of the same patch. Press **1** for a bicubic fit through 49 pins, **2** for the CT fit and **3** for the withheld trace. The arrows move through 36 registered XY sections. Click a fibre and mark a correction on the normal cut, or export a mesh.
+
+![Matched surface texture and XY slices on the median and highest-error PHerc0800 patches.](results/lattice.png)
+
+Across nine 193 × 193 patches on PHerc0800, the CT fit reduced mean error from **2.34 to 1.42 voxels**. Errors above five voxels fell from 11.24% to 3.72%. Each fit received the same 7 × 7 lattice sampled from a reference mesh. The remaining 37,200 positions per patch were withheld. The lower row shows a fold where the model still misses part of the bend.
+
+## Grow without a second edge
+
+On 80 windows from eight test scrolls, the tracer extended an eight-column strip by **64 columns**. Mean coordinate error fell from 4.84 to 3.43 voxels against a local structure-tensor tracker. With just **one xyz point**, the distance from nearby reference vertices to the estimated surface fell from 2.08 to 1.58 voxels. [Methods, limits and per-window results](TRACING.md#eight-scroll-test)
+
+To refit the first sparse example from the bundled coordinates and public CT, run the following in a Python 3.12 environment.
+
+```sh
+python -m pip install -r requirements.txt
+python pin_demo.py first-sheet
+python trace_check.py
+```
+
+Open `first-sheet/review.html` to inspect the result. The first command that reads the scan needs internet access. The viewer and score checks work offline.
+
+## Repair an existing trace
+
+Where the mesh already surrounds a gap, use its intact banks to infer missing coordinates, then check the candidate against the registered CT.
 
 **[Try a PHerc0800 repair offline](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/scans/PHerc0800-x03511-y06775-z11793.html)** · [All 37 surfaces](GALLERY.md) · [Reproduce the experiments](REPRODUCE.md)
 

@@ -15,9 +15,9 @@ from review import write_review
 WEIGHTS = Path(__file__).with_name("bridge.npz")
 
 
-def read_mesh(folder):
+def read_mesh(folder, *, native=True):
     meta = json.loads((folder / "meta.json").read_bytes())
-    if meta.get("format") != "tifxyz" or not np.allclose(meta["scale"], [0.5, 0.5]):
+    if meta.get("format") != "tifxyz" or (native and not np.allclose(meta["scale"], [0.5, 0.5])):
         raise ValueError("Use a TIFXYZ grid sampled every two voxels (scale [0.5, 0.5])")
     grid = np.stack([tifffile.imread(folder / f"{c}.tif") for c in "xyz"], -1).astype(np.float32)
     if grid.ndim != 3:
@@ -42,7 +42,7 @@ def read_mesh(folder):
     return grid, meta
 
 
-def write_mesh(folder, grid, parent=None):
+def write_mesh(folder, grid, parent=None, *, scale=0.5):
     """Export a fresh geometry-only segment. Never copy stale derived channels."""
     valid = grid[grid[..., 2] > 0]
     if not len(valid) or not np.isfinite(grid).all():
@@ -50,7 +50,7 @@ def write_mesh(folder, grid, parent=None):
     meta = {
         "format": "tifxyz",
         "type": "seg",
-        "scale": [0.5, 0.5],
+        "scale": [scale, scale],
         "uuid": folder.name,
         "bbox": [valid.min(0).tolist(), valid.max(0).tolist()],
     }

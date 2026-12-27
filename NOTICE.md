@@ -19,3 +19,9 @@ The two eight-scroll comparison figures use the following ATLAS IDs, in order.
 - `PHerc1203-x02635-y02743-z09565`
 - `PHerc1545-x02229-y02597-z07674`
 - `PHerc1545-x04409-y03396-z10500`
+
+## Tracing release
+
+The nine 49-point lattices in `results/pins.csv`, the corresponding reference geometries, derived fits and exported mesh coordinates use the above ATLAS-15k credit and MIT terms. The HTML files bundle the attribution. The CT content of `results/lattice/*.html`, `results/lattice.png` and `results/trace.png` is cropped, resampled and contrast-adjusted Vesuvius Challenge open data under the same CC BY-NC 4.0 license and authorship listed above. Scan IDs are PHerc0800 20250521135224, PHerc0139 20250728140407 and PHerc0211 20250821151803. The training and evaluation scripts read level 0 at the original archive. The source code is MIT licensed.
+
+Benchmark design, example cases, reference-method scores and scoring code are from Mihajlo Nestorović (nestorvfx), [RectoLocalScrollSolvers](https://github.com/nestorvfx/RectoLocalScrollSolvers/tree/54435f432b755469c4214105037507f667dd18f9), 2026, [MIT](https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/LICENSE). Reference surfaces were traced or released by the Vesuvius Challenge team. The comparison scripts import a separate checkout. The numbers in the baseline columns of the comparison tables come from its published JSONL files.

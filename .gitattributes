@@ -3,3 +3,4 @@
 *.npy binary
 *.png binary
 results/scans/*.html binary
+results/lattice/*.html binary
