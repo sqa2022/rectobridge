@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Next sheet · RectoBridge</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.46 system-ui,sans-serif;max-width:1120px;margin:0 auto;padding:18px 28px;color:#181b1c;background:white}
+h1,h2,p,figure{margin:0}h1{font:600 32px/1.15 Georgia,serif;letter-spacing:-.6px}h2{font-size:15px}
+.small,small{font-size:13px;color:#474e50}header,.bar,.tools,.bar>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}header{border-bottom:2px solid;padding-bottom:14px;margin-bottom:14px}
+button,input{font:inherit;accent-color:#161c1c}button{cursor:pointer;border:1px solid #adadad;border-radius:6px;background:white;color:inherit;padding:6px 12px;font-weight:550}
+button:hover{border-color:black;background:#f1f2f2}button[aria-pressed=true],#save{color:white;background:#172022;border-color:#172022}
+button:disabled{opacity:.42;cursor:default}button:focus-visible,canvas:focus-visible{outline:3px solid #d79426;outline-offset:2px}
+.maps{display:grid;grid-template-columns:1fr 1fr 1.08fr;gap:24px;margin-bottom:16px}.maps canvas{max-height:33vh;max-width:100%;display:block;aspect-ratio:1;margin:0 auto}
+canvas{background:#15191a;cursor:crosshair;display:block;touch-action:none}figcaption{margin-bottom:6px;text-align:center}
+#cut{width:100%;height:clamp(142px,18vh,214px);margin:8px 0}#panel{border-left:1px solid #ccc;padding-left:20px;display:flex;flex-direction:column;justify-content:space-between;gap:9px}
+#numbers{white-space:pre;font:14px/1.6 ui-monospace,monospace}.big{font-size:21px;font-variant-numeric:tabular-nums;font-weight:600}
+#threshold,#line{width:100%;margin:0;cursor:pointer}#rail{flex:1;min-width:100px}#lineNo{min-width:50px;font-variant-numeric:tabular-nums}
+#credit{border-top:1px solid #bbb;margin-top:18px;padding-top:10px;font-size:12px;color:#555}
+.key{display:inline-block;width:14px;border-top:4px solid;margin-right:6px;vertical-align:middle}#feedback{font-size:13px}
+@media(max-width:780px){body{padding:12px 14px}.maps{grid-template-columns:1fr 1fr;gap:12px}.maps canvas{width:100%;height:auto;max-height:none}#panel{grid-column:1/-1;border:none;padding:0;display:grid;grid-template-columns:1fr 1fr}
+h1{font-size:25px}button{padding:7px 9px;font-size:14px}#numbers{font-size:12px}.bar{gap:5px}.big{font-size:17px}.small{font-size:12px}}
+@media(max-width:620px){
+  #rail{order:3;min-width:100%}
+  .maps figcaption span{display:block}
+  #count{font-size:15px}
+}
+</style>
+<header>
+  <div><h1>Trace the next sheet</h1><p id="title" class="small">Opening the local CT sections…</p></div>
+  <div class="tools"><button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button><button id="save" disabled>Export TIFXYZ ↓</button></div>
+</header>
+<div class="maps">
+  <figure><figcaption><b>Initial CT texture</b> <span class="small">· 9.21 mm</span></figcaption><canvas id="surface" width="588" height="588" aria-label="Initial texture. Select a point."></canvas></figure>
+  <figure><figcaption><b>Export mask</b> <span class="small">· pale cells retained</span></figcaption><canvas id="selection" width="588" height="588" aria-label="Retained vertices. Select a point."></canvas></figure>
+  <div id="panel">
+    <div><h2>Unverified proposal</h2><p class="small">Pick a point on either map. Check both cuts before keeping a change.</p></div>
+    <div id="numbers" aria-live="polite"></div>
+    <div><label for="threshold">Top <b id="limit">25%</b> of winding</label>
+    <input id="threshold" type="range" min="1" max="100" value="25"><p class="small">Manual edits override the rank filter. Long edges and isolated points are removed.</p></div>
+    <div><div class="big" id="count"></div><p id="summary" class="small"></p></div>
+  </div>
+</div>
+<div class="bar">
+  <div><button id="rowMode" aria-pressed="true">Row</button><button id="colMode" aria-pressed="false">Column</button></div>
+  <div id="rail"><button id="prev" aria-label="Previous section">−</button><input type="range" id="line" aria-label="Section" min="0" max="48" value="24" style="flex:1;min-width:50px"><button id="next" aria-label="Next section">+</button><span id="lineNo"></span></div>
+  <label><input type="checkbox" id="show" checked> Overlay</label>
+</div>
+<canvas id="cut" width="1922" height="345" tabindex="0" aria-label="CT normal section. Arrow keys navigate. Plus and minus adjust by a quarter voxel."></canvas>
+<div class="bar">
+  <div class="small"><span><i class="key" style="border-color:#cf8424"></i>Source · 0</span><span><i class="key" style="border-color:#009d88"></i>Retained</span><span>··· Omitted</span><span>↓ +53 voxels</span></div>
+  <div><button id="drop">Omit point</button><button id="restore">Reset point</button><button id="clear">Reset patch</button></div>
+</div>
+<p id="feedback">Click on a ridge or drag along it to trace. Press + or − to move 0.25 voxels. Use the arrows to navigate.</p>
+<details id="credit"><summary>Coordinates, export and data credits</summary>
+<p>The maps share a 49 × 49 native grid. The texture stays fixed at the initial proposal. The CT cuts span −15 to +53 voxels along each normal. Edits apply between +1 and +45. Only vertices on complete quads with short edges survive cleanup. Exports include this crop, the review state and attribution. Changes stay in this tab until exported.</p>
+<p id="license">Source geometry, surface prediction and cropped CT sections from Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al., Vesuvius Challenge – CT Scans of Herculaneum Papyri (2026), https://github.com/ScrollPrize/open-data. PHerc0139, scan 20250728140407, 9.362 µm. Resampled, contrast adjusted, predicted and edited surfaces. CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/ . RectoBridge code under MIT, https://github.com/sqa2022/rectobridge.</p></details>
+<script>
+"use strict";
+/*EXPORT*/
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const W=data.w, N=W*W, last=W-1;
+const index=(r,c)=>r*W+c, round=(x,limit=last)=>Math.max(0,Math.min(limit,Math.round(x)));
+const base=data.offsets, depth=base.slice(), flags=new Int8Array(N);
+const keep=new Uint8Array(N), xyz=new Float32Array(3*N);
+const historyBack=[],historyNext=[];
+let row=24,col=24,column=false,texture,cuts,stroke=null;
+const point=()=>index(row,col), line=()=>column?col:row, along=()=>column?row:col;
+const at=t=>column?index(t,col):index(row,t);
+function state(){return {depth:depth.slice(),flags:flags.slice(),filter:$("threshold").value,row,col,column}}
+function remember(snapshot=state()){
+  historyBack.push(snapshot);
+  if(historyBack.length>120) historyBack.shift();
+  historyNext.length=0;
+}
+function recall(from,to){
+  if(!from.length)return;
+  to.push(state());
+  const saved=from.pop();
+  depth.splice(0,N,...saved.depth);flags.set(saved.flags);
+  $("threshold").value=saved.filter;
+  ({row,col,column}=saved);
+  render();
+}
+function rebuild(){
+  const ok=new Uint8Array(N),bad=new Uint8Array(N);
+  for(let i=0;i<N;i++){
+    ok[i]=flags[i]?flags[i]>0:data.rank[i]<Number($("threshold").value);
+    for(let k=3*i;k<3*i+3;k++) xyz[k]=data.p[k]+data.n[k]*depth[i];
+  }
+  function check(i,j){
+    if(!ok[i]||!ok[j])return;
+    let d=0;
+    for(let k=0;k<3;k++)d+=(xyz[3*i+k]-xyz[3*j+k])**2;
+    if(d>41*41)bad[i]=bad[j]=1;
+  }
+  for(let i=0;i<N;i++){
+    if(i%W)check(i,i-1);
+    if(i>=W)check(i,i-W);
+  }
+  keep.fill(0);
+  for(let i=W+1;i<N;i++){
+    if(i%W===0)continue;
+    const quad=[i,i-1,i-W,i-W-1];
+    if(quad.every(j=>ok[j]&&!bad[j])) for(const j of quad)keep[j]=1;
+  }
+}
+function drawMaps(){
+  for(const id of ["surface","selection"]){
+    const ctx=$(id).getContext("2d"),size=$(id).width,cell=size/W;
+    if(id==="surface"){
+      ctx.fillStyle="#111";ctx.fillRect(0,0,size,size);
+      ctx.drawImage(texture,cell/2,cell/2,size-cell,size-cell);
+    }else{
+      for(let i=0;i<N;i++){
+        const v=220-Math.floor(data.rank[i]*1.25);
+        ctx.fillStyle=keep[i]?(flags[i]>0?"#64dfcb":"rgb("+v+","+v+","+v+")"):(flags[i]<0?"#aa5734":"#242727");
+        ctx.fillRect(i%W*cell,Math.floor(i/W)*cell,cell,cell);
+      }
+    }
+    const a=(col+.5)*cell,b=(row+.5)*cell;
+    ctx.strokeStyle="#ffb030";ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(column?a:0,column?0:b);ctx.lineTo(column?a:size,column?size:b);ctx.stroke();
+    ctx.strokeStyle="black";ctx.strokeRect(a-9,b-9,18,18);
+    ctx.strokeStyle="white";ctx.strokeRect(a-6,b-6,12,12);
+  }
+}
+function drawCut(){
+  const ctx=$("cut").getContext("2d");
+  ctx.drawImage(cuts[+column],0,69*line(),961,69,0,0,1922,345);
+  if(!$("show").checked)return;
+  const x=t=>1+40*t,y=d=>5*(15.5+d);
+  ctx.fillStyle="#ffb447";ctx.fillRect(0,y(0)-1.5,1922,3);
+  ctx.lineWidth=4;
+  for(let t=1;t<W;t++){
+    const a=at(t-1),b=at(t),on=keep[a]&&keep[b];
+    ctx.strokeStyle=on?"#21ffd2":"white";
+    ctx.setLineDash(on?[]:[5,7]);
+    ctx.beginPath();ctx.moveTo(x(t-1),y(depth[a]));ctx.lineTo(x(t),y(depth[b]));ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.strokeStyle="white";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x(along()),0);ctx.lineTo(x(along()),345);ctx.stroke();
+  ctx.beginPath();ctx.arc(x(along()),y(depth[point()]),10,0,2*Math.PI);
+  ctx.fillStyle="#fc9";ctx.fill();ctx.strokeStyle="black";ctx.stroke();
+}
+function render(){
+  rebuild();drawMaps();drawCut();
+  const i=point(),count=keep.reduce((a,b)=>a+b,0);
+  $("save").disabled=!count;
+  $("count").textContent=count.toLocaleString("en-US")+" / 2,401 points";
+  $("summary").textContent=flags.filter(v=>v>0).length+" pinned · "+flags.filter(v=>v<0).length+" omitted manually";
+  const status=keep[i]?"Retained":flags[i]>0?"Clipped":"Omitted";
+  $("numbers").textContent="Row "+(row+data.origin[0])+"   Col "+(col+data.origin[1])+"\nOffset +"+depth[i].toFixed(2)+" vox\n"+status+" · top "+(Math.floor(data.rank[i])+1)+"%";
+  $("limit").textContent=$("threshold").value+"%";
+  $("line").value=line();$("lineNo").textContent=(line()+1)+" / "+W;
+  $("prev").disabled=line()===0;$("next").disabled=line()===last;
+  $("rowMode").setAttribute("aria-pressed",String(!column));
+  $("colMode").setAttribute("aria-pressed",String(column));
+  $("undo").disabled=!historyBack.length;$("redo").disabled=!historyNext.length;
+  $("drop").textContent=keep[i]||flags[i]>0?"Omit point":"Pin point";$("restore").disabled=!flags[i];
+  $("clear").disabled=flags.every(v=>!v);
+}
+function changeLine(v){if(column)col=round(v);else row=round(v);render()}
+function pick(t){if(column)row=t;else col=t}
+function pos(el,e){
+  const r=el.getBoundingClientRect();
+  return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];
+}
+function pin(i,d){flags[i]=1;depth[i]=Math.min(45,Math.max(1,d))}
+function mark(e){
+  const [u,v]=pos($("cut"),e),t=round((u*961-.5)/20),d=v*69-15.5;
+  if(d<1||d>45){stroke=null;return}
+  if(stroke===null)remember();
+  else if(stroke.t!==t){
+    const step=Math.sign(t-stroke.t);
+    for(let j=stroke.t+step;j!==t;j+=step)pin(at(j),stroke.d+(d-stroke.d)*(j-stroke.t)/(t-stroke.t));
+  }
+  pick(t);pin(point(),d);stroke={t,d};render();
+}
+function save(){
+  const coords=xyz.slice(),changes=[];
+  for(let i=0;i<N;i++){
+    if(!keep[i])coords.fill(-1,3*i,3*i+3);
+    if(flags[i])changes.push([Math.floor(i/W),i%W,flags[i]>0?depth[i]:null]);
+  }
+  const review={source:data.source,origin:data.origin,topPercent:+$("threshold").value,
+    editsRowColDepthOrNull:changes,scan:"20250728140407",status:"candidate"};
+  const blob=segmentFile(data,coords,new Uint8Array(N),new Set(),review);
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=data.id+"-candidate.zip";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function keys(e){
+  if(e.target.tagName==="INPUT"||e.altKey)return;
+  if(e.ctrlKey||e.metaKey){
+    if(e.key.toLowerCase()==="z"){e.preventDefault();$(e.shiftKey?"redo":"undo").click()}
+    return;
+  }
+  switch(e.key){
+    case "ArrowUp":row=round(row-1);break;
+    case "ArrowDown":row=round(row+1);break;
+    case "ArrowLeft":col=round(col-1);break;
+    case "ArrowRight":col=round(col+1);break;
+    case "+":case "=":case "-":remember();pin(point(),depth[point()]+(e.key==="-"?-.25:.25));break;
+    case "Delete":$("drop").click();break;
+    default:return;
+  }
+  e.preventDefault();render();
+}
+async function init(){
+  const image=async src=>{const img=new Image();img.src=src;await img.decode();return img};
+  [texture,...cuts]=await Promise.all([data.texture,...data.cuts].map(image));
+  $("title").textContent="PHerc0139 · "+data.source.split("-")[1].split("_")[0].toUpperCase()+" · 9.362 µm · offline";
+  for(const id of ["selection","surface"])$(id).onclick=e=>{
+    const [u,v]=pos($(id),e);col=round(u*W-.5);row=round(v*W-.5);render();
+  };
+  $("cut").onpointerdown=e=>{
+    if(e.button!==0||!$("show").checked||!e.isPrimary)return;
+    $("cut").setPointerCapture(e.pointerId);mark(e);
+  };
+  $("cut").onpointermove=e=>{if(stroke&&$("cut").hasPointerCapture(e.pointerId))mark(e)};
+  $("cut").onlostpointercapture=()=>{stroke=null};
+  $("undo").onclick=()=>recall(historyBack,historyNext);
+  $("redo").onclick=()=>recall(historyNext,historyBack);
+  $("save").onclick=save;$("show").onchange=drawCut;
+  $("rowMode").onclick=()=>{column=false;render()};
+  $("colMode").onclick=()=>{column=true;render()};
+  $("line").oninput=e=>changeLine(+e.target.value);
+  $("prev").onclick=()=>changeLine(line()-1);$("next").onclick=()=>changeLine(line()+1);
+  $("threshold").oninput=()=>{historyNext.length=0;render()};
+  $("drop").onclick=()=>{remember();const i=point();flags[i]=keep[i]||flags[i]>0?-1:1;render()};
+  $("restore").onclick=()=>{remember();flags[point()]=0;depth[point()]=base[point()];render()};
+  $("clear").onclick=()=>{remember();flags.fill(0);depth.splice(0,N,...base);render()};
+  document.addEventListener("keydown",keys);render();
+}
+init().catch(e=>{$("title").textContent="Could not load the CT sections. "+e.message;throw e});
+</script>
+</html>

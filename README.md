@@ -8,6 +8,8 @@ Give the model one traced winding. It samples the public m7 surface prediction a
 
 **[Try the model offline](ADJACENT.md#run-the-example)** · [Download the interactive CT comparison](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/crossings.html) · [Get the training and test data](crossings/) · [Download 19 pairs of review meshes](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/review-patches.zip)
 
+**[Edit a real candidate in your browser](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/trace-next.html)** · Download the HTML and open it locally. Follow a ridge in two directions, correct the proposed trace and export a TIFXYZ patch. The [W059 walkthrough](ADJACENT.md#follow-a-sheet-beyond-the-test-set) shows how to put the patch back into the full candidate.
+
 On PHerc0139 the model found the next sheet within two voxels more often than following the first ridge on **all 19 held-out pairs**. Across 1,948,873 attempts, the share rose from **49.39% to 55.60%**. On verifiable rays, errors larger than six voxels fell from **21.82% to 13.76%**.
 
 ![Textures and registered XY cuts on three pairs. Each model proposal sits between the first-ridge baseline and the reference.](results/next-xy.png)

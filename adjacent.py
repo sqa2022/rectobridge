@@ -82,7 +82,11 @@ def select(values, fraction):
 def mesh(p, n, mask, dist, keep):
     q = np.full((*mask.shape, 3), -1, dtype="f4")
     q[mask] = p + n * dist[:, None]
-    ok = field(mask, keep)
+    return clean(q, field(mask, keep))
+
+
+def clean(q, ok):
+    """Trim long edges and orphan vertices in a fresh candidate grid."""
     # Reject a vertex at a jump, so it cannot bridge the tear on another quad.
     bad = np.zeros_like(ok)
     for axis in [0, 1]:

@@ -29,6 +29,13 @@ def sample(volume, g, i):
     box = region(i)
     if not mask[box].all():
         raise ValueError("Incomplete source crop")
+    return strips(volume, g[box], normal[box])
+
+
+def strips(volume, points, normals):
+    """One native CT section per grid row, resampled every 1/20 interval."""
+    if points.shape != (49, 49, 3) or normals.shape != points.shape:
+        raise ValueError("Expected a 49 by 49 patch with normals")
     t = np.arange(961, dtype="f4") / 20
     a = np.minimum(t.astype(int), 47)
     w = (t - a).astype("f4")[:, None]
@@ -36,8 +43,8 @@ def sample(volume, g, i):
     def dense(x):
         return x[:, a] * (1 - w) + x[:, a + 1] * w
 
-    centre = dense(g[box])
-    normal = unit(dense(normal[box]))
+    centre = dense(points)
+    normal = unit(dense(normals))
     rows = []
     for j in range(0, len(centre), 4):
         q = centre[j : j + 4, None] + OFFSETS[:, None, None] * normal[j : j + 4, None]

@@ -4,6 +4,8 @@ A tracer following a bright ridge can land on the wrong layer where two sheets t
 
 **[Open the offline CT comparison](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/crossings.html)** · [Download the W058 example](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/next-sheet.zip) · [Review meshes](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/review-patches.zip) · [Training and test pairs](crossings/)
 
+To work on a proposal with no reference overlay, [try the W059 patch editor](#follow-a-sheet-beyond-the-test-set).
+
 ![Two examples of crossing a winding. The top row shows recovery from a jump. In the lower row the target largely leaves the masked scan.](results/adjacent.png)
 
 Open the downloaded HTML file and click either error map. The cursor selects a source vertex and the corresponding CT strip. Toggle **First ridge**, **Model** or **Reference** to inspect each path. The bottom example shows how unreliable a proposal can become when the target passes into the dark masked region. Here the tracer should stop. Each of the two 49 × 49 crops uses the same source coordinates as the [sparse winding experiment](WINDINGS.md#inspect-the-fits). The 98 sections use level-0 CT, resampled along the source normals.
@@ -76,6 +78,31 @@ python two_steps.py four/PHerc0139_w057-fit.tifxyz walk --profiles results/w057-
 ```
 
 Add `--score walk.csv` to fetch W058 and W059 for scoring after export. To start from the control lattice itself, first run [winding.py](WINDINGS.md#replay-the-four-windings) on the W057 pins, then pass the new fit and a fresh profile path to `two_steps.py`.
+
+## Follow a sheet beyond the test set
+
+**[Download the offline editor](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/trace-next.html)** · [Get the full candidate, source and m7 samples](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/from-w059.zip)
+
+W059 is the last registered winding in this study. Starting there, the model proposes 34,161 vertices over 10.40 cm² of source footprint after retaining the highest quarter and cleaning the mesh. There is no reference score for this step. The area measures where a tracer can start checking the scan. It is excluded from the benchmark above.
+
+![The editor opens on a low-priority gap in a promising patch. The gold line traces the source. The lower line follows the proposed neighbour.](results/editor.png)
+
+1. Open the HTML file locally. It includes all 98 CT sections, with no server or installation. The initial 49 × 49 window has the highest mean model priority among complete windows. The cursor starts at source row 312, column 398, where the rank filter leaves a gap. Switch to **Column** to check this point from the other direction. Hide **Overlay** for an unobstructed view.
+2. Use **Pin point** to keep a location or click the CT to move it along its normal. Drag along a ridge to trace several points. **Undo** reverses the whole stroke. Use **Omit point** where the two cuts disagree. The texture shows the original proposal and the mask tracks current edits.
+3. **Export TIFXYZ** saves a ZIP with the cropped segment, selection record and credits. The initial filter keeps 2,122 points in this window after cleanup. The rank slider changes the filter inside the window. Manual changes take precedence, subject to the same 41-voxel edge limit and complete-quad check.
+4. To put the edited patch back in the full candidate, save the exported ZIP as `edit.zip` and run the following from the checkout. This replaces the whole 49 × 49 window, including omissions, checks the geometry against W059 and cleans the seam. Output goes to a fresh directory.
+
+```sh
+python -m zipfile -e results/from-w059.zip example59
+python merge_edit.py example59/w059.tifxyz example59/from-w059-candidate.tifxyz edit.zip updated.tifxyz
+```
+
+The first command below reproduces the full proposal offline. The second builds a new editor from the public PHerc0139 CT archive, fetching uncached chunks. Pass `--centre ROW COL` to choose a different complete window, using zero-based source coordinates. For another winding in [the manifest](layers.py), change `--source`, select a fresh profile path and pass the same winding number to `merge_edit.py --winding`.
+
+```sh
+python adjacent.py example59/w059.tifxyz fresh.tifxyz --profiles example59/w059-m7.npz --keep 0.25
+python patch_editor.py trace.html --source 59 --profiles example59/w059-m7.npz --archive from-w059.zip
+```
 
 ## Reuse the 29 training and evaluation pairs
 

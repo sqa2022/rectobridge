@@ -71,8 +71,8 @@ function zipFolder(files) {
   return new Blob([...body,...directory,end],{type:"application/zip"});
 }
 
-function segmentFile(data, xyz, labels, accepted) {
-  const root = data.id+"-reviewed", count = data.w*data.h;
+function segmentFile(data, xyz, labels, accepted, review) {
+  const root = data.id+(review ? "-candidate.tifxyz" : "-reviewed"), count = data.w*data.h;
   const low = [Infinity,Infinity,Infinity], high = [-Infinity,-Infinity,-Infinity];
   const files = [];
   for (let k=0;k<3;k++) {
@@ -89,9 +89,11 @@ function segmentFile(data, xyz, labels, accepted) {
     files.push([root+"/"+"xyz"[k]+".tif",tiffPlane(data.w,data.h,plane)]);
   }
   const text = str => new TextEncoder().encode(str);
-  const meta = {format:"tifxyz",type:"seg",scale:[0.5,0.5],uuid:root,bbox:[low,high]};
+  const scale = data.scale ?? 0.5;
+  const meta = {format:"tifxyz",type:"seg",scale:[scale,scale],uuid:root,bbox:[low,high]};
   files.push([root+"/meta.json",text(JSON.stringify(meta,null,2))]);
-  files.push(["selection.json",text(JSON.stringify({id:data.id,components:[...accepted]}))]);
+  const selection = review ?? {id:data.id,components:[...accepted]};
+  files.push(["selection.json",text(JSON.stringify(selection))]);
   files.push(["LICENSE.txt",text(document.getElementById("license").textContent)]);
   return zipFolder(files);
 }
