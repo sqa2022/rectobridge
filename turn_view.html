@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RectoBridge · __TURN__</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:22px 3vw 40px;max-width:1780px;background:#fff;color:#182325;font:15px/1.45 system-ui,sans-serif}
+header,nav,.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid #c4cdcd;padding-bottom:12px}
+a{color:inherit}h1{font:normal clamp(30px,3.1vw,52px)/1.1 Georgia,serif;letter-spacing:-.03em;margin:14px 0}
+p{margin:6px 0 10px}strong,button{font-weight:600}small{letter-spacing:.08em}
+nav{justify-content:start;margin:14px 0 10px}
+button{background:white;color:inherit;border:1px solid #c3cdcd;padding:7px 13px;font:inherit;border-radius:5px;cursor:pointer}
+button[aria-pressed=true]{background:#182325;color:white;border-color:#182325}
+button:focus-visible,input:focus-visible{outline:3px solid #b47212;outline-offset:2px}
+#note{margin-left:auto;font-size:14px;color:#47585a}
+article{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+h2{margin:0;padding:10px 0 7px;font-size:17px;font-weight:600;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+h2 span{font-weight:400;font-size:14px}
+canvas{width:100%;display:block;border:1px solid #d8dddd}
+.texture{cursor:zoom-in;touch-action:pan-y}
+.bar{border-top:1px solid #c4cdcd;padding-top:13px;margin-top:19px;margin-bottom:10px}
+.bar input[type=range]{flex:1;min-width:120px;accent-color:#162b30}
+output{font-variant-numeric:tabular-nums}
+footer{border-top:1px solid #c4cdcd;margin-top:20px;padding-top:12px;color:#425052;font-size:13px}
+#summary{font-variant-numeric:tabular-nums}
+@media(max-width:780px){body{padding:14px 2vw}article{gap:5px}h2{font-size:13px;display:block}h2 span{display:block;font-size:11px}#note{margin:0;width:100%}button{padding:5px 8px}footer{font-size:12px}}
+</style>
+<header><small>RECTOBRIDGE &nbsp; / &nbsp; PHERC0139 &nbsp; / &nbsp; __TURN__</small><a href="https://github.com/sqa2022/rectobridge/blob/main/WINDINGS.md">Data and method</a></header>
+<h1>One winding, three surfaces</h1>
+<p id="summary"></p>
+<nav aria-label="Surface texture"><button id="pano">Full winding</button><button id="near">Native CT detail</button><button id="errors">Normal error</button><button id="reset">Reset zoom</button><span id="note"></span></nav>
+<article id="top"></article>
+<div class="bar"><strong>Registered XY cut</strong><button id="prev" aria-label="Previous slice">−</button><input id="depth" aria-label="CT slice" type="range" min="0" max="20" value="10"><button id="next" aria-label="Next slice">+</button><output id="where"></output><label><input id="overlay" type="checkbox" checked> Show contours</label></div>
+<article id="bottom"></article>
+<footer>
+<p id="location"></p>
+<p>Click a texture to magnify the same point in all three columns. Use the arrow keys to move through 21 cuts, two voxels apart. Press H to hide or show the contours. The CT under all three contours is identical.</p>
+<p>The controls are points sampled from an existing trace. The winding views cover the same supported area. The detail comes from a fixed 9.21 mm square. Pin positions and missing reference points do not count toward the reported error.</p>
+<p>Adapted from Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al., <a href="https://github.com/ScrollPrize/open-data">Vesuvius Challenge – CT Scans of Herculaneum Papyri</a> (2026). Registered surface traces and m7 by the Vesuvius Challenge team. Scan 20250728140407, 9.362 µm. Crops, contrast adjustments, fitted surfaces and overlays under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</p>
+</footer>
+<script>
+const D=__DATA__;
+const $=id=>document.getElementById(id);
+const labels=['Cubic interpolation','Phase fit','Reference trace'];
+const colors=['#ffb361','#29f4de','#ffffff'];
+let mode='near',zoom=1,centre=[.5,.5],maps={},cuts=[];
+const panels=labels.map((name,index)=>{
+  const col=document.createElement('div'), h=document.createElement('h2'), caption=document.createElement('span');
+  h.textContent=name;
+  caption.textContent=index===2?'Held out':D.distance[index].toFixed(2)+' voxels';
+  h.append(caption);
+  const texture=document.createElement('canvas'),xy=document.createElement('canvas');
+  texture.className='texture';
+  texture.setAttribute('aria-label',name+' surface');
+  xy.setAttribute('aria-label',name+' on CT cross-section');
+  col.append(h,texture);
+  $('top').append(col); $('bottom').append(xy);
+  texture.onclick=e=>{
+    const rect=texture.getBoundingClientRect();
+    const focus=[(e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height];
+    const next=zoom===1?2:zoom===2?4:1;
+    centre=centre.map((c,i)=>Math.max(.5/next,Math.min(1-.5/next,c+(focus[i]-.5)/zoom)));
+    zoom=next; paint();
+  };
+  return {texture,xy};
+});
+const messages={pano:'4× downsampled CT · box marks detail',near:'9.21 mm across · original scan resolution',errors:'Normal error · teal ≤ 2 vox · amber 2–6 · red > 6 · pins black'};
+function paint(){
+  if(!maps[mode])return;
+  for(const id of ['near','errors','pano']) $(id).setAttribute('aria-pressed',String(mode===id));
+  $('note').textContent=messages[mode]+' · '+zoom+'×';
+  panels.forEach(({texture},i)=>{
+    const im=maps[mode][i],w=im.width,h=im.height;
+    texture.width=Math.min(w,1480); texture.height=Math.round(texture.width*h/w);
+    const cx=texture.getContext('2d');
+    const x=(centre[0]-.5/zoom)*w,y=(centre[1]-.5/zoom)*h;
+    cx.imageSmoothingEnabled=mode!=='errors';
+    cx.drawImage(im,x,y,w/zoom,h/zoom,0,0,texture.width,texture.height);
+    if(mode==='pano'){
+      const scale=texture.width*zoom/w;
+      cx.strokeStyle=colors[i]; cx.lineWidth=3;
+      cx.strokeRect((D.box[0]-x)*scale,(D.box[1]-y)*scale,D.box[2]*scale,D.box[2]*scale);
+    }
+  });
+}
+function showCut(){
+  if(!cuts.length)return;
+  const j=Number($('depth').value),im=cuts[j];
+  $('where').textContent='z = '+(D.lo[2]+2*j);
+  panels.forEach(({xy},i)=>{
+    xy.width=im.width*3;xy.height=im.height*3;
+    const ctx=xy.getContext('2d');
+    ctx.scale(3,3);ctx.drawImage(im,0,0);
+    if(!$('overlay').checked)return;
+    ctx.beginPath();
+    for(const [[x0,y0],[x1,y1]] of D.lines[i][j]){ctx.moveTo(x0+.5,y0+.5);ctx.lineTo(x1+.5,y1+.5);}
+    ctx.strokeStyle='#000b';ctx.lineWidth=1.75;ctx.stroke();
+    ctx.strokeStyle=colors[i];ctx.lineWidth=.9;ctx.stroke();
+  });
+}
+function move(step){$('depth').value=Number($('depth').value)+step;showCut();}
+function reset(){zoom=1;centre=[.5,.5];paint();}
+function decode(url){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=url;});}
+for(const id of ['near','errors','pano']) $(id).onclick=()=>{mode=id;reset();};
+$('reset').onclick=reset;
+$('depth').oninput=showCut;$('overlay').onchange=showCut;
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1);}
+  if(e.key.toLowerCase()==='h'){$('overlay').checked=!$('overlay').checked;showCut();}
+});
+$('summary').textContent=D.area.toFixed(2)+' cm² with a reference · '+D.pins.toLocaleString('en-US')+' controls · '+D.held.toLocaleString('en-US')+' hidden vertices · Mean 3D error in voxels';
+$('location').textContent='XY origin ('+D.lo.slice(0,2).join(', ')+') · 221 × 161 voxels · 2.07 × 1.51 mm';
+async function load(){
+  for(const id of ['near','pano','errors'])maps[id]=await Promise.all(D[id].map(decode));
+  cuts=await Promise.all(D.cuts.map(decode));
+  paint();showCut();
+}
+load().catch(()=>{$('note').textContent='Could not decode an embedded panel. Reopen the downloaded HTML file.';});
+</script>
+</html>

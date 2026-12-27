@@ -2,6 +2,7 @@ numpy>=2.0
 scipy>=1.14
 tifffile>=2024.8.30
 zarr>=3.0
+numcodecs>=0.14
 urllib3>=2.2
 pyarrow>=18
 Pillow>=11

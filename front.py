@@ -67,7 +67,9 @@ def advance(scan, anchor, u, v, distance, weights, snap=0.4):
     return anchor + u * along[:, None] + np.cross(u, v) * dz[:, None]
 
 
-def spread(scan, points, known, area, pitch, weights, width=1.45, snap=0.4):
+def spread(
+    scan, points, known, area, pitch, weights, width=1.45, snap=0.4, step=advance
+):
     grid = np.where(known[..., None], points, 0).astype(np.float32)
     valid = known.copy()
     # Do not seed a wave from an approved island disconnected from the request.
@@ -87,14 +89,38 @@ def spread(scan, points, known, area, pitch, weights, width=1.45, snap=0.4):
         if not ready.any():
             if d < arrival[pending].max():
                 continue
-            raise ValueError("Need a wider traced boundary to estimate a tangent plane")
+            # Where opposing fronts meet, their tangents can cancel in a
+            # wide fit. Try immediate neighbours before rejecting the rim.
+            for radius in (1.0, 2.8):
+                anchor, centre, frame, s = local_frame(grid, valid, y, x, width=radius)
+                ready = s[:, 1] > pitch * 0.08
+                if ready.any():
+                    break
+            else:
+                # At a pinched seam the tangent may be undefined. Only
+                # interpolate cells with support on both axes of the grid.
+                if not (valid & area).any():
+                    raise ValueError(
+                        "Need a wider traced boundary to estimate a tangent plane"
+                    )
+                pad = np.pad(valid, 1)
+                rows = pad[y, x + 1] | pad[y + 2, x + 1]
+                cols = pad[y + 1, x] | pad[y + 1, x + 2]
+                fit = rows & cols
+                if not fit.any():
+                    raise ValueError("No two-dimensional support for remaining cells")
+                y, x = y[fit], x[fit]
+                grid[y, x] = anchor[fit]
+                valid[y, x] = True
+                pending[y, x] = False
+                continue
         y, x = y[ready], x[ready]
         anchor, centre, frame = anchor[ready], centre[ready], frame[ready]
         delta = -np.einsum("ij,ijk->ik", centre, frame)
         u = unit(delta)
         v = np.cross(unit(np.cross(frame[:, 0], frame[:, 1])), u)
         distance = np.linalg.norm(delta, axis=1) * pitch
-        grid[y, x] = advance(scan, anchor, u, v, distance, weights, snap)
+        grid[y, x] = step(scan, anchor, u, v, distance, weights, snap)
         valid[y, x] = True
         pending[y, x] = False
     grid[~valid] = -1

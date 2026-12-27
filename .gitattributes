@@ -4,3 +4,5 @@
 *.png binary
 results/scans/*.html binary
 results/lattice/*.html binary
+results/turns/*.html binary
+*.zip binary

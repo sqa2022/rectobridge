@@ -1,6 +1,20 @@
 # RectoBridge
 
-Trace a papyrus sheet from a point, a free edge or a sparse grid of anchors. RectoBridge reads the CT around the growing surface, fits its local slope and writes a TIFXYZ segment for Volume Cartographer. Inference runs on a CPU with a 149 KiB model.
+RectoBridge traces papyrus in a CT volume and exports a TIFXYZ surface for Volume Cartographer. Start from a sparse grid across a winding, an approved edge or a single point. Both solvers run on a CPU.
+
+**[Download four fitted windings and their controls](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/PHerc0139-w056-w059.zip)** · [Inspect the CT](WINDINGS.md) · [Reproduce the results](WINDINGS.md#replay-the-four-windings)
+
+## Four windings with one control in 64
+
+We sampled every eighth row and column of four PHerc0139 traces and hid the rest. Starting from those **9,342 points**, the solver follows the repeating layers in the public m7 surface prediction. The fitted grids cover **210.18 cm²** of previously traced papyrus. Across 563,733 withheld positions, mean 3D error fell from **5.43 to 2.61 voxels** relative to cubic interpolation through the same points.
+
+![Four paired reconstructions, each with native CT texture and an axial cut through the same region.](results/turns.png)
+
+In W056, the orange line follows a neighbouring sheet. The phase fit in cyan recovers the traced layer. [Compare 21 consecutive XY cuts for each winding](WINDINGS.md#inspect-the-fits). In a separate [80-case benchmark](WINDINGS.md#starting-from-an-approved-edge), the automatic tracer scored 85.59, between GrowPatch (83.57) and GrowPatch with SurfNet (87.47).
+
+## Fit a grid of anchors on raw CT
+
+For scans without a surface prediction, a 149 KiB model estimates the slope of the buried sheet directly from CT profiles.
 
 **[Open the offline sheet viewer](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/lattice/PHerc0800-x04412-y05107-z11818.html)** · [Nine reconstructions](TRACING.md#nine-sparse-reconstructions) · [Run the tracer](TRACING.md) · [Seven published examples](TRACING.md#external-examples)
 
