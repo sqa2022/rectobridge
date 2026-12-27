@@ -6,7 +6,6 @@ from pathlib import Path
 
 import numpy as np
 
-from gap_survey import CachedVolume, probes
 from head_to_head import source
 from prepare import Volume
 from repair import read_mesh
@@ -46,6 +45,8 @@ class Local:
 def render(index, clear, refs, volume, ct, pairs, out):
     import between
 
+    from gap_survey import probes
+
     a, k, y, x, dx, dy, radius = WINDOWS[index]
     r, bits, _ = probes(a, refs, volume, pairs, [])
     old = between.solve(r, np.unpackbits(bits, axis=1), k).estimate
@@ -81,6 +82,8 @@ def render(index, clear, refs, volume, ct, pairs, out):
 
 
 def main():
+    from gap_survey import CachedVolume
+
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("clear", "refs", "m7", "chunks", "out"):
         p.add_argument(key, type=Path)

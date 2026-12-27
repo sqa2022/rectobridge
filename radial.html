@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RectoBridge · Eight crossings on PHerc0139</title>
+<style>
+*{box-sizing:border-box}body{max-width:1520px;padding:clamp(14px,3vw,36px);margin:auto;font:16px/1.45 system-ui;color:#161616;background:white}
+header,.bar{display:flex;align-items:baseline;gap:10px 20px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:2px solid;padding-bottom:12px}
+h1{font:600 clamp(26px,3vw,43px)/1.2 Georgia,serif;margin:0}h2{margin:0;font:600 19px system-ui}
+label,button,select{font:inherit}button,select{padding:7px 10px;border:1px solid #777;border-radius:4px;color:inherit;background:white;max-width:100%}button{cursor:pointer}button:hover{background:#eee}
+input{accent-color:#111;vertical-align:middle}input[type=range]{width:clamp(118px,18vw,320px)}a{color:inherit}
+.bar{margin:16px 0}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+figure{margin:0;position:relative}figcaption{font-weight:600;margin-bottom:7px}
+canvas,img{display:block;width:100%;height:auto;aspect-ratio:1}
+figcaption+img{cursor:crosshair}.marker{position:absolute;display:none;pointer-events:none;height:14px;width:14px;background:transparent;border:2px solid white;outline:1px solid black;box-shadow:inset 0 0 0 1px black;border-radius:50%;transform:translate(-50%,50%)}
+output{font-variant-numeric:tabular-nums}#detail,#slice,#status{font:15px/1.6 ui-monospace,Consolas,monospace}
+#detail{margin:8px 0;display:block}.note{max-width:100ch}footer{border-top:1px solid #999;margin-top:26px;padding-top:12px;font-size:14px}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){body,figcaption{font-size:14px}.bar{gap:10px}.grid{gap:10px}#status,#detail{font-size:13px}}
+</style>
+<header><h1>Which sheet does the trace follow?</h1><span>RectoBridge &nbsp; / &nbsp; PHerc0139 &nbsp; / &nbsp; 9.362 µm</span></header>
+<div class="bar"><select id="case" aria-label="Choose a comparison"></select><button id="prev">Previous</button><button id="next">Next</button><output id="status"></output></div>
+<div class="grid">
+<figure><figcaption id="compare"></figcaption><img id="ref" alt="Texture on the comparison surface"><span class="marker"></span></figure>
+<figure><figcaption>RectoBridge</figcaption><img id="fit" alt="Texture on the radial surface"><span class="marker"></span></figure>
+<figure><figcaption id="compXY"></figcaption><canvas id="left" width="800" height="800"></canvas></figure>
+<figure><figcaption>RectoBridge in XY</figcaption><canvas id="right" width="800" height="800"></canvas></figure>
+</div>
+<output id="detail"></output>
+<div class="bar"><label>Slice <input id="depth" min="0" max="16" type="range" value="8"></label><output id="slice"></output>
+<label><input type="checkbox" id="paths" checked> Show traces</label>
+<label><input type="checkbox" id="both"> Superimpose</label><button id="reset">Recenter</button>
+<button id="download">Save offsets as CSV</button></div>
+<p class="note" id="explanation"></p>
+<p class="note">Move across a texture to inspect the nearest chart vertex on both surfaces. Positive offsets place the comparison farther from the axis. Slide through 17 raw CT sections around the centre of the window. Superimpose draws the other trace with a dashed line.</p>
+<details><summary>How the two views line up</summary>
+<p class="note">For each grid vertex in the window we follow its radial line for up to 14 voxels either way to the closest intersection with the comparison mesh. The count above the textures measures absolute offsets up to 3 voxels. Textures use a common contrast window. The XY outlines intersect the original comparison triangles and the scan chart directly. The point under the cursor can lie outside the smaller stack of axial slices.</p>
+<p class="note">The chart coordinates use the 596-piece scan, with local rows and columns counted from zero. Separate indices identify patches in the filtered downloads. The complete evaluation covers all 37 t2 registrations. These eight locations were chosen for CT coverage and a range of agreements.</p>
+</details>
+<footer>Scan 20250728140407 and t2 registrations from <a href="https://github.com/ScrollPrize/open-data">Vesuvius Challenge open data</a>, Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al. (2026).
+<a href="https://github.com/AndreasHad04/pherc139-unrolled/tree/f213afe7e8ce8f6e6eb2b6037b82895b707b97ac">VOLUTA v1.1</a> by AndreasHad04. Crops, CT resampling and mesh overlays under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. <a href="https://github.com/sqa2022/rectobridge/blob/main/RADIAL.md">Methods and meshes</a></footer>
+<script>
+"use strict";
+const cases = __EXAMPLES__;
+const $ = id => document.getElementById(id);
+const menu = $("case");
+let data, ticket=0;
+for(const [i,c] of cases.entries())menu.add(new Option("Sheet "+String(c.chart).padStart(4,"0")+" / "+c.comparison,i));
+function paint(canvas,src,lines,second){
+  const ctx=canvas.getContext("2d"),s=canvas.width/src.width;
+  ctx.drawImage(src,0,0,canvas.width,canvas.height);
+  if(!$("paths").checked)return;
+  function draw(parts,dash){
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    for(const [[u,v],[x,y]] of parts){
+      ctx.moveTo((u+.5)*s,(v+.5)*s);ctx.lineTo((x+.5)*s,(y+.5)*s)
+    }
+    ctx.strokeStyle="black";ctx.lineWidth=5;ctx.stroke();
+    ctx.strokeStyle="white";ctx.lineWidth=2;ctx.stroke();
+  }
+  draw(lines,[]);
+  if($("both").checked)draw(second,[7,5]);
+}
+async function section(){
+  const seq=++ticket,z=Number($("depth").value),c=data.xy[z],im=new Image();
+  $("slice").textContent="z = "+(data.lower[2]+z);
+  im.src=c.image;await im.decode();
+  if(seq!==ticket)return;
+  paint($("left"),im,c.other,c.ours);paint($("right"),im,c.ours,c.other);
+}
+function inspect(y,x,mark=true){
+  const d=data.offsets[y][x],r=data.radius;
+  const n=data.row+y-r,m=data.column+x-r;
+  $("detail").textContent="Grid ("+n+", "+m+")   z = "+(data.center[2]+(y-r)*12)+"   Radial offset "+(d===-9999?"unavailable":(d/100).toFixed(2)+" vox");
+  document.querySelectorAll(".marker").forEach(p=>{
+    p.style.display=mark?"block":"none";
+    p.style.left=(x*100/(2*r))+"%";
+    p.style.bottom=(p.previousElementSibling.clientHeight*(1-y/(2*r)))+"px";
+  });
+}
+function load(){
+  data=cases[menu.selectedIndex];
+  $("compare").textContent=data.comparison;
+  $("compXY").textContent=data.comparison+" in XY";
+  $("fit").src=data.ours;$("ref").src=data.other;
+  $("status").textContent=data.within3.toLocaleString("en-US")+" / "+data.total.toLocaleString("en-US")+" within 3 voxels ("+(100*data.within3/data.total).toFixed(1)+"%)";
+  const notes={
+    37:"The two recovered surfaces agree in a gap in the t2 set. To inspect the central patch in Volume Cartographer, open RB0139-0007 from the 41-piece download.",
+    241:"The reference and radial surfaces diverge through this bend. Look for the change in fibre texture. Only 42.9% of these vertices lie within 3 voxels along the ray.",
+    478:"The central line passes through a compressed fold. Check the change of direction as the slice moves."
+  };
+  $("explanation").textContent="Centre XYZ ("+data.center.join(", ")+"). "+(notes[data.chart]||"Compare the fibres and check the outline against the underlying CT.");
+  $("depth").value=8;section();inspect(data.radius,data.radius,false);
+}
+function move(k){menu.selectedIndex=(menu.selectedIndex+k+cases.length)%cases.length;load()}
+menu.onchange=load;
+$("prev").onclick=()=>move(-1);$("next").onclick=()=>move(1);
+$("depth").oninput=$("paths").onchange=$("both").onchange=section;
+$("reset").onclick=()=>{$("paths").checked=true;$("both").checked=false;load()};
+for(const id of ["ref","fit"]){
+  const im=$(id);
+  im.onpointermove=im.onpointerdown=e=>{
+    const b=im.getBoundingClientRect(),n=data.radius*2;
+    const i=f=>Math.max(0,Math.min(n,Math.round(n*f)));
+    inspect(i((e.clientY-b.top)/b.height),i((e.clientX-b.left)/b.width));
+  };
+}
+$("download").onclick=()=>{
+  const rows=["sheet,comparison,row,column,z,offset_vox"];
+  data.offsets.forEach((r,y)=>r.forEach((d,x)=>rows.push([data.chart,data.comparison,data.row+y-data.radius,data.column+x-data.radius,data.center[2]+12*(y-data.radius),d===-9999?"":d/100].join(","))));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([rows.join("\n")+"\n"],{type:"text/csv"}));
+  a.download="radial-"+data.chart+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+load();
+</script></html>

@@ -2,6 +2,16 @@
 
 RectoBridge traces papyrus in a CT volume and exports TIFXYZ surfaces for Volume Cartographer. The tools run on a CPU.
 
+## Follow a sheet without a seed
+
+**[Download 41 TIFXYZ patches](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/radial-vc3d.zip)** · **[Inspect the fibres and XY cuts offline](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/radial.html)** · [Benchmark, all meshes and reproduction](RADIAL.md)
+
+Starting from the M7 mask of PHerc0139, we traced **596 connected pieces covering 1,778.92 cm²**. The 41 patches in the download span 49.79 cm². Every vertex lies more than eight voxels from 37 existing registrations and within three voxels of a high-quality VOLUTA face. Start with `RB0139-0007` at XYZ (4388, 4146, 7344).
+
+On the two PHerc0139 boxes in [AllSheets](https://github.com/JorisViaudQuantAI/allsheets/tree/c2194d303a7714ddd40ed2f695f99903c23b1347/benchmark), the number of pieces the greedy scorer needed to cover 90% of the recovered area fell from **6 pieces to 3** and **7 to 2**. Three-voxel coverage rose from 80.4% to 81.8% and from 74.8% to 76.8%. [All six measures, references and protocol](RADIAL.md#two-boxes-with-a-published-comparison).
+
+![Fibres and registered CT sections across three PHerc0139 windows](results/radial.jpg)
+
 ## Where did the next sheet go?
 
 Between W046 and W047 in PHerc0139, the scans show places with room for one intervening sheet, places with two and places where the registered sheets meet. We let the count change across the surface and searched all 36 consecutive pairs from W023 to W059.

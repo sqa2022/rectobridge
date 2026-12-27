@@ -1,5 +1,13 @@
 # Data credits
 
+## Radial tracing
+
+The scan, masks, registrations and all derived files under `results/radial*` use the [Vesuvius Challenge open data](https://github.com/ScrollPrize/open-data) credit and [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) terms. PHerc0139, scan 20250728140407, M7 surface prediction 20260413222639, and the 37 [t2 registration IDs](layers.py) are by Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al. (2026). Modifications include polar sampling, surface tracing and filtering, distance measurements, TIFXYZ export, CT crops, texture resampling, contrast adjustments and annotations.
+
+The agreement checks, filtered geometry and comparison views also use [VOLUTA PHerc. 139 v1.1](https://github.com/AndreasHad04/pherc139-unrolled/tree/f213afe7e8ce8f6e6eb2b6037b82895b707b97ac) by AndreasHad04, turns T043–050 and quality maps. The source scan and published wraps are from the Vesuvius Challenge and EduceLab. [Original credits](https://github.com/AndreasHad04/pherc139-unrolled/blob/f213afe7e8ce8f6e6eb2b6037b82895b707b97ac/README.md#licence-and-credits). These comparisons and changes use the same CC BY-NC 4.0 license.
+
+Box definitions, reference results and evaluation protocol come from [AllSheets](https://github.com/JorisViaudQuantAI/allsheets/tree/c2194d303a7714ddd40ed2f695f99903c23b1347) by Joris Viaud (2026), [MIT](https://github.com/JorisViaudQuantAI/allsheets/blob/c2194d303a7714ddd40ed2f695f99903c23b1347/LICENSE). The benchmark runner imports its scorer from a separate checkout. The RectoBridge code is MIT licensed.
+
 ## Local gaps
 
 The variable-count meshes, review tables, figures and offline viewer (`results/gaps*`, `gap-views.png`, `gap-*.csv`, `turn-audit.csv`, `chart-check.csv`) extend the intervening-layer study below. They use the same PHerc0139 data, credits and [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) terms. The review tool samples raw scan patches, adjusts contrast, traces surface intersections and overlays them on axial sections. Individual vertices in the map are rounded to quarter voxels. The exported TIFXYZ coordinates retain float32 precision.

@@ -7,11 +7,9 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
 
-from brackets import contiguous
 from head_to_head import write_table
 from repair import read_mesh, write_mesh
 from turn_test import cm2
-from variable import cells
 from winding import SCALE
 
 
@@ -65,6 +63,9 @@ def close(tree, mesh, best, limit, owners=None, skip=None):
 
 
 def screen(refs, charts, out):
+    from brackets import contiguous
+    from variable import cells
+
     with (charts / "charts.csv").open() as f:
         entries = list(csv.DictReader(f))
     out.mkdir(exist_ok=False, parents=True)
