@@ -1,0 +1,86 @@
+# RectoBridge
+
+Repair a gap in a traced papyrus sheet and inspect the result before taking it back to Volume Cartographer. RectoBridge uses the two intact banks of a gap to predict the missing coordinates. With a CT volume it can follow the local texture through the gap, even when the layer curves away from the interpolated surface.
+
+On **80 held-out CT windows from eight scrolls**, mean 3D vertex error fell from **2.54 to 1.76 voxels** relative to the best of four interpolation controls. The fraction of errors above five voxels fell from **14.36% to 7.14%**. The CT fit improved 70 of the 80 windows and reduced mean error on every test scroll.
+
+[Download the offline PHerc0800 review page](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/review.html) · [Per-window results](results/ct.csv) · [Reproduce the experiments](REPRODUCE.md)
+
+![Eight matched CT comparisons and the largest regression. White dots show the withheld surface. The two images at the right sample CT along the fitted sheets.](results/ct.png)
+
+Each row shows the same section through the two fits. The figures use row 25 of 48 and the fifth-ranked change in mean error out of ten per scroll. The final row shows the largest regression. These are projections along local normals. The error numbers use the full 3D coordinates.
+
+## Try it on a laptop
+
+Python 3.12, CPU only. The bundled example contains the coordinates of one PHerc0125 strip. No scan download is needed for the geometric fit or for checking the scores.
+
+```sh
+python -m pip install -r requirements.txt
+python demo.py demo
+python check.py
+python -m unittest -v
+```
+
+For the same example with CT, run `python demo.py ct-demo --ct`. It reads the required public chunks and writes an offline viewer to `ct-demo/review.html`. Step through the 48 rows with the arrow keys. Toggle the traces to see whether the fit follows a visible layer. Both demos write TIFXYZ segments, including a masked input and a separate segment for each fit. Use a new output path each time.
+
+The example is the first PHerc0125 patch in the sampling order. It is a useful reason to inspect the fit. Geometry alone scores 1.91 voxels there, the CT fit 2.06 and straight interpolation 3.31.
+
+## Repair a band
+
+```sh
+python repair.py demo/masked repaired --rect 24 0 64 48
+python repair.py my-surface retraced --rect 24 0 64 48 --volume scan.zarr --review section.html --replace
+```
+
+- The rectangle is `column row width height` in **grid nodes**, zero-based. The first command leaves every node outside that rectangle untouched. The second deliberately retraces the selection, including existing nodes.
+- Use `--along y` for a vertical trace. Leave eight complete nodes on each end along the tracing direction. The geometric kernels cover gaps of 32, 64 or 96 nodes. The CT fit takes 64 nodes, about 1.1–1.2 mm at the resolutions tested.
+- Input is a [TIFXYZ surface](https://github.com/ScrollPrize/villa/blob/main/lasagna/tifxyz_format.md) at two voxels per grid step, with scale [0.5, 0.5]. The local CT is a registered uint8 Zarr array in z, y, x order or an OME-Zarr group with level 0. Output is a new geometry-only segment. Masks are folded into coordinates and bounding boxes recomputed. Recompute any derived channels on the new mesh.
+
+## Repair irregular holes
+
+```sh
+python holes.py my-surface proposed
+python holes.py segments proposed-segments --batch
+```
+
+This second solver finds enclosed missing regions in a whole mesh. It leaves the outside contour open. The default limit is 2,048 nodes per component. It skips candidates with invalid coordinates, incident edge lengths outside 0.8–3.2 voxels or opposing triangle normals within an affected complete quad.
+
+### Review 43 PHerc0800 surfaces
+
+In the eligible ATLAS subset, 43 grids had enclosed gaps. The solver proposed **47,809 vertices in 7,490 of 7,642 components** across 37 grids. These edits are separate from the source. A blank can be intentional, and an interpolation can cross a sheet. The [coordinate proposals](results/edits.csv) and [component counts](results/candidates.json) are available for inspection.
+
+1. Download and open the [self-contained review page](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/review.html). It works offline. Toggle individual proposals on the mesh or select a whole patch.
+2. Blue marks a vertex within two voxels of a published node on another patch. There are [7,932 such vertices](results/support.csv). This is a proximity check. A nearby node can belong to another layer.
+3. Export the selection. With the [pinned ATLAS shards](REPRODUCE.md) in `atlas/data`, run the command below. Only selected components are inserted into fresh TIFXYZ segments.
+
+```sh
+python workbench.py atlas/data results reviewed --selection rectobridge-selection.json
+```
+
+## What changed in the fit
+
+The geometry model learns a correction to a straight line from the seven visible offsets on each side at four transverse smoothing scales. The same weights act on X, Y and Z. Exchanging the banks reverses the correction.
+
+The CT path starts from a cubic strip. It samples 48 voxels along each local normal, compares the profiles with templates estimated on both banks and sums over paths pinned to those banks. A tridiagonal solve then integrates the observed CT motion along the sheet. The solver keeps the learned in-plane coordinates and corrects the normal displacement.
+
+The hole solver estimates the covariance of deviations from local affine maps in 985,160 training neighbourhoods. It symmetrises the model over rotations and reflections and solves for the unknown coordinates jointly.
+
+## Evidence
+
+All measurements compare corresponding vertices with withheld ATLAS coordinates. **17 scrolls** contributed training windows, **3** were used for development and **8** for testing. The experiments assess surface repair. They do not measure ink recognition or establish the true surface inside a native hole.
+
+| Gap | Test windows | Straight | Cubic | Smoothed cubic | Natural spline | Geometry | Geometry + CT |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 32 nodes | 5,537 | 1.568 | 1.256 | 1.198 | 1.321 | **1.031** | — |
+| 64 nodes | 5,537 | 3.344 | 2.709 | 2.591 | 2.957 | **2.293** | — |
+| 96 nodes | 5,537 | 5.413 | 4.151 | 3.972 | 4.636 | **3.527** | — |
+| 64 nodes, CT subset | 80 | 3.360 | 2.655 | 2.538 | 2.790 | 2.200 | **1.764** |
+
+Lower is better. The first three rows reuse the same 5,537 patches. The CT subset contains ten windows per test scroll. Removing the final CT motion solve gives 1.889 voxels. [Geometry scores](results/geometry.csv) · [CT scores and ablations](results/ct.csv)
+
+For irregular holes, 16 real PHerc0800 outlines were replayed on 5,537 complete test grids. Mean error was 0.582 voxels for harmonic interpolation, 0.297 for regularised biharmonic interpolation and 0.293 for the learned solver. The small difference from biharmonic interpolation makes it a strong alternative. [Mask replay scores](results/replay.csv)
+
+## Credit and data terms
+
+- [MIT](LICENSE) for the code and fitted geometric weights. The training grids, example coordinates and mesh review data derive from [ATLAS-15k](https://huggingface.co/datasets/Qualzz20/ATLAS-15k) by Samir Lerognon (Qualzz20), MIT. See [credits](NOTICE.md).
+- The CT comparison figure is adapted from [Vesuvius Challenge open data](https://github.com/ScrollPrize/open-data) by Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al. (2026), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The figure uses that same license. CT volumes remain at the original archive.

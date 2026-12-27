@@ -1,0 +1,303 @@
+[
+ {
+  "id": "PHerc0800-x03168-y06355-z11806",
+  "holes": 808,
+  "proposed": 805,
+  "missing": 7839,
+  "added": 7789
+ },
+ {
+  "id": "PHerc0800-x03195-y05614-z09895",
+  "holes": 80,
+  "proposed": 80,
+  "missing": 80,
+  "added": 80
+ },
+ {
+  "id": "PHerc0800-x03257-y06825-z12171",
+  "holes": 266,
+  "proposed": 264,
+  "missing": 2229,
+  "added": 2155
+ },
+ {
+  "id": "PHerc0800-x03263-y05508-z09522",
+  "holes": 1,
+  "proposed": 1,
+  "missing": 1,
+  "added": 1
+ },
+ {
+  "id": "PHerc0800-x03268-y05512-z09520",
+  "holes": 180,
+  "proposed": 179,
+  "missing": 534,
+  "added": 533
+ },
+ {
+  "id": "PHerc0800-x03282-y05502-z09514",
+  "holes": 1,
+  "proposed": 1,
+  "missing": 329,
+  "added": 329
+ },
+ {
+  "id": "PHerc0800-x03511-y06775-z11793",
+  "holes": 1101,
+  "proposed": 1059,
+  "missing": 13613,
+  "added": 12362
+ },
+ {
+  "id": "PHerc0800-x03574-y05941-z09898",
+  "holes": 21,
+  "proposed": 21,
+  "missing": 21,
+  "added": 21
+ },
+ {
+  "id": "PHerc0800-x03634-y05888-z09522",
+  "holes": 3,
+  "proposed": 3,
+  "missing": 5,
+  "added": 5
+ },
+ {
+  "id": "PHerc0800-x03635-y05890-z09519",
+  "holes": 297,
+  "proposed": 294,
+  "missing": 2230,
+  "added": 1632
+ },
+ {
+  "id": "PHerc0800-x03646-y05876-z09515",
+  "holes": 4,
+  "proposed": 3,
+  "missing": 1207,
+  "added": 500
+ },
+ {
+  "id": "PHerc0800-x03948-y05579-z09496",
+  "holes": 2,
+  "proposed": 2,
+  "missing": 577,
+  "added": 577
+ },
+ {
+  "id": "PHerc0800-x04043-y05517-z09510",
+  "holes": 7,
+  "proposed": 4,
+  "missing": 1193,
+  "added": 475
+ },
+ {
+  "id": "PHerc0800-x04048-y03194-z12971",
+  "holes": 2,
+  "proposed": 1,
+  "missing": 463,
+  "added": 455
+ },
+ {
+  "id": "PHerc0800-x04061-y03956-z11814",
+  "holes": 2,
+  "proposed": 1,
+  "missing": 471,
+  "added": 469
+ },
+ {
+  "id": "PHerc0800-x04120-y03168-z12585",
+  "holes": 1,
+  "proposed": 0,
+  "missing": 2,
+  "added": 0
+ },
+ {
+  "id": "PHerc0800-x04124-y03147-z11817",
+  "holes": 2,
+  "proposed": 2,
+  "missing": 442,
+  "added": 442
+ },
+ {
+  "id": "PHerc0800-x04132-y03949-z11815",
+  "holes": 2,
+  "proposed": 1,
+  "missing": 234,
+  "added": 108
+ },
+ {
+  "id": "PHerc0800-x04179-y04716-z11813",
+  "holes": 1,
+  "proposed": 0,
+  "missing": 5,
+  "added": 0
+ },
+ {
+  "id": "PHerc0800-x04205-y03595-z12193",
+  "holes": 1,
+  "proposed": 0,
+  "missing": 2,
+  "added": 0
+ },
+ {
+  "id": "PHerc0800-x04277-y04362-z12200",
+  "holes": 1,
+  "proposed": 1,
+  "missing": 814,
+  "added": 814
+ },
+ {
+  "id": "PHerc0800-x04320-y04338-z11823",
+  "holes": 1,
+  "proposed": 1,
+  "missing": 262,
+  "added": 262
+ },
+ {
+  "id": "PHerc0800-x04323-y05952-z09892",
+  "holes": 2,
+  "proposed": 1,
+  "missing": 185,
+  "added": 183
+ },
+ {
+  "id": "PHerc0800-x04330-y05963-z09498",
+  "holes": 4,
+  "proposed": 0,
+  "missing": 256,
+  "added": 0
+ },
+ {
+  "id": "PHerc0800-x04357-y05938-z09499",
+  "holes": 9,
+  "proposed": 5,
+  "missing": 2915,
+  "added": 1291
+ },
+ {
+  "id": "PHerc0800-x04373-y05103-z12208",
+  "holes": 2,
+  "proposed": 1,
+  "missing": 387,
+  "added": 136
+ },
+ {
+  "id": "PHerc0800-x04375-y06689-z09514",
+  "holes": 3,
+  "proposed": 2,
+  "missing": 1107,
+  "added": 404
+ },
+ {
+  "id": "PHerc0800-x04386-y03563-z12588",
+  "holes": 2,
+  "proposed": 1,
+  "missing": 420,
+  "added": 412
+ },
+ {
+  "id": "PHerc0800-x04389-y05110-z11817",
+  "holes": 2,
+  "proposed": 2,
+  "missing": 316,
+  "added": 316
+ },
+ {
+  "id": "PHerc0800-x04394-y04334-z11825",
+  "holes": 4,
+  "proposed": 3,
+  "missing": 790,
+  "added": 636
+ },
+ {
+  "id": "PHerc0800-x04412-y05107-z11818",
+  "holes": 3,
+  "proposed": 1,
+  "missing": 429,
+  "added": 156
+ },
+ {
+  "id": "PHerc0800-x05472-y05593-z11419",
+  "holes": 1,
+  "proposed": 0,
+  "missing": 356,
+  "added": 0
+ },
+ {
+  "id": "PHerc0800-x05474-y05530-z10613",
+  "holes": 303,
+  "proposed": 303,
+  "missing": 1354,
+  "added": 1354
+ },
+ {
+  "id": "PHerc0800-x05488-y04790-z09849",
+  "holes": 370,
+  "proposed": 364,
+  "missing": 423,
+  "added": 411
+ },
+ {
+  "id": "PHerc0800-x05550-y05520-z11024",
+  "holes": 4,
+  "proposed": 2,
+  "missing": 1036,
+  "added": 268
+ },
+ {
+  "id": "PHerc0800-x05672-y04722-z09466",
+  "holes": 332,
+  "proposed": 330,
+  "missing": 456,
+  "added": 423
+ },
+ {
+  "id": "PHerc0800-x05689-y05429-z10227",
+  "holes": 417,
+  "proposed": 412,
+  "missing": 2910,
+  "added": 2076
+ },
+ {
+  "id": "PHerc0800-x05741-y05205-z09837",
+  "holes": 474,
+  "proposed": 466,
+  "missing": 575,
+  "added": 551
+ },
+ {
+  "id": "PHerc0800-x05779-y05909-z10641",
+  "holes": 496,
+  "proposed": 494,
+  "missing": 2320,
+  "added": 2313
+ },
+ {
+  "id": "PHerc0800-x05964-y05868-z11026",
+  "holes": 8,
+  "proposed": 1,
+  "missing": 680,
+  "added": 264
+ },
+ {
+  "id": "PHerc0800-x05965-y05825-z10238",
+  "holes": 1329,
+  "proposed": 1308,
+  "missing": 7627,
+  "added": 6484
+ },
+ {
+  "id": "PHerc0800-x05971-y05847-z11810",
+  "holes": 1,
+  "proposed": 0,
+  "missing": 2,
+  "added": 0
+ },
+ {
+  "id": "PHerc0800-x05993-y05089-z09453",
+  "holes": 1092,
+  "proposed": 1071,
+  "missing": 1157,
+  "added": 1122
+ }
+]

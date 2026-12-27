@@ -1,0 +1,85 @@
+"""Check the public results without downloading either dataset."""
+
+import csv
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import numpy as np
+
+from atlas import TEST, split
+
+HERE = Path(__file__).parent / "results"
+
+
+def read(name):
+    with (HERE / (name + ".csv")).open() as f:
+        return list(csv.DictReader(f))
+
+
+def metrics(rows, field, n):
+    by_method = defaultdict(dict)
+    for row in rows:
+        name = row[field]
+        key = row["id"]
+        assert key not in by_method[name] and split(key.split("-")[0]) == "test"
+        by_method[name][key] = [float(row[k]) for k in ["mean_xyz", "within2", "over5"]]
+    first = next(iter(by_method.values()))
+    for method, values in by_method.items():
+        assert len(values) == n and values.keys() == first.keys()
+        mean = np.mean(list(values.values()), axis=0)
+        print(f"{method:12}  {mean[0]:.4f}  {mean[1]:7.2%}  {mean[2]:7.2%}")
+    return by_method
+
+
+def main():
+    print("              mean 3D  within 2    over 5")
+    geom = read("geometry")
+    for width in ("32", "64", "96"):
+        print("Geometry", width)
+        model = metrics([r for r in geom if r["width"] == width], "model", 5537)
+    print("CT")
+    methods = metrics(read("ct"), "method", 80)
+    reference = methods["smooth"]
+    full = methods["flow"]
+    assert full.keys() <= model["bridge"].keys()
+    assert Counter(k.split("-")[0] for k in full) == dict.fromkeys(TEST, 10)
+    print("Improved", sum(full[k][0] < reference[k][0] for k in full), "of", len(full))
+    for name in sorted(TEST):
+        print(
+            name,
+            np.mean(
+                [[reference[k][0], full[k][0]] for k in full if k.startswith(name + "-")], axis=0
+            ).round(4),
+        )
+    print("Irregular masks")
+    replay = metrics(read("replay"), "method", 5537)
+    assert replay["learned"].keys() == model["bridge"].keys()
+    stats = json.loads((HERE / "candidates.json").read_bytes())
+    edits = read("edits")
+    assert len(edits) == sum(r["added"] for r in stats)
+
+    def key(row):
+        return (row["id"], row["row"], row["col"])
+
+    nodes = {key(row) for row in edits}
+    assert len(nodes) == len(edits)
+    other = read("support")
+    assert all(key(r) in nodes and r["id"] != r["other_patch"] for r in other)
+    print(
+        "Proposed",
+        sum(r["proposed"] for r in stats),
+        "of",
+        sum(r["holes"] for r in stats),
+        "holes",
+    )
+    print(
+        len(nodes),
+        "vertices,",
+        sum(float(r["distance"]) <= 2 for r in other),
+        "near another patch",
+    )
+
+
+if __name__ == "__main__":
+    main()

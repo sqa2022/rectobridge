@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RectoBridge · Inspect a repair</title>
+<style>
+body{font:16px/1.45 system-ui,sans-serif;margin:4vh auto;max-width:980px;padding:0 16px;color:#141414;background:#fff}
+h1{font:600 31px Georgia,serif;margin:0} header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{margin-top:16px}label,button{cursor:pointer}#controls{display:flex;gap:1em}
+button{background:white;border:1px solid #777;border-radius:5px;padding:7px 14px;color:inherit}
+input[type=range]{flex:1;min-width:5em;accent-color:#111}canvas{width:100%;display:block;margin:1em 0;background:#222}
+p,footer{font-size:14px}output{font-variant-numeric:tabular-nums}i{display:inline-block;width:1.1em;height:4px;vertical-align:middle;margin:0 .3em;border:1px solid #555}
+small{letter-spacing:.08em;text-transform:uppercase}
+</style>
+<header><h1>RectoBridge</h1><small>Section through the proposed repair</small></header>
+<nav><div id="controls"></div><button id="toggle">Hide traces</button></nav>
+<canvas id="view" width="1600" height="480" aria-label="CT section with projected traces"></canvas>
+<footer><output></output><input type="range" id="row" min="1" aria-label="Row"><button id="prev">Previous</button><button id="next">Next</button></footer>
+<p>Use ← and → to inspect each row. Dashed lines mark the two intact banks. Check for a trace that crosses a neighbouring sheet, especially where the curves disagree. Toggle the overlays to see the original section.</p>
+<p>Horizontal distance follows the grid at two voxels per step. Vertical distance follows the local surface normal, from −24 to +23 voxels. The vertical axis is shown at the same physical scale as the horizontal axis. The curves show normal projections.</p>
+<script>
+const data=/*PROFILES*/;
+const $=s=>document.querySelector(s);
+const ctx=$("canvas").getContext("2d"), slide=$("#row"), raw=atob(data.pixels);
+const {cols,depth,rows,context,lines}=data;
+const colors=["#ffbe47","#52eafb","#fff"];
+const checks=Object.keys(lines).map((name,k)=>{
+ const label=document.createElement("label"),box=document.createElement("input"),mark=document.createElement("i");
+ box.type="checkbox";box.checked=true;box.onchange=draw;mark.style.background=colors[k];
+ label.append(box,mark,name);$("#controls").append(label);return box;
+});
+const tmp=document.createElement("canvas");tmp.width=cols;tmp.height=depth;
+const tc=tmp.getContext("2d"),pixels=tc.createImageData(cols,depth);
+let visible=true;
+slide.max=rows;slide.value=Math.ceil(rows/2);
+function draw(){
+ const r=Number(slide.value)-1;
+ $("output").value="Row "+(r+1)+" / "+rows;
+ for(let x=0;x<cols;x++)for(let y=0;y<depth;y++){
+   const i=4*(x+cols*y);
+   pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=raw.charCodeAt((r*cols+x)*depth+y);
+   pixels.data[i+3]=255;
+ }
+ tc.putImageData(pixels,0,0);ctx.drawImage(tmp,0,0,1600,480);
+ ctx.setLineDash([8,9]);ctx.strokeStyle="white";ctx.lineWidth=2;
+ for(const x of [context,cols-context]){ctx.beginPath();ctx.moveTo(x*1600/cols,0);ctx.lineTo(x*1600/cols,480);ctx.stroke()}
+ if(!visible)return;
+ Object.values(lines).forEach((ys,k)=>{
+   if(!checks[k].checked)return;
+   ctx.setLineDash(k===2?[10,8]:[]);
+   ctx.beginPath();
+   ys[r].forEach((v,x)=>ctx.lineTo((x+context+.5)*1600/cols,(v+depth/2+.5)*480/depth));
+   ctx.strokeStyle="#111";ctx.lineWidth=7;ctx.stroke();ctx.strokeStyle=colors[k];ctx.lineWidth=4;ctx.stroke();
+ });
+}
+function advance(step){slide.value=Number(slide.value)+step;draw()}
+$("#toggle").onclick=()=>{visible=!visible;$("#toggle").textContent=visible?"Hide traces":"Show traces";draw()};
+slide.oninput=draw;$("#prev").onclick=()=>advance(-1);$("#next").onclick=()=>advance(1);
+document.onkeydown=e=>{if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();advance(e.key==="ArrowLeft"?-1:1)}};
+draw();
+</script>
+</html>

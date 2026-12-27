@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RectoBridge · PHerc0800</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:1180px;margin:0 auto;padding:20px 24px;color:#17191b;background:white;font:15px/1.45 system-ui,sans-serif}
+header,nav,.bar,footer{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font:600 32px Georgia,serif;margin:0}h2{font-size:15px;margin:0 0 7px}
+.small,label,footer,output{font-size:13px}small{letter-spacing:.09em}
+nav{border-block:1px solid #c4c6c6;padding:14px 0;margin:15px 0}
+button,select{font:inherit;font-size:14px;border:1px solid #a0a2a5;border-radius:5px;padding:8px 12px;background:white;cursor:pointer;color:inherit}
+button:hover{border-color:#111}button:disabled{opacity:.45;cursor:default}
+#save{background:#17191b;color:#fff}#pick{max-width:100%;font-family:monospace}
+#pane{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:18px 0 10px}
+canvas{display:block;image-rendering:pixelated;width:100%;background:white;border:1px solid #e1e4e6}
+#right{cursor:crosshair}aside{background:#f5f6f6;padding:12px 16px;margin:12px 0}
+i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+footer{border-top:1px solid #ddd;padding-top:14px;margin-top:16px;color:#535557}
+p{margin:7px 0}a{color:inherit}#desc{font-variant-numeric:tabular-nums}
+@media(max-width:680px){#pane{grid-template-columns:1fr}body{padding:13px}}
+</style>
+<header><h1>RectoBridge</h1><small>PHerc0800 &nbsp; / &nbsp; Mesh review</small></header>
+<nav><button id="prev">← Previous</button><select id="pick" aria-label="Patch"></select><button id="next">Next →</button>
+<span id="count"></span><button id="save">Export selection</button></nav>
+<div class="bar"><b id="desc"></b><label><input type="checkbox" id="shade" checked> Mark proposed vertices</label></div>
+<div id="pane">
+<div><h2>ATLAS surface</h2><canvas id="left"></canvas></div>
+<div><h2>Proposed repair</h2><canvas id="right"></canvas></div>
+</div>
+<div class="bar small">
+<span><i style="background:#c75c12"></i>Proposed</span><span><i style="background:#1765ba"></i>Other patch within 2 voxels</span><span><i style="background:#007650"></i>Selected component</span><output id="detail" aria-live="polite"></output>
+</div>
+<aside>
+<div class="bar"><div><button id="largest">Select largest</button> <button id="all">Select this patch</button> <button id="clear">Clear this patch</button></div><span id="summary"></span></div>
+<p>Click an orange or blue area to toggle an entire connected component. Decisions stay in this tab until you export them. Use the JSON file with <code>workbench.py --selection</code> to create new TIFXYZ surfaces.</p>
+<p class="small">Shading comes from the mesh normals. Blue indicates spatial proximity, which can include a neighbouring sheet. Inspect the CT before treating a proposed repair as a trace.</p>
+</aside>
+<footer><span>RectoBridge · Geometry from <a href="https://huggingface.co/datasets/Qualzz20/ATLAS-15k">Samir Lerognon's ATLAS-15k</a> (MIT)</span><span>Offline viewer · no uploads</span></footer><details><summary>MIT license</summary><pre style="white-space:pre-wrap">MIT License
+
+Copyright (c) 2026 sqa2022 | ATLAS-15k coordinate data © 2026 Samir Lerognon (Qualzz20)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+<script>
+const {views,digest}=/*MESHES*/;
+const el=s=>document.getElementById(s), pick=el('pick'), chosen=new Map();
+let current=0, changed=0, editor, base;
+const fmt=n=>n.toLocaleString("en-US");
+views.sort((a,b)=>b.pts.length-a.pts.length);
+for(const [j,v] of views.entries()){
+ pick.add(new Option(String(j+1).padStart(2,"0")+" / "+views.length+"   "+v.id,j));
+ chosen.set(v.id,new Set());
+ v.groups=new Map();
+ for(const [x,y,n,near] of v.pts){
+  if(!v.groups.has(n))v.groups.set(n,{size:0,near:0});
+  const g=v.groups.get(n);g.size++;g.near+=near;
+ }
+}
+function paint(){
+ const v=views[current], sel=chosen.get(v.id);
+ let size=0;
+ for(const j of sel)size+=v.groups.get(j).size;
+ el("summary").textContent=fmt(sel.size)+" chosen here · "+fmt(size)+" vertices";
+ let total=0;for(const s of chosen.values())total+=s.size;
+ el("count").textContent=fmt(total)+" selected";el("save").disabled=total===0;
+ if(!editor)return;
+ editor.drawImage(base,0,0);
+ if(el("shade").checked)for(const [x,y,n,b] of v.pts){
+  editor.fillStyle=sel.has(n)?"#007650":b?"#1765ba":"#c75c12";editor.fillRect(x,y,1,1);
+ }
+}
+function change(n){
+ current=(n+views.length)%views.length;pick.selectedIndex=current;
+ const v=views[current],ticket=++changed;
+ editor=null;el("detail").textContent="";el("desc").textContent=fmt(v.groups.size)+" of "+fmt(v.n)+" holes proposed · "+fmt(v.pts.length)+" vertices";
+ for(const [id,field] of [["left","before"],["right","after"]]){
+  const img=new Image(),c=el(id);
+  img.onload=()=>{if(ticket!==changed)return;c.width=img.width;c.height=img.height;
+   const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+   if(id==="right"){editor=ctx;base=img;paint()}
+  };
+  img.src="data:image/png;base64,"+v[field];
+ }
+ paint();
+}
+function hit(e){
+ const c=el('right'), b=c.getBoundingClientRect();
+ const u=(e.clientX-b.left)*c.width/b.width-.5,v=(e.clientY-b.top)*c.height/b.height-.5;
+ let id=0,d=3;
+ for(const [x,y,n] of views[current].pts){const r=(x-u)**2+(y-v)**2;if(r<d){d=r;id=n}}
+ return id;
+}
+el("right").onpointermove=e=>{
+ const n=hit(e),g=views[current].groups.get(n);
+ el("detail").textContent=g?"#"+n+" · "+fmt(g.size)+" vertices · "+fmt(g.near)+" nearby":"";
+};
+el("right").onclick=e=>{const n=hit(e),s=chosen.get(views[current].id);if(n){s.has(n)?s.delete(n):s.add(n);paint()}};
+el("prev").onclick=()=>change(current-1);el("next").onclick=()=>change(current+1);
+pick.onchange=()=>change(pick.selectedIndex);el("shade").onchange=paint;
+el("all").onclick=()=>{const v=views[current];chosen.set(v.id,new Set(v.groups.keys()));paint()};
+el("clear").onclick=()=>{chosen.get(views[current].id).clear();paint()};
+el("largest").onclick=()=>{const v=views[current],items=[...v.groups];items.sort((a,b)=>b[1].size-a[1].size);if(items.length)chosen.get(v.id).add(items[0][0]);paint()};
+el("save").onclick=()=>{
+ const choices={};for(const [key,s] of chosen)if(s.size)choices[key]=[...s];
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({digest,choices})],{type:"application/json"}));
+ a.download="rectobridge-selection.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
+change(0);
+</script>
+</html>
