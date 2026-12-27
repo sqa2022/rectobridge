@@ -1,5 +1,11 @@
 # Data credits
 
+## Intervening layers
+
+The PHerc0139 inputs to the two-ended solver are the t2 registrations and m7 mask of scan 20250728140407, with the Vesuvius Challenge attribution and CC BY-NC 4.0 terms in the following section. This applies to the derived meshes, ray data, crops, plots, tables and learned parameters in `results/infill*`, `results/bracket-46-47.npz`, `infill23.npz` and `infill47.npz`. The study samples profiles between meshes, trains models for layer count and position, traces intermediate surfaces, evaluates them against hidden registrations and renders CT textures and section overlays. [The input list](https://github.com/sqa2022/rectobridge/blob/main/layers.py) identifies the registrations.
+
+The ray geometry, evaluation protocol, ten PHerc0139 comparison pairs and the W046–047 candidate were introduced by HTC682, [Scroll Between](https://github.com/HTC682/scroll-between/tree/98a732025d8cf91cda78d758638b38d2959a72ac), copyright 2026 HTC682, [MIT license](https://github.com/HTC682/scroll-between/blob/98a732025d8cf91cda78d758638b38d2959a72ac/LICENSE). The sampling and comparison scripts import a separate checkout. Its forward solver provides the baseline depths and associated overlays. The neural count and position estimator, training code and offline fitter are part of RectoBridge.
+
 ## PHerc0139 winding study
 
 The matched cuts and textures in `results/native-xy.html` and `results/native-xy.png` use the same PHerc0139 CT source, attribution, changes and CC BY-NC 4.0 terms as the winding study below. The fitted traces show the phase and learned models at identical locations.

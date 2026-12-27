@@ -2,6 +2,14 @@
 
 RectoBridge traces papyrus in a CT volume and exports TIFXYZ surfaces for Volume Cartographer. The tools run on a CPU.
 
+## Find sheets between two traces
+
+Give the model two overlapping windings. It estimates how many sheets lie between them, places the surfaces in order and exports patches for review. [Try the W046–047 candidate offline](INFILL.md#run-the-example) or [inspect 208 axial cuts](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/infill.html).
+
+On the 21 published PHerc0139 targets from Scroll Between, the share of errors larger than eight voxels fell from **11.75% to 9.48%**. Across 100 additional targets it fell from **9.93% to 9.20%**. Both fits received the same missing count. [Automatic counting, per-target results and the W026 failure](INFILL.md).
+
+![Three methods and the registered mesh on four target layers](results/infill.png)
+
 ## Reconstruct a winding and choose where to check it
 
 With one control every eighth row and column, the share of withheld points within two voxels of the trace along its normal rose from **65.05% to 71.09%** over the phase fit. We checked **785.39 cm²** on 21 PHerc0139 windings. Giving a simulated tracer a short list of uncertain locations reduced large errors on all 21 compared with the same budget of random locations.

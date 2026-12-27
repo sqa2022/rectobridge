@@ -24,6 +24,9 @@ __pycache__/
 !recenter.npz
 !transport.npz
 !native_grid.npz
+!infill23.npz
+!infill47.npz
+!/results/bracket-46-47.npz
 !/crossings/w*.npz
 !/results/w057-two-steps.npz
 /m7/
