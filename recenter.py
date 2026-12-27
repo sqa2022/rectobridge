@@ -131,8 +131,8 @@ def straighten(grid, known, area, pitch):
     return out
 
 
-def refine(volume, model, draft, known, area, pitch):
-    """Recover the local tangent directions, then seek the centre of the sheet."""
+def smooth_trace(volume, draft, known, area, pitch):
+    """Undo sharp seams in a first pass, without applying a learned correction."""
     window = find_objects((known | area).astype("u1"))[0]
     k, s = known[window], area[window]
     out = draft.copy()
@@ -144,7 +144,13 @@ def refine(volume, model, draft, known, area, pitch):
         local = straighten(out[window], k, s, pitch)
         second = unwrap(volume, local, k, s, 13.0, rounds=1)
         out[window] = 0.5 * out[window] + 0.5 * second
-    out = recenter(volume, model, out, known, area)
+    return out
+
+
+def refine(volume, model, draft, known, area, pitch):
+    """Recover the local tangent directions, then seek the centre of the sheet."""
+    surface = smooth_trace(volume, draft, known, area, pitch)
+    out = recenter(volume, model, surface, known, area)
     if not np.isfinite(out[area]).all() or (out[area, 2] <= 0).any():
         raise ValueError("Unusable refinement")
     return out

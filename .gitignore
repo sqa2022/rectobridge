@@ -22,6 +22,7 @@ __pycache__/
 !edge.npz
 !step.npz
 !recenter.npz
+!transport.npz
 !/crossings/w*.npz
 !/results/w057-two-steps.npz
 /m7/
