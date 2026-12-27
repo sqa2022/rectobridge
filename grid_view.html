@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RectoBridge · Same cut, three traces</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:1560px;margin:auto;padding:2vw 3vw;font:16px/1.45 system-ui,sans-serif;color:#171717;background:white}
+header,nav,.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{font:normal clamp(26px,3vw,48px)/1.2 Georgia,serif;letter-spacing:-.03em;margin:0}
+button{font:inherit;background:white;color:inherit;border:1px solid #ccc;padding:6px 13px;cursor:pointer;border-radius:4px}
+button[aria-pressed=true]{background:#111;color:white;border-color:#111}
+small,footer{font-size:14px}a{color:inherit}
+nav{gap:5px}.tools{margin:12px 0}.tools input[type=range]{flex:1;min-width:130px}
+output{min-width:9em;font-variant-numeric:tabular-nums}input{accent-color:black}
+article{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+h2{font-size:18px;font-weight:600;margin:0 0 6px}
+img,canvas{display:block;width:100%;background:#222}
+img{aspect-ratio:2;object-fit:cover;cursor:zoom-in}
+.expanded img{aspect-ratio:1;cursor:zoom-out}
+section{border-top:1px solid #bbb;padding-top:10px}
+section p{min-height:22px;margin:4px 0 10px;font-size:14px}
+footer{border-top:1px solid #bbb;margin-top:18px}
+@media(max-width:690px){article{grid-template-columns:1fr}.tools{position:sticky;top:0;background:white;padding:6px 0}nav{gap:4px}button{padding:5px 10px}}
+</style>
+<header><h1>Same cut, three traces</h1><nav aria-label="Winding"></nav></header>
+<p id="context"></p>
+<div class="tools">
+<output id="location" for="slice"></output>
+<input type="range" min="0" max="20" value="10" id="slice" aria-label="Axial slice">
+<label><input type="checkbox" checked id="traces"> Contours</label>
+<button id="zoom" aria-pressed="false">Full texture</button>
+</div>
+<article></article>
+<footer>
+<p>Click a texture to reveal the full 9.21 mm square. The contours intersect the same CT slice at each depth, two voxels apart. Use the arrow keys to step through depth and H to hide or show all contours.</p>
+<p>3D error is the mean distance to the registered winding at withheld points. Texture correlation compares high-pass filtered crops to the reference in this window. The two fits start with the same controls, one every eight rows and columns.</p>
+<p>From Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al., <a href="https://github.com/ScrollPrize/open-data">Vesuvius Challenge – CT Scans of Herculaneum Papyri</a> (2026). Vesuvius Challenge registrations and m7 surface predictions. Fitted surfaces, contrast adjustments, crops and overlays under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</p>
+</footer>
+<script>
+const atlas=__ATLAS__;
+const find=s=>document.querySelector(s);
+const slider=find('#slice'), toggle=find('#traces'), zoom=find('#zoom');
+zoom.onclick=()=>zoom.setAttribute('aria-pressed',find('article').classList.toggle('expanded'));
+const panels=['Phase fit','Learned slopes','Reference trace'].map(name=>{
+  const col=document.createElement('section');
+  col.innerHTML='<h2>'+name+'</h2><img alt="Surface texture"><p></p><canvas width="884" height="644" aria-label="Axial CT under '+name+'"></canvas>';
+  find('article').append(col);
+  col.querySelector('img').onclick=()=>zoom.click();
+  return col;
+});
+let current,cuts;
+function draw(){
+  const j=Number(slider.value), image=cuts[j];
+  find('#location').value='z = '+(current.lo[2]+2*j)+' · '+(j+1)+'/21';
+  panels.forEach((col,i)=>{
+    const c=col.querySelector('canvas').getContext('2d');
+    c.setTransform(4,0,0,4,0,0);
+    c.clearRect(0,0,221,161);
+    if(!image.naturalWidth)return;
+    c.drawImage(image,0,0);
+    if(!toggle.checked)return;
+    c.beginPath();
+    for(const [[a,b],[x,y]] of current.lines[i][j]){
+      c.moveTo(a+.5,b+.5);
+      c.lineTo(x+.5,y+.5);
+    }
+    c.lineWidth=1.5;c.strokeStyle='#000a';c.stroke();
+    c.lineWidth=.85;c.strokeStyle=['#ffb361','#29f4de','#fff'][i];c.stroke();
+  });
+}
+function select(i){
+  current=atlas[i];
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+  find('#context').textContent='PHerc0139 · '+current.label+(i?' · test':' · development')+' · 20250728140407 · 9.362 µm per voxel';
+  panels.forEach((col,j)=>{
+    col.querySelector('img').src=current.image[j];
+    col.querySelector('p').textContent=j===2?'Registered CT surface':'3D error '+current.error[j].toFixed(2)+' voxels · correlation '+current.correlation[j].toFixed(3);
+  });
+  cuts=current.cuts.map(src=>{
+    const im=new Image();
+    im.onload=()=>{if(cuts[Number(slider.value)]===im)draw()};
+    im.src=src;
+    return im;
+  });
+  draw();
+}
+const buttons=atlas.map((s,i)=>{
+  const b=document.createElement('button');
+  b.textContent=s.label;
+  b.onclick=()=>select(i);
+  find('nav').append(b);
+  return b;
+});
+slider.oninput=toggle.onchange=draw;
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key.toLowerCase()==='h')toggle.click();
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();
+    slider.value=Number(slider.value)+(e.key==='ArrowLeft'?-1:1);
+    draw();
+  }
+});
+select(3);
+</script>
+</html>

@@ -57,14 +57,14 @@ def load(path=WEIGHTS):
     return net.eval()
 
 
-def undo_view(values, noise, transpose, turn, invert):
+def undo_view(values, noise, transpose, turn, invert, chords=EDGES):
     """Map directed chords back to their starting vertex in the input grid."""
     if invert:
         values = -values
     if turn:
         values = values.flip((1, 2))
         noise = noise.flip((1, 2))
-        for j, (axis, h) in enumerate(EDGES, 1):
+        for j, (axis, h) in enumerate(chords, 1):
             # The former end is now the start, and the sign changes.
             values[j] = -values[j].roll(-h, axis)
             noise[j] = noise[j].roll(-h, axis)
@@ -105,10 +105,17 @@ def measure(net, x):
 
 def constraints(values, noise, known, area):
     """Assemble the weighted incidence energy for a single normal displacement field."""
+    precision = noise[1:].clip(0.1, 3) ** -2.5
+    level = 0.2 / noise[0].ravel().clip(0.3, 8) ** 2.5
+    return equations(values, known, area, EDGES, precision, level)
+
+
+def equations(values, known, area, chords, precision, diagonal):
+    """Normal equations on free vertices of the chart. Chords must stay inside it."""
     valid = known | area
     ids = np.arange(area.size).reshape(area.shape)
     edges = []
-    for j, (axis, h) in enumerate(EDGES, 1):
+    for j, (axis, h) in enumerate(chords, 1):
         if area.shape[axis] <= h:
             continue
         left = (
@@ -126,12 +133,11 @@ def constraints(values, noise, known, area):
             valid, h + 1, axis=axis
         ).all(-1)
         live = contiguous & (area[left] | area[right])
-        w = noise[j][left][live].clip(0.1, 3) ** -2.5
+        w = precision[j - 1][left][live]
         edges.append((ids[left][live], ids[right][live], w, values[j][left][live]))
     if not edges:
         raise ValueError("The request needs a two-dimensional grid")
     a, b, w, delta = map(np.concatenate, zip(*edges))
-    diagonal = 0.2 / noise[0].ravel().clip(0.3, 8) ** 2.5
     rhs = diagonal * values[0].ravel()
     differences = coo_matrix((-w, (a, b)), (area.size, area.size)).tocsr()
     degree = np.bincount(a, w, area.size) + np.bincount(b, w, area.size)

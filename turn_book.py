@@ -89,7 +89,13 @@ def overlay(planes, lines, color):
     return im
 
 
-def plate(panels, out, rows):
+def plate(
+    panels,
+    out,
+    rows,
+    titles=("Cubic interpolation", "Phase fit", "Reference trace"),
+    filename="turns.png",
+):
     paper = Image.new("RGB", (1536, 1670), "white")
     draw = ImageDraw.Draw(paper)
 
@@ -104,9 +110,7 @@ def plate(panels, out, rows):
         24,
     )
     xs = [277, 691, 1105]
-    for x, title in zip(
-        xs, ["Cubic interpolation", "Phase fit", "Reference trace"], strict=True
-    ):
+    for x, title in zip(xs, titles, strict=True):
         label(x, 144, title, 25)
     for i, name in enumerate(TURNS):
         top = 190 + i * 356
@@ -143,7 +147,7 @@ def plate(panels, out, rows):
         "Surface texture and XY cut share a centre. Left column reports the full winding, excluding controls.",
         21,
     )
-    paper.save(out / "turns.png")
+    paper.save(out / filename)
 
 
 def archive(work, out):

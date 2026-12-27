@@ -2,6 +2,12 @@
 
 RectoBridge traces papyrus in a CT volume and exports TIFXYZ surfaces for Volume Cartographer. The tools run on a CPU.
 
+## Reconstruct a winding and choose where to check it
+
+With one control every eighth row and column, the share of withheld points within two voxels of the trace along its normal rose from **65.05% to 71.09%** over the phase fit. We checked **785.39 cm²** on 21 PHerc0139 windings. Giving a simulated tracer a short list of uncertain locations reduced large errors on all 21 compared with the same budget of random locations.
+
+**[Try W059 offline](NATIVE.md#try-w059-offline)** · [22 pairs of control grids and fits](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/native-grid.zip) · [Inspect 84 XY cuts](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/native-xy.html) · [Compare the fits](NATIVE.md)
+
 ## Follow a sheet through a fold
 
 The [slope model](TRANSPORT.md) predicts how far a ridge rises between pairs of points. A single solve fits those differences while keeping every approved point fixed. Give it a traced edge or the rim of a gap.
@@ -24,7 +30,7 @@ On PHerc0139 the model found the next sheet within two voxels more often than fo
 
 The conservative export retains **141.67 cm²** of source footprint. Of the 460,016 exported vertices, **78.85%** lie within two voxels of a reference hit. These are candidate meshes evaluated against existing traces. [Inspect the measurements, including a masked region and a two-step walk](ADJACENT.md).
 
-## Four windings with one control in 64
+## Earlier phase fit on four windings
 
 **[Download four fitted windings and their controls](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/PHerc0139-w056-w059.zip)** · [Inspect the CT](WINDINGS.md) · [Reproduce the results](WINDINGS.md#replay-the-four-windings)
 
