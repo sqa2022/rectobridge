@@ -67,9 +67,9 @@ Python 3.11 or 3.12 and a C++17 compiler suffice for tracing. Run these commands
 ```sh
 python -m pip install -r requirements.txt
 python radial.py export results/radial-agreed.zip local-segments
-g++ -O3 -std=c++17 -fPIC -shared radial.cpp -o radial.so
+g++ -O3 -std=c++17 -fPIC -shared radial.cpp -o libradial.so
 g++ -O3 -std=c++17 -fPIC -shared radial_distance.cpp -o radial_distance.so
-RADIAL_LIB=./radial.so RADIAL_DISTANCE=./radial_distance.so python -m unittest test_radial
+RADIAL_LIB=./libradial.so RADIAL_DISTANCE=./radial_distance.so python -m unittest test_radial
 ```
 
 For MinGW on Windows use `-static` in place of `-fPIC`, use `.dll` suffixes and set the two environment variables in PowerShell. Floating-point contraction near the mask threshold can change a few coordinates across builds. The archives above pin the evaluated geometry.
@@ -81,8 +81,8 @@ Use a separate checkout of [AllSheets at c2194d3](https://github.com/JorisViaudQ
 ```sh
 python -c "from pathlib import Path; from layers import download; [download(Path('windings/meshes'), i) for i in range(23,60)]"
 python radial_bench.py ../allsheets/benchmark windings/meshes results scores.json
-python radial.py box 28 m7-level1 radial-w028.zip --library ./radial.so --fetch
-python radial.py box 39 m7-level1 radial-w039.zip --library ./radial.so --fetch
+python radial.py box 28 m7-level1 radial-w028.zip --library ./libradial.so --fetch
+python radial.py box 39 m7-level1 radial-w039.zip --library ./libradial.so --fetch
 python radial_bench.py ../allsheets/benchmark windings/meshes . local-scores.json
 ```
 
@@ -93,7 +93,7 @@ Omit `--fetch` to require a local cache. For this run, `--level-zero m7` reused 
 The native sweep reads about 2.43 GB of compressed M7 data. It verifies the source hashes before tracing. For the last command below, put the eight VOLUTA folders `PHerc0139_t043` through `PHerc0139_t050` in `turns` with their XYZ and mark TIFFs.
 
 ```sh
-python radial_scan.py m7 radial-scan.zip --library ./radial.so --fetch
+python radial_scan.py m7 radial-scan.zip --library ./libradial.so --fetch
 python radial_audit.py windings/meshes radial-scan.zip audit --library ./radial_distance.so
 python radial_agreement.py audit/radial-isolated.zip turns audit --library ./radial_distance.so
 ```

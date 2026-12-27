@@ -1,6 +1,18 @@
 # RectoBridge
 
-RectoBridge traces papyrus in a CT volume and exports TIFXYZ surfaces for Volume Cartographer. The tools run on a CPU.
+RectoBridge traces papyrus in CT, keeps neighbouring sheets apart and reads the resulting surfaces. The tools run on a CPU and export TIFXYZ for Volume Cartographer.
+
+[Read eight turns](LEAVES.md) · [Repair a slip](STITCH.md) · [Trace without seeds](RADIAL.md) · [Choose a branch](FORK.md) · [Find a missing sheet](GAPS.md)
+
+## Where two sheets trade places
+
+**[Open the stack offline](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/leaves.html)** · **[Get the eight meshes and ink maps](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/leaves-vc3d.zip)** · [All eight comparisons and reproduction](LEAVES.md)
+
+Choose **Show a crossing** in the downloaded reader. At this fold in PHerc0139, the two original surfaces switch places. Follow the white line from left to right. Fitting the eight sheets together puts it back outside the black line.
+
+![A reversed pair in PHerc0139 and the same axial cut after joint fitting, alongside VOLUTA](results/leaves-crossing.jpg)
+
+The fit corrected **1,910 ordering errors** in this window. The share of 349,355 reference positions within three radial voxels of VOLUTA went from **76.37% to 84.93%**. On T049, agreement with Studio's ink map rose from **.560 to .655** when we combined the two Reader V5 predictions. Seven of eight turns improved on the same pixels. T045 lost .015. [Inspect the maps](LEAVES.md#how-often-do-the-surfaces-change-places) or use the reader to check a stroke against the CT.
 
 ## Stay on the same sheet across a slip
 

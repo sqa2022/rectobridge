@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eight leaves · PHerc0139</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:18px 24px 36px;font:15px/1.45 system-ui,sans-serif;background:white;color:#111}
+h1{font:normal clamp(2.1rem,4vw,3.3rem)/1.1 Georgia,serif;letter-spacing:-.035em;margin:10px 0}p{margin:6px 0 12px}
+header,.row{display:flex;align-items:center;gap:.5em;justify-content:space-between;flex-wrap:wrap}
+header{border-top:3px solid;padding-top:8px}small,.note,footer{font-size:13px}nav,.controls{display:flex;gap:5px;flex-wrap:wrap}
+button,select{color:#111;font:inherit;background:white;border:1px solid #aaa;border-radius:4px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:#000}button[aria-pressed=true]{color:white;background:#111;border-color:#111}
+input{accent-color:#111;cursor:pointer}input[type=range]{vertical-align:middle;width:min(32vw,350px)}
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.7vw,18px);margin:15px 0}
+figure{margin:0;position:relative}figcaption{font-size:clamp(.8rem,1.6vw,1.05rem);font-weight:650;margin-bottom:4px}
+canvas{display:block;width:100%;cursor:crosshair;touch-action:manipulation}
+figure canvas{border:1px solid #ddd;background:#eee}figure small{display:block;font-variant-numeric:tabular-nums;margin-top:3px}#xy{background:#111;cursor:crosshair}
+output{font-variant-numeric:tabular-nums}.rule{border-top:1px solid;padding-top:10px;margin-top:10px}
+#xyz{font:14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}label{white-space:nowrap}
+a{color:inherit}details{margin:15px 0}summary{cursor:pointer;font-weight:bold}footer{border-top:1px solid;padding-top:9px;margin-top:26px}
+@media(max-width:700px){body{padding:10px;font-size:14px}button,select{padding:5px 7px}figure small{font-size:11px}#xyz{font-size:12px}.panels{gap:4px}figcaption{font-size:12px}.row{gap:6px}footer{font-size:12px}}
+</style>
+<header><strong>RectoBridge</strong><span>PHerc0139 &nbsp; / &nbsp; 20250728140407 &nbsp; / &nbsp; 9.362 µm</span></header>
+<h1>Eight leaves in one fold</h1>
+<p>Choose a turn. Click the same stroke in any panel to find its position in the scan. The crosshair snaps to the nearest of 21 saved XY cuts.</p>
+<div class="row"><nav aria-label="Winding"></nav><div class="controls"><button id="ink" aria-pressed="true">Ink</button><button id="texture" aria-pressed="false">Surface</button><label><input id="combine" type="checkbox" checked> Combine reads</label></div></div>
+<div class="panels">
+<figure><figcaption>Original</figcaption><canvas></canvas><small></small></figure>
+<figure><figcaption>Joint fit</figcaption><canvas></canvas><small></small></figure>
+<figure><figcaption>VOLUTA</figcaption><canvas></canvas><small></small></figure>
+</div>
+<div class="row rule"><strong>Axial section</strong>
+<button id="jump">Show a crossing</button>
+<label>Z <input type="range" aria-label="XY plane" id="depth" min="0" max="20" step="1" value="10"> <output id="z"></output></label>
+<label>Trace <select id="trace"><option value="fit">Joint fit</option><option value="seed">Original</option><option value="reference">VOLUTA</option></select></label>
+<label><input type="checkbox" id="stack" checked> Neighbours</label>
+<label><input type="checkbox" id="visible" checked> Lines</label></div>
+<p id="xyz"></p>
+<div id="spacing" class="note"></div>
+<canvas width="1800" height="860" id="xy" aria-label="Rotated CT slice with surface traces"></canvas>
+<p class="note" id="status" aria-live="polite"></p>
+<details><summary>How to read the images</summary>
+<p>Combine reads mixes the two left predictions in the middle panel wherever the surfaces agree. The original contributes up to 75% within one voxel and nothing at a gap of four or more. Uncheck it to see the unblended joint fit. The CT always shows the actual selected surface.</p>
+<p>Each panel looks along the same rays. Z increases down the page and the angle decreases to the right. The two left panels show Reader V5 predictions on separate fits. The right panel shows Studio predictions carried back through the VOLUTA v1.1 mesh. In surface mode the centre of each mesh is sampled on the same scan. VOLUTA has a coarser image grid. Grey in an ink map marks missing data. Contrast is adjusted per image.</p>
+<p>The ink scores are Pearson correlations with Studio at pixels shared by both reads and the reference. The assignment test uses only pixels shared with all eight turns. A high score can include fibres or cracks. These are model responses, not transcriptions.</p>
+<p>The XY plane is rotated rigidly. The turn in focus has a thick trace, other turns a thin trace. Toggle the lines to check the paper beneath. Use the slider to change height and the arrow keys on the turn buttons to change layers. Coordinates use the original orientation of the scan and the selected trace, rounded to a voxel. A break in a trace marks a missing radius. The signed gap compares the current turn with its inner neighbour, or T044 with T043 on the first turn. A negative gap means the two are reversed.</p>
+</details>
+<footer></footer>
+<script>
+const data=__REPLACE__;
+const $=s=>document.querySelector(s), panes=[...document.querySelectorAll("figure canvas")];
+let page=6, mode='ink', ix=97, cut=10, epoch=0;
+const methods=["seed","fit","reference"], labels=["Original","Joint fit","VOLUTA"];
+const angle=i=>(107+i/3)*Math.PI*2/768,mid=angle(97.5);
+const pixel=(r,i)=>[450-r*Math.sin(angle(i)-mid),r*Math.cos(angle(i)-mid)-1220];
+const points=(layer,method)=>layer.fan[method][cut].map(r=>r/8);
+function bitmap(url,callback){
+ const id=epoch,im=new Image();
+ im.onload=()=>{if(id===epoch)callback(im)};
+ im.onerror=()=>{$('#status').textContent='Image could not be loaded.'}; im.src=url;
+}
+function marker(ctx,x,y) {
+ ctx.save();ctx.beginPath();ctx.moveTo(x-22,y);ctx.lineTo(x-8,y);ctx.moveTo(x+8,y);ctx.lineTo(x+22,y);ctx.moveTo(x,y-22);ctx.lineTo(x,y-8);ctx.moveTo(x,y+8);ctx.lineTo(x,y+22);
+ ctx.strokeStyle="white";ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle="black";ctx.lineWidth=2;ctx.stroke();ctx.restore();
+}
+function surface(ctx,radii,selected) {
+ ctx.beginPath();let active=false;
+ radii.forEach((r,i)=>{
+  if(!r){active=false;return}
+  const [x,y]=pixel(r,i);
+  if(!active)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  active=true;
+ });
+ ctx.lineWidth=selected?4.5:1.4;ctx.strokeStyle=selected?'black':'rgba(8,8,8,.8)';ctx.stroke();
+ ctx.lineWidth=selected?2.1:.7;ctx.strokeStyle=selected?'white':'rgba(255,255,255,.75)';ctx.stroke();
+}
+function draw(){
+ epoch++;
+ const layer=data.layers[page],key=$('#trace').value, radius=points(layer,key)[ix],z=6900+4*data.planes[cut],s=layer.stats;
+ $('#z').textContent=z;$('#depth').value=cut;
+ document.querySelectorAll('nav button').forEach((b,k)=>b.setAttribute("aria-pressed",k===page));
+ for(const id of ['ink','texture'])$('#'+id).setAttribute("aria-pressed",id===mode);
+ const mixed=mode==='ink'&&$('#combine').checked;
+ $('#combine').disabled=mode==='texture';
+ panes[1].parentNode.querySelector('figcaption').textContent=mixed?'Combined':'Joint fit';
+ panes.forEach((c,i)=>{
+  const text=[('Chart '+layer.chart+' · r '+Number(s.raw).toFixed(3)),('r '+Number(s.fit).toFixed(3)),('T0'+layer.turn+' · mark 1')];
+  c.parentNode.querySelector('small').textContent=(i===1&&mixed)?'r '+Number(s.blend).toFixed(3):text[i];
+  bitmap((i===1&&mixed)?layer.combined:layer[mode][i],img=>{
+   c.width=910;c.height=960;const ctx=c.getContext('2d');
+   ctx.drawImage(img,0,0,c.width,c.height);
+   marker(ctx,909-ix*14/3,4*data.planes[cut]);
+  });
+ });
+ let msg=labels[methods.indexOf(key)]+' · T0'+layer.turn+' · ';
+ if(radius){
+  const x=3050+radius*Math.sin(angle(ix)),y=3500+radius*Math.cos(angle(ix));
+  msg+='XYZ  '+[Math.round(x),Math.round(y),z].join(', ');
+ }else msg+='No surface at this ray';
+ $('#xyz').textContent=msg;
+ const outer=Math.max(1,page);
+ const gaps=methods.map((method,i)=>{
+  const a=points(data.layers[outer-1],method)[ix], b=points(data.layers[outer],method)[ix];
+  return labels[i]+' '+(a&&b?(b>a?'+':'')+(b-a).toFixed(1):'—');
+ });
+ $('#spacing').textContent='T0'+data.layers[outer].turn+' minus T0'+data.layers[outer-1].turn+' in voxels · '+gaps.join('  /  ');
+ const st='The joint fit matches T0'+s.fit_best+' most closely across '+Number(s.strict).toLocaleString('en-US')+' common pixels. Best score '+Number(s.fit_r).toFixed(3)+', next '+Number(s.fit_next).toFixed(3)+'.';
+ $('#status').textContent=st;
+ bitmap(data.slices[cut],img=>{
+  const ctx=$('#xy').getContext('2d');ctx.setTransform(2,0,0,2,0,0);ctx.drawImage(img,0,0);
+  if($('#visible').checked){
+   if($('#stack').checked)data.layers.forEach((v,k)=>{if(k!==page)surface(ctx,points(v,key),false)});
+   surface(ctx,points(layer,key),true);
+   if(radius)marker(ctx,...pixel(radius,ix));
+  }
+  ctx.fillStyle='#111';ctx.fillRect(12,385,134,35);ctx.fillStyle='white';ctx.font='13px system-ui';
+  ctx.fillText('1 mm',25,401);ctx.fillRect(25,408,1000/9.362,2);
+ });
+}
+data.layers.forEach((layer,i)=>{
+ const b=document.createElement('button');b.textContent='T0'+layer.turn;
+ b.addEventListener('click',()=>{page=i;draw()});
+ b.addEventListener('keydown',e=>{
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();page=(page+(e.key==='ArrowLeft'?7:1))%8;
+   document.querySelectorAll('nav button')[page].focus();draw();
+  }
+ });
+ $('nav').appendChild(b);
+});
+function local(e){const r=e.target.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
+panes.forEach((c,i)=>c.addEventListener('click',e=>{
+ const [x,y]=local(e);ix=Math.max(0,Math.min(195,Math.round((1-x)*195)));
+ cut=Math.max(0,Math.min(20,Math.round(y*20)));$('#trace').value=methods[i];draw();
+}));
+$('#xy').addEventListener('click',e=>{
+ const [x,y]=local(e);const phi=Math.atan2(450-900*x,1220+430*y)+mid;
+ ix=Math.max(0,Math.min(195,Math.round((phi*768/(2*Math.PI)-107)*3)));draw();
+});
+for(const id of ['ink','texture'])$('#'+id).onclick=()=>{mode=id;draw()};
+$('#depth').oninput=e=>{cut=Number(e.target.value);draw()};
+$('#jump').onclick=()=>{
+ page=6;ix=24;cut=2;
+ $('#trace').value='seed';$('#visible').checked=true;$('#stack').checked=true;
+ draw();
+};
+for(const id of ['stack','visible','trace','combine'])$('#'+id).onchange=draw;
+$('footer').textContent=data.credit;
+draw();
+</script>
+</html>

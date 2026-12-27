@@ -1,5 +1,11 @@
 # Data credits
 
+## Eight leaves
+
+The release under `results/leaf-*` and `results/leaves*` covers PHerc0139, scan 20250728140407 at 9.362 µm. It uses the CT, M7, VOLUTA v1.1 meshes and quality maps credited under [Radial tracing](#radial-tracing). Reference ink comes from the same [VOLUTA release](https://github.com/AndreasHad04/pherc139-unrolled/tree/f213afe7e8ce8f6e6eb2b6037b82895b707b97ac) by AndreasHad04, using Priyank Aranke's Studio model on the 20261223220525 reconstruction. We projected that ink onto the original volume's rays, cropped and contrast-adjusted views, traced and refined eight surfaces and generated new ink maps on their CT slabs. Derived data and images are [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+
+We used Domenico Russo's [Reader V5](https://github.com/DomRusso2/reader-v5/tree/6b9b3d21120c688786dc6e27746963b84d508aae) under MIT with his [CC BY-NC 4.0 weights](https://huggingface.co/domenicor046/reader-v5/blob/187f7bd61d9597a01e5e46740da8bcdc55d49b6c/reader-v5.pt). Both are separate downloads. The RectoBridge code is MIT licensed.
+
 ## Sheet repair
 
 The six W044–W049 windows in `results/stitch*` use the PHerc0139 20250728140407 scan, M7 prediction and t2 registrations credited under [Radial tracing](#radial-tracing), and the same VOLUTA v1.1 source, authors and licence. The meshes, viewer, pictures and measurements use [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). We subdivided the registrations, estimated normal displacements, extracted patches based on agreement with marked VOLUTA faces, sampled the CT and annotated cross-sections. We used the locations reported by [daskaersan and AndreasHad04](https://github.com/ScrollPrize/villa/issues/3076#issuecomment-8041655375). The code is MIT licensed.
