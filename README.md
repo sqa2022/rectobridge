@@ -4,6 +4,14 @@ Repair a gap in a traced papyrus sheet and inspect the result before taking it b
 
 **[Try a PHerc0800 repair offline](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/scans/PHerc0800-x03511-y06775-z11793.html)** · [All 37 surfaces](GALLERY.md) · [Reproduce the experiments](REPRODUCE.md)
 
+| Original trace · 172,169 sampled pixels | All candidate fills · 219,466 sampled pixels |
+|---|---|
+| ![The original surface has a regular pattern of missing coordinates.](results/input-surface.png) | ![CT samples at the proposed coordinates reveal the fibre pattern.](results/candidate-surface.png) |
+
+This [PHerc0800 patch](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/scans/PHerc0800-x03168-y06355-z11806.html) has 805 proposed fills. The black gaps come from the mesh mask. The added pixels sample the scan at predicted coordinates. Both panels use the same contrast, and the original samples are identical. Across [all 37 grids](results/footprint.csv), accepting every proposal would add 282,641 sample locations (+3.56%). Grids overlap and the new coordinates need review.
+
+### Review a repair
+
 Open the downloaded HTML in a recent browser. The first gap covers 1,029 vertices. Press **H** to see the fibres without any marks. Switch between the surface and the two neighbouring depths, then check the XY section. Press **I** to include the gap and **Export TIFXYZ** to save a new segment. This example needs no Python installation or scan download.
 
 ![One proposed repair on PHerc0800 with its XY cross-section and the original and proposed vertices.](results/workshop.png)

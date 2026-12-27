@@ -6,6 +6,8 @@ The CT panels in `results/ct.png` are adapted from Giorgio Angelotti, Stephen Pa
 
 The same CT credit and [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) terms apply to the XY and texture panels in `results/xy.png`, the CT content of `results/workshop.png` and the WebP images in `results/scans/`. The [gallery](GALLERY.md) identifies each source grid. Those views use the masked PHerc0800 scan 20250521135224 at 8.64 µm, with cropped XY sections, normal-offset resampling, local contrast and overlaid mesh vertices. The exported geometry excludes all scan imagery.
 
+The matched pair `results/input-surface.png` and `results/candidate-surface.png` use the same CT credit and CC BY-NC 4.0 terms. They show the PHerc0800 grid `PHerc0800-x03168-y06355-z11806` resampled at the centre layer under two different masks with a shared contrast mapping.
+
 The two eight-scroll comparison figures use the following ATLAS IDs, in order.
 
 - `PHerc0125-x05224-y03120-z04888`

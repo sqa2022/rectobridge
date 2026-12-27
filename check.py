@@ -80,6 +80,17 @@ def main():
     replay = metrics(read("replay"), "method", 5537)
     assert replay["learned"].keys() == model["bridge"].keys()
     stats = json.loads((HERE / "candidates.json").read_bytes())
+    pixels = read("footprint")
+    assert len(pixels) == len({r["id"] for r in pixels})
+    assert {r["id"] for r in pixels} == {r["id"] for r in stats if r["added"]}
+    original = sum(int(r["original"]) for r in pixels)
+    proposed = sum(int(r["proposed"]) for r in pixels)
+    assert all(
+        int(r["lost"]) == 0
+        and int(r["proposed"]) - int(r["original"]) == int(r["added"])
+        for r in pixels
+    )
+    print("Drawable samples", original, proposed, f"{proposed / original - 1:+.2%}")
     edits = read("edits")
     assert len(edits) == sum(r["added"] for r in stats)
 
