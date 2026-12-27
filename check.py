@@ -49,9 +49,33 @@ def main():
         print(
             name,
             np.mean(
-                [[reference[k][0], full[k][0]] for k in full if k.startswith(name + "-")], axis=0
+                [
+                    [reference[k][0], full[k][0]]
+                    for k in full
+                    if k.startswith(name + "-")
+                ],
+                axis=0,
             ).round(4),
         )
+    print("Rendered CT      MAE    Pearson r")
+    texture = defaultdict(dict)
+    for row in read("texture"):
+        name, patch = row["method"], row["id"]
+        assert patch in methods[name] and patch not in texture[name]
+        texture[name][patch] = [float(row["MAE"]), float(row["correlation"])]
+    assert texture.keys() == methods.keys()
+    for name, values in texture.items():
+        assert values.keys() == full.keys()
+        error, corr = np.mean(list(values.values()), axis=0)
+        print(f"{name:12} {error:8.4f}   {corr:.4f}")
+    fit, baseline = texture["flow"], texture["smooth"]
+    print("Lower MAE", sum(fit[k][0] < baseline[k][0] for k in full), "of", len(full))
+    print(
+        "Higher correlation",
+        sum(fit[k][1] > baseline[k][1] for k in full),
+        "of",
+        len(full),
+    )
     print("Irregular masks")
     replay = metrics(read("replay"), "method", 5537)
     assert replay["learned"].keys() == model["bridge"].keys()

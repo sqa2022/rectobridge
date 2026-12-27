@@ -2,13 +2,21 @@
 
 Repair a gap in a traced papyrus sheet and inspect the result before taking it back to Volume Cartographer. RectoBridge uses the two intact banks of a gap to predict the missing coordinates. With a CT volume it can follow the local texture through the gap, even when the layer curves away from the interpolated surface.
 
+**[Try a PHerc0800 repair offline](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/scans/PHerc0800-x03511-y06775-z11793.html)** · [All 37 surfaces](GALLERY.md) · [Reproduce the experiments](REPRODUCE.md)
+
+Open the downloaded HTML in a recent browser. The first gap covers 1,029 vertices. Press **H** to see the fibres without any marks. Switch between the surface and the two neighbouring depths, then check the XY section. Press **I** to include the gap and **Export TIFXYZ** to save a new segment. This example needs no Python installation or scan download.
+
+![One proposed repair on PHerc0800 with its XY cross-section and the original and proposed vertices.](results/workshop.png)
+
+## How much of the hidden sheet comes back?
+
 On **80 held-out CT windows from eight scrolls**, mean 3D vertex error fell from **2.54 to 1.76 voxels** relative to the best of four interpolation controls. The fraction of errors above five voxels fell from **14.36% to 7.14%**. The CT fit improved 70 of the 80 windows and reduced mean error on every test scroll.
 
-[Download the offline PHerc0800 review page](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/review.html) · [Per-window results](results/ct.csv) · [Reproduce the experiments](REPRODUCE.md)
+Sampling the scan at the recovered coordinates also gives a closer match to the texture on the hidden trace. Mean absolute error on the 0–255 intensity scale fell from **19.95 to 13.69**. Average within-window correlation rose from **0.448 to 0.631**. [Per-window texture scores](results/texture.csv) · [Geometry scores](results/ct.csv)
 
-![Eight matched CT comparisons and the largest regression. White dots show the withheld surface. The two images at the right sample CT along the fitted sheets.](results/ct.png)
+![Native XY slices and surface samples for the same region under each fit, alongside the withheld trace.](results/xy.png)
 
-Each row shows the same section through the two fits. The figures use row 25 of 48 and the fifth-ranked change in mean error out of ten per scroll. The final row shows the largest regression. These are projections along local normals. The error numbers use the full 3D coordinates.
+The first eight rows use the fifth-ranked change in 3D error out of ten per scroll. The last row shows the largest regression. The XY slice at the centre of the withheld patch is identical across each triplet. Each dot lies within one voxel of that plane. The last three columns share the same contrast scale within each row. [See the same cases in sections along the local normals](results/ct.png).
 
 ## Try it on a laptop
 
@@ -45,9 +53,19 @@ python holes.py segments proposed-segments --batch
 
 This second solver finds enclosed missing regions in a whole mesh. It leaves the outside contour open. The default limit is 2,048 nodes per component. It skips candidates with invalid coordinates, incident edge lengths outside 0.8–3.2 voxels or opposing triangle normals within an affected complete quad.
 
+## Render a reviewed surface
+
+```sh
+python unroll.py my-reviewed-surface scan.zarr layers --radius 16
+```
+
+This samples a registered level-0 scan along the mesh normals. It writes 33 aligned 8-bit TIFFs, a coverage mask, a contrast-adjusted preview and the signed offsets in `layers.json`. The centre plane is `16.tif`. Check direction against the source mesh before using the stack for ink detection. The direction follows column tangent × row tangent and can change when the axes are swapped.
+
 ### Review 43 PHerc0800 surfaces
 
 In the eligible ATLAS subset, 43 grids had enclosed gaps. The solver proposed **47,809 vertices in 7,490 of 7,642 components** across 37 grids. These edits are separate from the source. A blank can be intentional, and an interpolation can cross a sheet. The [coordinate proposals](results/edits.csv) and [component counts](results/candidates.json) are available for inspection.
+
+For a direct TIFXYZ export, pick one of the [37 scan views](GALLERY.md). For a geometry-only overview of all 43 grids, including the six where no repair passed the filters, use the following workflow.
 
 1. Download and open the [self-contained review page](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/review.html). It works offline. Toggle individual proposals on the mesh or select a whole patch.
 2. Blue marks a vertex within two voxels of a published node on another patch. There are [7,932 such vertices](results/support.csv). This is a proximity check. A nearby node can belong to another layer.
@@ -83,4 +101,4 @@ For irregular holes, 16 real PHerc0800 outlines were replayed on 5,537 complete 
 ## Credit and data terms
 
 - [MIT](LICENSE) for the code and fitted geometric weights. The training grids, example coordinates and mesh review data derive from [ATLAS-15k](https://huggingface.co/datasets/Qualzz20/ATLAS-15k) by Samir Lerognon (Qualzz20), MIT. See [credits](NOTICE.md).
-- The CT comparison figure is adapted from [Vesuvius Challenge open data](https://github.com/ScrollPrize/open-data) by Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al. (2026), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The figure uses that same license. CT volumes remain at the original archive.
+- The CT comparisons, screenshot and CT views in the gallery are adapted from [Vesuvius Challenge open data](https://github.com/ScrollPrize/open-data) by Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al. (2026), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). These images use that same license. CT volumes remain at the original archive.

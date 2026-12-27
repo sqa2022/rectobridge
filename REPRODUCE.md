@@ -25,6 +25,8 @@ For each width, the two banks each contain eight visible nodes. The cubic uses e
 python prepare.py --count 10 --scroll PHerc0125 PHerc0175A PHerc0358 PHerc0483A PHerc0800 PHerc0846B PHerc1203 PHerc1545
 python ct_test.py ribbons reproduction/ct.csv --weights reproduction/bridge.npz
 python plates.py ribbons reproduction/ct.csv reproduction/ct.png
+python texture.py ribbons reproduction/texture.csv
+python xy.py ribbons reproduction/ct.csv reproduction/xy.png
 ```
 
 This fetches only the Zarr chunks needed for the sampled windows. For the 13 competition volumes, the reader discards any chunk crossing into the upper reserved third. The dataset flag covers surface points. The crop check also covers surrounding CT. The checked-in evaluation uses the first ten patch IDs ranked by SHA-256 on each test scroll. All 80 had eligible CT bounds. Keep the scan cache local.
@@ -49,15 +51,35 @@ The eight scroll means below give the comparison in [ct.csv](results/ct.csv). Th
 | PHerc1203 | 2.93 | 1.70 |
 | PHerc1545 | 2.47 | 2.08 |
 
+### CT at the predicted coordinates
+
+The texture check reuses the same 80 masked inputs and the published weights. It samples the original level-0 volume by trilinear interpolation at each method's 3D coordinates and at the withheld coordinates, independently of the 2D plots. At each of the 3,072 positions per window, the target is the intensity sampled on the withheld trace. We report mean absolute error on the raw 0–255 scale and Pearson correlation within each window. Each window receives equal weight. All seven methods use the same points. No contrast transform enters either score.
+
+| Fit | 3D error | Intensity MAE | Correlation |
+|---|---:|---:|---:|
+| Smoothed cubic | 2.538 | 19.95 | 0.448 |
+| Geometry | 2.200 | 19.71 | 0.480 |
+| Profile matching | 1.889 | 13.09 | 0.636 |
+| Profile matching and motion | 1.764 | 13.69 | 0.631 |
+
+The motion step gives the smallest distance to the reference geometry. The profile-only fit preserves slightly more of the reference intensity. Against smoothed cubic, the full fit has lower intensity error in 70 windows and higher correlation in 71. This measures rendering fidelity on the same scan used to estimate the surface. Reading ink would require a separate test with ink labels.
+
+For the XY comparison the slice goes through the nearest integer z at reference row 24 and column 32, zero-based. Each panel spans 112 × 112 voxels. A single XY slice does not establish sheet identity throughout a patch.
+
 ## Native gaps and shape replay
 
 ```sh
 python corpus.py atlas/data strips reproduction
 python support.py atlas/data reproduction/edits.csv reproduction/support.csv
 python workbench.py atlas/data reproduction reproduction/review.html
+python field.py atlas/data reproduction reproduction/scans
 ```
 
 The corpus pass targets PHerc0800, where we found the enclosed missing regions. It uses the bundled bending weights. To verify a refit, compare `reproduction/bending.npy` with `bending.npy` using `numpy.testing.assert_allclose`. The edit file records **only** candidate inserts in the original ATLAS row/column order, with xyz in full-resolution scan voxels. Four-connected missing components touching the outside remain open.
+
+The last command builds the [offline CT views](GALLERY.md). Add `--patch PHerc0800-x03511-y06775-z11793` for just the example. Allow about 2.4 GB for the additional CT cache for all 37 views. Only accepted geometric proposals receive sections. Each uses the nearest proposed vertex to its centroid in grid coordinates. The 96 × 96 cut is centred on the rounded xyz of that vertex. Each cut uses its own 1st and 99th intensity percentiles. The three rendered layers share a contrast range. The WebP previews serve visual review only. Float32 coordinates are packed losslessly. Export unpacks the coordinates, resets unselected candidates to the missing sentinel, recomputes the bounds and writes three single-strip TIFFs plus metadata. The exported ZIP also contains the selected component IDs and MIT terms.
+
+Run `python -m unittest -v` for the offline checks. The ZIP round-trip test runs the browser writer under Node.js 20+ and reads the TIFFs back with the Python mesh reader. Other tests need only Python and the listed packages.
 
 For shape replay the 16 largest masks fitting a 44 by 108 box after rotating their longer axis horizontally are centred on the complete windows. Sorted test windows are assigned round-robin. The original shapes come from a test scroll. Only their binary outlines are transferred. The same unknown nodes are hidden from every method. The harmonic control uses the four-neighbour graph. The biharmonic control penalises squared discrete Laplacian with a 0.001 edge regulariser, also used in the learned model. Replay scores evaluate the estimates before geometric filtering, so rejection cannot improve the mean.
 

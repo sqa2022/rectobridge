@@ -2,3 +2,4 @@
 *.npz binary
 *.npy binary
 *.png binary
+results/scans/*.html binary

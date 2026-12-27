@@ -13,11 +13,25 @@ import urllib3
 
 from bridge import banks, bounds, frame, sample
 
-RESERVED = set(
-    "PHerc0125 PHerc0191 PHerc0211 PHerc0257 PHerc0268 PHerc0358 PHerc0800 PHerc0813 PHerc0826 PHerc1203 PHerc1218 PHerc1447 PHerc1545".split()
-)
+RESERVED = {
+    "PHerc0125",
+    "PHerc0191",
+    "PHerc0211",
+    "PHerc0257",
+    "PHerc0268",
+    "PHerc0358",
+    "PHerc0800",
+    "PHerc0813",
+    "PHerc0826",
+    "PHerc1203",
+    "PHerc1218",
+    "PHerc1447",
+    "PHerc1545",
+}
 HOST = "https://vesuvius-challenge-open-data.s3.amazonaws.com/"
-POOL = urllib3.PoolManager(maxsize=10, timeout=urllib3.Timeout(connect=12, read=55), retries=2)
+POOL = urllib3.PoolManager(
+    maxsize=10, timeout=urllib3.Timeout(connect=12, read=55), retries=2
+)
 SIDE = 128
 
 
@@ -80,7 +94,9 @@ class Volume:
             return None
         start = lo // SIDE
         stop = (hi - 1) // SIDE + 1
-        coords = list(itertools.product(*(range(i, j) for i, j in zip(start, stop, strict=True))))
+        coords = list(
+            itertools.product(*(range(i, j) for i, j in zip(start, stop, strict=True)))
+        )
         if len(coords) > 48:
             raise ValueError("Implausibly large crop")
         a = np.empty((hi - lo)[::-1], np.uint8)
@@ -91,7 +107,9 @@ class Volume:
             def region(base, start_xyz=start_xyz, stop_xyz=stop_xyz):
                 return tuple(
                     slice(i, j)
-                    for i, j in zip((start_xyz - base)[::-1], (stop_xyz - base)[::-1], strict=True)
+                    for i, j in zip(
+                        (start_xyz - base)[::-1], (stop_xyz - base)[::-1], strict=True
+                    )
                 )
 
             a[region(lo)] = block[region(zero)]
@@ -130,7 +148,9 @@ def main():
                 if dst.exists():
                     with np.load(dst) as cached:
                         if cached["image"].shape[1] != a.width + 16:
-                            raise ValueError("Use a new output folder for another width")
+                            raise ValueError(
+                                "Use a new output folder for another width"
+                            )
                 else:
                     grid = np.load(a.strips / (key + ".npy"))
                     _, centre, normal = frame(*banks(grid, a.width), a.width)
@@ -149,7 +169,11 @@ def main():
                         high=hi,
                     )
                     print(
-                        time.strftime("%H:%M:%S"), row["split"], key, int(image.mean()), flush=True
+                        time.strftime("%H:%M:%S"),
+                        row["split"],
+                        key,
+                        int(image.mean()),
+                        flush=True,
                     )
                 counter += 1
 

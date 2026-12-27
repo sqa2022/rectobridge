@@ -9,10 +9,17 @@ import numpy as np
 import pyarrow.parquet as pq
 
 VERSION = "fabd0c5496d5584a5f4c5783ee60d471198e182f"
-TEST = set(
-    "PHerc0125 PHerc0175A PHerc0358 PHerc0483A PHerc0800 PHerc0846B PHerc1203 PHerc1545".split()
-)
-DEV = set("PHerc0139 PHerc0813 PHerc1447".split())
+TEST = {
+    "PHerc0125",
+    "PHerc0175A",
+    "PHerc0358",
+    "PHerc0483A",
+    "PHerc0800",
+    "PHerc0846B",
+    "PHerc1203",
+    "PHerc1545",
+}
+DEV = {"PHerc0139", "PHerc0813", "PHerc1447"}
 HEIGHT, WIDTH = 48, 112
 
 
@@ -71,9 +78,13 @@ def extract(file, out):
                 view = channel.T if vertical else channel
                 return view[y0 : y0 + HEIGHT, x0 : x0 + WIDTH]
 
-            xyz = np.stack([cut(x), cut(grid(batch, "y", i)), cut(grid(batch, "z", i))], -1)
+            xyz = np.stack(
+                [cut(x), cut(grid(batch, "y", i)), cut(grid(batch, "z", i))], -1
+            )
             assert np.isfinite(xyz).all() and (xyz >= 0).all()
-            row.update(rank=score, axis=vertical, y=y0, x=x0, split=split(row["scroll"]))
+            row.update(
+                rank=score, axis=vertical, y=y0, x=x0, split=split(row["scroll"])
+            )
             np.save(out / (key + ".npy"), xyz)
             records.append(row)
     print("extracted", len(records), flush=True)

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RectoBridge · PHerc0800</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:1240px;margin:auto;padding:18px 26px;background:white;color:#171919;font:15px/1.45 system-ui,sans-serif}
+header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding-bottom:13px}h1{font:600 31px/1.12 Georgia,serif;margin:0 0 4px}
+small{font:13px monospace}h2{font-size:16px;margin:0}
+p{margin:9px 0}nav,footer{border-block:1px solid #ccc;padding:14px 0;margin-bottom:18px}
+button,select{border:1px solid #aaa;color:inherit;background:white;border-radius:5px;font:inherit;padding:8px 12px;cursor:pointer}
+button:hover{border-color:black}button:disabled{cursor:default;opacity:.45}
+#export{background:#171919;color:white;border:1px solid #171919}#toggle[aria-pressed=true]{color:#006354;background:#e2f7f1}
+main{display:grid;grid-template-columns:1.16fr 1fr;gap:24px}
+canvas{display:block;width:100%;max-height:540px;object-fit:contain}
+.frame{border:1px solid #d6d8d9;display:grid;align-items:center;min-height:370px;height:min(40vw,540px);margin-top:10px;overflow:hidden}
+#map{max-height:min(40vw,538px);min-height:0;cursor:crosshair}
+#xy{max-height:min(40vw,538px);min-height:0}
+#gap{max-width:100%}label,.note,footer,summary{font-size:13px}
+#status{font-weight:550;font-variant-numeric:tabular-nums}
+aside{background:#f5f6f6;padding:12px 16px;margin-top:12px}
+aside p{margin:4px 0}a{color:inherit}
+i{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 5px 0 12px}
+footer{margin:18px 0 0;border-bottom:0}details{font-size:13px}pre{white-space:pre-wrap}
+@media(max-width:760px){body{padding:14px}main{grid-template-columns:100%;gap:16px}.frame{height:auto;min-height:160px}#map,#xy{max-height:80vw}button,select{font-size:14px}}
+</style>
+<header><div><h1>RectoBridge</h1><small id="key">PHerc0800</small></div>
+<div class="row"><span id="status" role="status">Loading local images…</span><button id="export" disabled>Export TIFXYZ ↓</button></div></header>
+<nav>
+<div class="row"><button id="prev" aria-label="Previous gap">←</button><select id="gap" aria-label="Gap by area"></select><button id="next" aria-label="Next gap">→</button></div>
+<div class="row"><button id="toggle" aria-pressed="false" disabled>Include this gap</button><button id="reset" disabled>Clear selection</button></div>
+</nav>
+<main>
+<section>
+<div class="row"><h2>Flattened surface</h2>
+<label>Depth <select id="depth"><option value="0">−4 voxels</option><option value="1" selected>Surface</option><option value="2">+4 voxels</option></select></label></div>
+<div class="frame"><canvas id="map" aria-label="Click near a gap to inspect"></canvas></div>
+<div class="row note"><p id="dims"></p><label><input type="checkbox" id="mask"> Hide proposed pixels</label></div>
+</section>
+<section>
+<div class="row"><h2>XY section</h2><button id="show" aria-pressed="true">Hide overlay</button></div>
+<div class="frame"><canvas id="xy" width="576" height="576"></canvas></div>
+<div class="row note"><p id="where"></p><span>96 × 96 voxels</span></div>
+</section>
+</main>
+<aside>
+<div class="row"><strong id="unit"></strong>
+<span class="note"><i style="background:#1367b0"></i>Original<i style="background:#da520e"></i>Proposal<i style="background:#007056"></i>Included</span></div>
+<p>Pick a gap on the surface or step through them by size. Check the trace against the neighbouring layers before including a repair. Export keeps all original vertices and only the additions you select.</p>
+<p class="note">The circle marks one sample near the middle of the gap. Dots show grid nodes within one voxel of the XY plane. The CT views are contrast-adjusted. One section cannot establish continuity across a whole gap. Use ← and → to step, I to include or remove, and H to hide the overlay.</p>
+</aside>
+<footer><span>Geometry · <a href="https://huggingface.co/datasets/Qualzz20/ATLAS-15k">ATLAS-15k</a> by Samir Lerognon · MIT</span><span>CT · <a href="https://github.com/ScrollPrize/open-data">Vesuvius Challenge</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></span></footer>
+<details><summary>Credits and license</summary>
+<p>CT views adapted from CT Scans of Herculaneum Papyri by Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al. (2026). PHerc0800, level 0, scan 20250521135224. Cropped, resampled on the mesh and adjusted for contrast. CC BY-NC 4.0 applies to the CT views.</p>
+<pre id="license">/*LICENSE*/</pre></details>
+<script>
+/*EXPORT*/
+const data=/*DATA*/;
+const $=s=>document.getElementById(s), groups=data.groups;
+const accepted=new Set(), groupIndex=new Map();
+const fmt=n=>n.toLocaleString("en-US");
+let xyz,labels,slices,images,active=0,overlay=true;
+$("key").textContent=data.id;
+$("dims").textContent=(2*data.w-1)+" × "+(2*data.h-1)+" pixels · 8.64 µm per pixel";
+for(const [j,[id,x,y,n]] of groups.entries()){
+  groupIndex.set(id,j);
+  $("gap").add(new Option((j+1)+" / "+fmt(groups.length)+"    ·    #"+id+"    ·    "+fmt(n)+(n>1?" vertices":" vertex"),j));
+}
+async function loadImage(src){
+  const image=new Image();
+  image.src="data:image/webp;base64,"+src;
+  await image.decode();
+  return image;
+}
+async function start(){
+  const compressed=Uint8Array.from(atob(data.mesh),x=>x.charCodeAt(0));
+  const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const buf=await new Response(stream).arrayBuffer(), n=data.w*data.h;
+  if(buf.byteLength!==n*14)throw new Error("Truncated mesh");
+  xyz=new Float32Array(buf,0,n*3);
+  labels=new Uint16Array(buf,n*12,n);
+  [slices,...images]=await Promise.all([data.xy,...data.layers].map(loadImage));
+  $("map").width=images[0].width;
+  $("map").height=images[0].height;
+  $("toggle").disabled=false;
+  $("prev").disabled=$("next").disabled=groups.length===1;
+  redraw();
+}
+const color=id=>!id?"#1367b0":accepted.has(id)?"#007056":"#da520e";
+function drawMap(){
+  const c=$("map").getContext("2d");
+  c.drawImage(images[+$("depth").value],0,0);
+  const [here,x,y]=groups[active], hide=$("mask").checked;
+  if(overlay||hide){
+    for(let i=0;i<labels.length;i++){
+      const id=labels[i];
+      if(!id)continue;
+      c.fillStyle=hide?"#fff":color(id);
+      c.globalAlpha=hide||id===here?1:0.5;
+      c.fillRect(2*(i%data.w)-1,2*Math.floor(i/data.w)-1,3,3);
+    }
+    c.globalAlpha=1;
+  }
+  if(overlay)ring(c,2*x+0.5,2*y+0.5,12);
+}
+function ring(c,x,y,r){
+  c.beginPath();c.arc(x,y,r,0,2*Math.PI);
+  c.strokeStyle="#111";c.lineWidth=4;c.stroke();c.strokeStyle="#fff";c.lineWidth=2;c.stroke();
+}
+function drawXY(){
+  const [x,y,z]=data.origins[active], side=data.side;
+  const canvas=$("xy"), ctx=canvas.getContext("2d");
+  const cols=slices.width/side, zoom=canvas.width/side;
+  ctx.drawImage(slices,(active%cols)*side,Math.floor(active/cols)*side,side,side,0,0,canvas.width,canvas.height);
+  $("where").textContent="X "+x+"   Y "+y+"   Z "+z;
+  if(!overlay)return;
+  for(let i=0;i<labels.length;i++){
+    if(Math.abs(xyz[3*i+2]-z)>1)continue;
+    const u=(xyz[3*i]-x+side/2+0.5)*zoom, v=(xyz[3*i+1]-y+side/2+0.5)*zoom;
+    if(Math.min(u,v)<0||Math.max(u,v)>=canvas.width)continue;
+    ctx.beginPath();ctx.arc(u,v,3,0,2*Math.PI);ctx.fillStyle=color(labels[i]);ctx.fill();
+    ctx.lineWidth=0.8;ctx.strokeStyle="#fff";ctx.stroke();
+  }
+  ring(ctx,zoom*(side/2+0.5),zoom*(side/2+0.5),23);
+}
+function redraw(){
+  if(!images)return;
+  const [id,x,y,n]=groups[active], picked=accepted.has(id);
+  $("gap").selectedIndex=active;
+  $("unit").textContent="Gap #"+id+" · row "+y+" · column "+x+" · "+fmt(n)+(n===1?" vertex":" vertices");
+  $("toggle").textContent=picked?"Remove this gap":"Include this gap";
+  $("toggle").setAttribute("aria-pressed",picked);
+  const vertices=groups.reduce((s,g)=>s+(accepted.has(g[0])?g[3]:0),0);
+  $("status").textContent=fmt(accepted.size)+" selected · "+fmt(vertices)+(vertices===1?" vertex":" vertices");
+  $("export").disabled=$("reset").disabled=accepted.size===0;
+  drawMap();drawXY();
+}
+function step(j){active=(j+groups.length)%groups.length;redraw()}
+$("gap").onchange=()=>step($("gap").selectedIndex);
+$("prev").onclick=()=>step(active-1);
+$("next").onclick=()=>step(active+1);
+$("toggle").onclick=()=>{const id=groups[active][0];accepted.has(id)?accepted.delete(id):accepted.add(id);redraw()};
+$("reset").onclick=()=>{accepted.clear();redraw()};
+$("show").onclick=()=>{overlay=!overlay;$("show").textContent=overlay?"Hide overlay":"Show overlay";$("show").setAttribute("aria-pressed",overlay);redraw()};
+$("mask").onchange=$("depth").onchange=redraw;
+$("map").onclick=e=>{
+  if(!images)return;
+  const c=$("map"), b=c.getBoundingClientRect(), scale=Math.min(b.width/c.width,b.height/c.height);
+  const x=((e.clientX-b.left-b.width/2)/scale+c.width/2-0.5)/2;
+  const y=((e.clientY-b.top-b.height/2)/scale+c.height/2-0.5)/2;
+  let best=36, index=active;
+  for(let i=0;i<labels.length;i++){
+    if(!labels[i])continue;
+    const d=(x-i%data.w)**2+(y-Math.floor(i/data.w))**2;
+    if(d<best){best=d;index=groupIndex.get(labels[i])}
+  }
+  step(index);
+};
+$("export").onclick=()=>{
+  const url=URL.createObjectURL(segmentFile(data,xyz,labels,accepted));
+  const a=document.createElement("a");a.href=url;a.download=data.id+"-reviewed.zip";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==="SELECT"||!images)return;
+  const key={ArrowLeft:"prev",ArrowRight:"next",i:"toggle",h:"show"}[e.key];
+  if(key){e.preventDefault();$(key).click()}
+});
+start().catch(e=>{$("status").textContent="Could not open this offline view. "+e.message});
+</script>
+</html>
