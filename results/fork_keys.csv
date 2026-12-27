@@ -1,0 +1,257 @@
+series,scroll,place,key,one,ridge,group,start
+predictions,PHerc0139,970,B,,,133,near
+predictions,PHerc0139,1012,A,A,A,135,near
+predictions,PHerc0139,1055,A,B,,82,near
+predictions,PHerc0139,1062,A,,,147,gap
+predictions,PHerc0139,1075,A,A,,144,near
+predictions,PHerc0139,1160,A,,A,162,near
+predictions,PHerc0139,1578,A,B,,74,gap
+predictions,PHerc0139,1705,A,A,,85,other
+predictions,PHerc0139,1780,B,B,B,33,near
+predictions,PHerc0139,1781,B,B,,33,near
+predictions,PHerc0139,1829,A,B,A,146,gap
+predictions,PHerc0139,1859,A,A,,120,near
+predictions,PHerc0139,1865,A,A,,51,other
+predictions,PHerc0139,2110,A,,,86,gap
+predictions,PHerc0139,2209,B,A,,34,gap
+predictions,PHerc0139,2218,B,,,87,gap
+predictions,PHerc0139,2326,B,,,78,near
+predictions,PHerc0139,2511,B,A,,152,other
+predictions,PHerc0139,2749,A,B,,152,near
+predictions,PHerc0139,3162,B,A,,84,other
+predictions,PHerc0139,3194,A,A,,79,other
+predictions,PHerc0139,3196,A,A,,79,other
+predictions,PHerc0139,3211,A,B,,122,gap
+predictions,PHerc0139,3427,B,B,,83,near
+predictions,PHerc0139,3575,A,B,B,72,gap
+predictions,PHerc0139,3622,B,A,,27,other
+predictions,PHerc0139,3855,B,,,89,near
+predictions,PHerc0139,3909,B,B,A,160,other
+predictions,PHerc0139,3911,A,A,,160,gap
+predictions,PHerc0139,3912,A,A,,159,near
+predictions,PHerc0139,3952,B,B,,26,near
+predictions,PHerc0139,4014,A,A,,69,near
+predictions,PHerc0139,4145,A,B,A,39,other
+predictions,PHerc0139,4293,A,A,,161,other
+predictions,PHerc0139,4297,A,A,A,13,gap
+predictions,PHerc0139,4435,A,A,,75,other
+predictions,PHerc0139,4473,A,,,81,near
+predictions,PHerc0139,4586,A,,,88,near
+predictions,PHerc0139,4715,A,B,,77,other
+predictions,PHerc0139,4789,B,B,B,139,near
+predictions,PHerc0139,5243,A,B,,66,other
+predictions,PHerc0139,5283,A,,,67,other
+predictions,PHerc0139,5284,A,,,67,other
+predictions,PHerc0139,5285,A,,,67,other
+predictions,PHerc0139,5419,B,,B,71,other
+predictions,PHerc0139,5608,B,A,,73,gap
+predictions,PHerc0139,5609,B,A,,73,gap
+predictions,PHerc0139,5748,B,,,158,near
+predictions,PHerc0139,5887,A,,,70,other
+predictions,PHerc0139,5915,B,A,,71,other
+predictions,PHerc0139,6169,A,A,,157,other
+predictions,PHerc0139,6612,B,B,B,68,other
+predictions,PHerc0139,6764,B,A,,76,other
+predictions,PHerc0139,6769,B,B,B,156,other
+predictions,PHerc0139,6842,B,B,,48,near
+predictions,PHerc0139,6861,A,A,A,80,near
+predictions,PHerc0139,9357,B,A,,58,other
+predictions,PHerc1451,36,A,,,8,other
+predictions,PHerc1451,39,A,A,,63,gap
+predictions,PHerc1451,40,B,B,B,63,near
+predictions,PHerc1451,95,A,,A,64,near
+predictions,PHerc1451,107,A,A,,4,near
+predictions,PHerc1451,115,B,A,,3,other
+predictions,PHerc1451,259,B,,,60,gap
+predictions,PHerc1451,275,B,A,,20,gap
+predictions,PHerc1451,316,B,A,,5,gap
+predictions,PHerc1451,424,A,,,9,near
+predictions,PHerc1451,493,B,A,,10,other
+predictions,PHerc1451,559,B,B,,61,near
+predictions,PHerc1451,689,A,,,7,near
+predictions,PHerc1451,712,A,,,7,other
+predictions,PHerc1451,720,A,,,11,gap
+predictions,PHerc1451,975,A,,,6,gap
+predictions,PHerc1451,1012,B,,,62,gap
+predictions,PHerc1451,1061,B,A,,59,other
+predictions,PHerc1451,1077,B,,,65,gap
+predictions,PHerc1451,1078,A,,,65,gap
+predictions,PHerc1451,1096,A,,,65,near
+aligned,PHerc0139,970,B,,-,133,near
+aligned,PHerc0139,1012,A,A,-,135,near
+aligned,PHerc0139,1055,A,A,-,82,near
+aligned,PHerc0139,1062,A,A,-,147,gap
+aligned,PHerc0139,1075,A,A,-,144,near
+aligned,PHerc0139,1160,A,A,-,162,near
+aligned,PHerc0139,1578,A,A,-,74,gap
+aligned,PHerc0139,1705,A,A,-,85,other
+aligned,PHerc0139,1780,B,B,-,33,near
+aligned,PHerc0139,1781,B,B,-,33,near
+aligned,PHerc0139,1829,A,A,-,146,gap
+aligned,PHerc0139,1859,A,A,-,120,near
+aligned,PHerc0139,1865,A,A,-,51,other
+aligned,PHerc0139,2110,A,B,-,86,gap
+aligned,PHerc0139,2209,B,,-,34,gap
+aligned,PHerc0139,2218,B,,-,87,gap
+aligned,PHerc0139,2326,B,,-,78,near
+aligned,PHerc0139,2511,B,B,-,152,other
+aligned,PHerc0139,2749,A,B,-,152,near
+aligned,PHerc0139,3162,B,B,-,84,other
+aligned,PHerc0139,3194,A,B,-,79,other
+aligned,PHerc0139,3196,A,A,-,79,other
+aligned,PHerc0139,3211,A,,-,122,gap
+aligned,PHerc0139,3427,B,A,-,83,near
+aligned,PHerc0139,3575,A,B,-,72,gap
+aligned,PHerc0139,3622,B,B,-,27,other
+aligned,PHerc0139,3855,B,,-,89,near
+aligned,PHerc0139,3909,B,B,-,160,other
+aligned,PHerc0139,3911,A,A,-,160,gap
+aligned,PHerc0139,3912,A,A,-,159,near
+aligned,PHerc0139,3952,B,B,-,26,near
+aligned,PHerc0139,4014,A,B,-,69,near
+aligned,PHerc0139,4145,A,A,-,39,other
+aligned,PHerc0139,4293,A,,-,161,other
+aligned,PHerc0139,4297,A,B,-,13,gap
+aligned,PHerc0139,4435,A,,-,75,other
+aligned,PHerc0139,4473,A,A,-,81,near
+aligned,PHerc0139,4586,A,,-,88,near
+aligned,PHerc0139,4715,A,A,-,77,other
+aligned,PHerc0139,4789,B,B,-,139,near
+aligned,PHerc0139,5243,A,B,-,66,other
+aligned,PHerc0139,5283,A,B,-,67,other
+aligned,PHerc0139,5284,A,B,-,67,other
+aligned,PHerc0139,5285,A,B,-,67,other
+aligned,PHerc0139,5419,B,B,-,71,other
+aligned,PHerc0139,5608,B,,-,73,gap
+aligned,PHerc0139,5609,B,,-,73,gap
+aligned,PHerc0139,5748,B,B,-,158,near
+aligned,PHerc0139,5887,A,,-,70,other
+aligned,PHerc0139,5915,B,,-,71,other
+aligned,PHerc0139,6169,A,A,-,157,other
+aligned,PHerc0139,6612,B,B,-,68,other
+aligned,PHerc0139,6764,B,B,-,76,other
+aligned,PHerc0139,6769,B,B,-,156,other
+aligned,PHerc0139,6842,B,B,-,48,near
+aligned,PHerc0139,6861,A,A,-,80,near
+aligned,PHerc0139,9357,B,,-,58,other
+aligned,PHerc1451,36,A,,-,8,other
+aligned,PHerc1451,39,A,A,-,63,gap
+aligned,PHerc1451,40,B,B,-,63,near
+aligned,PHerc1451,95,A,,-,64,near
+aligned,PHerc1451,107,A,A,-,4,near
+aligned,PHerc1451,115,B,B,-,3,other
+aligned,PHerc1451,259,B,,-,60,gap
+aligned,PHerc1451,275,B,B,-,20,gap
+aligned,PHerc1451,316,B,B,-,5,gap
+aligned,PHerc1451,424,A,,-,9,near
+aligned,PHerc1451,493,B,B,-,10,other
+aligned,PHerc1451,559,B,B,-,61,near
+aligned,PHerc1451,689,A,,-,7,near
+aligned,PHerc1451,712,A,,-,7,other
+aligned,PHerc1451,720,A,,-,11,gap
+aligned,PHerc1451,975,A,A,-,6,gap
+aligned,PHerc1451,1012,B,B,-,62,gap
+aligned,PHerc1451,1061,B,A,-,59,other
+aligned,PHerc1451,1077,B,,-,65,gap
+aligned,PHerc1451,1078,A,,-,65,gap
+aligned,PHerc1451,1096,A,B,-,65,near
+hundred,PHerc0139,1,B,B,-,128,on fibre
+hundred,PHerc0139,2,B,,-,15,on fibre
+hundred,PHerc0139,3,B,B,-,121,on fibre
+hundred,PHerc0139,4,A,B,-,118,on fibre
+hundred,PHerc0139,5,B,B,-,52,on fibre
+hundred,PHerc0139,6,B,B,-,101,on fibre
+hundred,PHerc0139,7,A,A,-,149,on fibre
+hundred,PHerc0139,8,A,B,-,132,on fibre
+hundred,PHerc0139,9,A,,-,125,on fibre
+hundred,PHerc0139,10,A,,-,26,on fibre
+hundred,PHerc0139,11,B,B,-,32,on fibre
+hundred,PHerc0139,12,B,,-,25,on fibre
+hundred,PHerc0139,13,A,B,-,50,on fibre
+hundred,PHerc0139,14,B,B,-,111,on fibre
+hundred,PHerc0139,15,B,,-,49,on fibre
+hundred,PHerc0139,16,B,B,-,148,on fibre
+hundred,PHerc0139,17,A,,-,130,on fibre
+hundred,PHerc0139,18,B,B,-,103,on fibre
+hundred,PHerc0139,19,A,B,-,16,on fibre
+hundred,PHerc0139,20,A,A,-,106,on fibre
+hundred,PHerc0139,21,A,A,-,139,on fibre
+hundred,PHerc0139,22,A,,-,110,on fibre
+hundred,PHerc0139,23,A,,-,129,on fibre
+hundred,PHerc0139,24,B,B,-,97,on fibre
+hundred,PHerc0139,25,B,B,-,100,on fibre
+hundred,PHerc0139,26,B,A,-,155,on fibre
+hundred,PHerc0139,27,A,A,-,98,on fibre
+hundred,PHerc0139,28,A,,-,37,on fibre
+hundred,PHerc0139,29,A,A,-,151,on fibre
+hundred,PHerc0139,30,A,A,-,119,on fibre
+hundred,PHerc0139,31,A,A,-,54,on fibre
+hundred,PHerc0139,32,A,A,-,17,on fibre
+hundred,PHerc0139,33,B,B,-,38,on fibre
+hundred,PHerc0139,34,A,A,-,45,on fibre
+hundred,PHerc0139,35,B,,-,153,on fibre
+hundred,PHerc0139,36,B,,-,23,on fibre
+hundred,PHerc0139,37,B,B,-,58,on fibre
+hundred,PHerc0139,38,B,,-,36,on fibre
+hundred,PHerc0139,39,A,,-,35,on fibre
+hundred,PHerc0139,40,A,,-,24,on fibre
+hundred,PHerc0139,41,B,B,-,95,on fibre
+hundred,PHerc0139,42,B,B,-,57,on fibre
+hundred,PHerc0139,43,B,B,-,55,on fibre
+hundred,PHerc0139,44,B,,-,14,on fibre
+hundred,PHerc0139,45,A,A,-,2,on fibre
+hundred,PHerc0139,46,B,B,-,93,on fibre
+hundred,PHerc0139,47,A,A,-,108,on fibre
+hundred,PHerc0139,48,B,,-,47,on fibre
+hundred,PHerc0139,49,A,,-,18,on fibre
+hundred,PHerc0139,50,B,,-,44,on fibre
+hundred,PHerc0139,51,A,,-,40,on fibre
+hundred,PHerc0139,52,B,,-,127,on fibre
+hundred,PHerc0139,53,B,,-,34,on fibre
+hundred,PHerc0139,54,A,,-,113,on fibre
+hundred,PHerc0139,55,A,A,-,109,on fibre
+hundred,PHerc0139,56,A,A,-,154,on fibre
+hundred,PHerc0139,57,B,B,-,131,on fibre
+hundred,PHerc0139,58,A,,-,123,on fibre
+hundred,PHerc0139,59,B,B,-,22,on fibre
+hundred,PHerc0139,60,B,,-,145,on fibre
+hundred,PHerc0139,61,A,A,-,21,on fibre
+hundred,PHerc0139,62,A,A,-,42,on fibre
+hundred,PHerc0139,63,A,,-,28,on fibre
+hundred,PHerc0139,64,B,B,-,46,on fibre
+hundred,PHerc0139,65,B,A,-,104,on fibre
+hundred,PHerc0139,66,B,B,-,136,on fibre
+hundred,PHerc0139,67,A,A,-,19,on fibre
+hundred,PHerc0139,68,B,,-,29,on fibre
+hundred,PHerc0139,69,B,B,-,1,on fibre
+hundred,PHerc0139,70,B,B,-,112,on fibre
+hundred,PHerc0139,71,B,B,-,140,on fibre
+hundred,PHerc0139,72,A,A,-,117,on fibre
+hundred,PHerc0139,73,B,,-,114,on fibre
+hundred,PHerc0139,74,A,,-,99,on fibre
+hundred,PHerc0139,75,B,,-,102,on fibre
+hundred,PHerc0139,76,A,A,-,31,on fibre
+hundred,PHerc0139,77,A,,-,138,on fibre
+hundred,PHerc0139,78,A,A,-,116,on fibre
+hundred,PHerc0139,79,A,A,-,150,on fibre
+hundred,PHerc0139,80,B,,-,137,on fibre
+hundred,PHerc0139,81,B,A,-,94,on fibre
+hundred,PHerc0139,82,B,B,-,91,on fibre
+hundred,PHerc0139,83,A,,-,90,on fibre
+hundred,PHerc0139,84,B,B,-,12,on fibre
+hundred,PHerc0139,85,B,A,-,43,on fibre
+hundred,PHerc0139,86,A,,-,53,on fibre
+hundred,PHerc0139,87,B,,-,141,on fibre
+hundred,PHerc0139,88,A,,-,142,on fibre
+hundred,PHerc0139,89,B,B,-,105,on fibre
+hundred,PHerc0139,90,A,,-,126,on fibre
+hundred,PHerc0139,91,A,A,-,143,on fibre
+hundred,PHerc0139,92,A,A,-,30,on fibre
+hundred,PHerc0139,93,B,B,-,107,on fibre
+hundred,PHerc0139,94,A,A,-,56,on fibre
+hundred,PHerc0139,95,A,A,-,96,on fibre
+hundred,PHerc0139,96,A,A,-,41,on fibre
+hundred,PHerc0139,97,A,,-,115,on fibre
+hundred,PHerc0139,98,B,,-,134,on fibre
+hundred,PHerc0139,99,A,A,-,124,on fibre
+hundred,PHerc0139,100,B,B,-,92,on fibre

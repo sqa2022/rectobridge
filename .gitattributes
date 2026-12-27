@@ -8,3 +8,4 @@ results/turns/*.html binary
 *.zip binary
 *.jpg binary
 results/radial.html binary
+results/fork.html binary

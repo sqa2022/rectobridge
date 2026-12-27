@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RectoBridge · Branch desk</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:1170px;margin:0 auto;padding:18px;color:#171717;font:15px/1.45 system-ui,sans-serif}
+header,.bar,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid;padding-bottom:13px}
+h1,h2,p{margin:0} h1{font:600 25px Georgia,serif}h2{font-size:16px}
+button,select{border:1px solid #999;background:#fff;font:inherit;padding:6px 10px;border-radius:5px;color:inherit;cursor:pointer;max-width:100%}
+button:hover,button[aria-pressed=true]{background:#171717;color:white}
+button:disabled{color:#aaa;background:white;cursor:auto}
+main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:23px;margin:20px 0}
+aside{border-left:1px solid #ddd;padding-left:20px}
+label{cursor:pointer}
+canvas{display:block;width:100%;height:auto;margin:8px 0 10px;background:black}
+#chart{background:white}
+small,footer,.small{font-size:13px;color:#515151}
+b,output{font-variant-numeric:tabular-nums}
+.row{justify-content:space-between;margin-bottom:8px}
+.bar{margin:9px 0}
+hr{border:none;border-bottom:1px solid #ddd;margin:16px 0}
+input[type=range]{max-width:100%;accent-color:black;vertical-align:middle}
+#cut{width:100%}
+#detail{margin-top:9px;min-height:44px}
+button:focus-visible,select:focus-visible{outline:3px solid #007aab}
+footer{margin:12px 0}
+[hidden]{display:none!important}
+@media(max-width:780px){main{display:block}aside{border:none;padding:0;margin-top:20px}body{padding:12px}h1{font-size:22px}#chart{max-width:320px}}
+</style>
+<header>
+ <h1>RectoBridge &nbsp; / &nbsp; Branch desk</h1>
+ <div class="bar" id="filters">
+ <select id="series" aria-label="Benchmark"><option value="hundred">100 fibre starts</option><option value="aligned">78 corrected starts</option><option value="predictions">78 common starts</option></select>
+ <select id="filter" aria-label="Review queue"><option value="blank">OneSheet left open</option><option value="all">All places</option><option value="selected">Above threshold</option><option value="conflict">Tools disagree</option><option value="undone">Unreviewed</option></select>
+ </div>
+</header>
+<main><section>
+ <div class="row"><h2 id="where"></h2><span id="count"></span></div>
+ <div class="bar" id="nav"><button id="back" aria-label="Previous">←</button><select id="place" aria-label="Place"></select><button id="next" aria-label="Next">→</button><button id="swap">Compare starts</button></div>
+ <div id="scene">
+ <p>Which mark continues the sheet at P? Follow it through the stack.</p>
+ <canvas id="ct" aria-label="CT section through three marks"></canvas>
+ <div class="row">
+  <div><input type="range" id="slice" aria-label="Section" min="0" value="0"> <output id="depth"></output></div>
+  <label><input id="marks" type="checkbox" checked> Marks</label>
+  <label><input id="lines" type="checkbox" checked> Traces</label>
+ </div>
+ <p class="small">Gold starts at P. Blue runs back from A, pink from B. Traces are projected from the centre plane. Image pixels span 4.798 µm.</p>
+ <hr>
+ <div class="row"><h2>Your reading</h2><small id="status"></small></div>
+ <div class="bar" id="vote">
+ <button data-choice="A">A</button><button data-choice="B">B</button><button data-choice="?">Unsure</button><button data-choice="">Clear</button>
+ <label id="keylabel"><input type="checkbox" id="truth"> Reveal fibre key</label>
+ </div>
+ <div id="detail"></div><strong id="edge"></strong>
+ <div class="bar"><button id="save">Export readings</button><button id="path">Export P trace</button></div>
+ <p class="small">Readings stay in this tab until you close or reload it. Save before leaving. Coordinates use full-resolution XYZ. Verify the P trace before using it as a seed.</p>
+ </div>
+</section>
+<aside id="stats">
+ <h2>Confidence threshold</h2>
+ <div class="row"><small>Entire selected study</small><output id="level">0.35</output></div>
+ <input id="cut" type="range" min="0" max="70" value="35" aria-label="Confidence threshold">
+ <canvas id="chart" width="560" height="230" aria-label="Correct and incorrect predictions by descending confidence"></canvas>
+ <p id="totals"></p>
+ <hr><h2>Filling open calls</h2><p id="blanks"></p>
+ <hr><p class="small">The cutoff ranks suggested readings. It is not a probability. Moving it here explores published answers.</p>
+ <hr><p class="small">A · AndreasHad04<br>B · Abd Elilah<br>Open · No choice was made</p>
+</aside></main>
+<footer id="credits">Vesuvius Challenge CT, Angelotti, Parsons, Johnson, Dal Prà, Rudolph, Tafforeau, Mirone et al. (2026). Sections resampled, contrast adjusted and annotated. Points from TAUIL-Abd-Elilah and Pray Apostel. Branch calls from OneSheet and Papyrus Ridge. CC BY-NC 4.0 · See NOTICE.md and FORK.md for sources and methods.</footer>
+<script>
+"use strict";
+const data=/*CASES*/[];
+const el=id=>document.getElementById(id);
+const id=r=>[r.series,r.scroll,r.place].join("/");
+const local=data[0].series==="local",readings=new Map();
+let group,queue,row,img;
+const colours=["#ffcf44","#50d6ff","#ff75c1"];
+const threshold=()=>Number(el("cut").value)/100;
+const visible=r=>({
+ blank:!r.one,all:true,selected:r.confidence>=threshold(),
+ conflict:r.one && r.one!==r.choice,undone:!readings.has(id(r))})[el("filter").value];
+function totals(){
+ if(local)return;
+ const selected=group.filter(r=>r.confidence>=threshold()),open=group.filter(r=>!r.one);
+ const added=selected.filter(r=>!r.one);
+ const correct=arr=>arr.filter(r=>r.choice===r.key).length;
+ el("level").textContent=threshold().toFixed(2);
+ el("totals").textContent=selected.length+" of "+group.length+" suggested · "+correct(selected)+" correct · "+(selected.length-correct(selected))+" wrong.";
+ el("blanks").textContent="OneSheet left "+open.length+" open. At this cutoff the tool suggests "+added.length+" of them, with "+correct(added)+" matching the fibre.";
+ const g=el("chart").getContext("2d");g.clearRect(0,0,560,230);
+ let n=0;
+ group.forEach((r,i)=>{
+  const yes=r.key===r.choice;
+  n+=Number(yes);
+  const x=i*550/group.length;
+  g.fillStyle=yes?"#1c1c1c":"#ccc";
+  g.fillRect(x,180-150*n/(i+1),550/group.length-1,150*n/(i+1));
+ });
+ g.fillStyle="#a34b12";g.fillRect(550*selected.length/group.length,4,3,184);
+ g.fillStyle="black";g.font="22px system-ui";g.fillText("Cumulative accuracy by rank",0,220);
+ g.font="18px system-ui";g.fillText("100%",0,20);g.fillText(group.length+" places",425,20);
+}
+function redraw(){
+ if(!row||!img||!img.naturalWidth)return;
+ const canvas=el("ct"),g=canvas.getContext("2d");
+ const {w,h,marks}=row,k=Number(el("slice").value);
+ canvas.width=w*4;canvas.height=h*4;g.scale(4,4);
+ g.drawImage(img,0,k*h,w,h,0,0,w,h);
+ el("depth").textContent=k===0?"Mean":"Plane "+k+" / "+row.layers;
+ g.translate(.5,.5);
+ if(el("lines").checked)row.curves.forEach((points,i)=>{
+  g.beginPath();
+  for(let x=Math.round(marks[0][0]);x<=Math.round(i?marks[i][0]:Math.max(marks[1][0],marks[2][0]));x++)g.lineTo(x,points[x]);
+  g.lineWidth=1.85;g.strokeStyle="#171717";g.stroke();
+  g.lineWidth=.95;g.strokeStyle=colours[i];g.stroke();
+ });
+ if(el("marks").checked)marks.forEach(([x,y],i)=>{
+  const side=i===0?-1:(marks[i][1]<marks[0][1]?-1:1);
+  g.beginPath();g.arc(x,y,3,0,2*Math.PI);g.strokeStyle="#121212";g.lineWidth=2.8;g.stroke();
+  g.strokeStyle=colours[i];g.lineWidth=1.25;g.stroke();
+  g.textAlign="center";g.font="bold 10px system-ui";g.lineWidth=2;
+  g.strokeStyle="#111";g.fillStyle=colours[i];const top=Math.max(10,Math.min(h-2,y+11*side+3));
+  g.strokeText("PAB"[i],x,top);g.fillText("PAB"[i],x,top);
+ });
+}
+function exits(r,i){
+ const end=Math.round(Math.min(r.marks[1][0],r.marks[2][0]));
+ return r.curves[i].slice(Math.round(r.marks[0][0]),end+1).some(y=>y<0||y>r.h-1);
+}
+function detail(){
+ if(!row)return;
+ el("status").textContent=readings.size+" saved in this tab";
+ document.querySelectorAll("[data-choice]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.choice===readings.get(id(row))));
+ const parts=["RectoBridge "+(row.choice||"open")+" ("+row.confidence.toFixed(3)+")"];
+ if(!local)parts.push("OneSheet "+(row.one||"open"));
+ if(row.ridge!=="-")parts.push("Ridge "+(row.ridge||"open"));
+ if(!local&&el("truth").checked)parts.push("Fibre "+row.key);
+ el("detail").textContent=parts.join("   ·   ");
+ const boundary=["P","A","B"].filter((v,i)=>exits(row,i));
+ el("edge").textContent=boundary.length?"Outside the cutout on part of the route ("+boundary.join(", ")+"). Check in a wider view.":"";
+ el("path").disabled=exits(row,0);
+}
+function select(i){
+ row=queue[i];img=null;el("scene").hidden=!row;
+ el("place").selectedIndex=i;el("back").disabled=i<=0;el("next").disabled=i>=queue.length-1;
+ el("count").textContent=row?(i+1)+" / "+queue.length:"";
+ el("where").textContent=row?row.scroll+" · "+row.place:"No places in this queue";
+ el("swap").hidden=!row||local||row.series==="hundred";
+ if(!row){el("place").replaceChildren(new Option("Empty",""));return}
+ el("slice").max=row.layers;el("slice").value=0;el("truth").checked=false;
+ el("ct").width=row.w*4;el("ct").height=row.h*4;
+ const current=new Image();img=current;current.onload=()=>{if(img===current)redraw()};
+ current.src="data:image/webp;base64,"+row.img;detail();
+}
+function rebuild(keep){
+ group=data.filter(r=>local||r.series===el("series").value).sort((a,b)=>b.confidence-a.confidence);
+ queue=group.filter(r=>local||visible(r));totals();
+ el("place").replaceChildren(...queue.map((r,i)=>new Option(r.scroll+" · "+r.place,i)));
+ select(Math.max(0,queue.findIndex(r=>keep&&r.place===keep.place&&r.scroll===keep.scroll)));
+}
+el("swap").onclick=()=>{el("series").value=row.series==="aligned"?"predictions":"aligned";el("filter").value="all";rebuild(row)};
+el("series").onchange=el("filter").onchange=()=>rebuild();
+el("cut").oninput=()=>el("filter").value==="selected"?rebuild(row):totals();
+el("next").onclick=()=>select(el("place").selectedIndex+1);
+el("back").onclick=()=>select(el("place").selectedIndex-1);
+el("place").onchange=()=>select(el("place").selectedIndex);
+el("slice").oninput=el("lines").onchange=el("marks").onchange=redraw;
+el("truth").onchange=detail;
+document.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{
+ if(b.dataset.choice)readings.set(id(row),b.dataset.choice);else readings.delete(id(row));
+ if(el("filter").value==="undone"&&b.dataset.choice)rebuild();else detail();
+});
+function save(name,rows){
+ const a=document.createElement("a");
+ a.download=name;a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(",")).join("\n")+"\n"],{type:"text/csv"}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function xyz(r,x,y){
+ return r.origin.map((p,i)=>(p+(x-r.marks[0][0])*r.axes[0][i]+(y-r.marks[0][1])*r.axes[1][i]).toFixed(3));
+}
+el("save").onclick=()=>save("readings.csv",[["series","scroll","place","reading","x","y","z"],...data.filter(r=>readings.has(id(r))).map(r=>{
+ const v=readings.get(id(r));
+ return [r.series,r.scroll,r.place,v,...(v==="?"?["","",""]:xyz(r,...r.marks[v==="A"?1:2]))];
+})]);
+el("path").onclick=()=>{
+ const path=[["x","y","z"]];
+ for(let x=Math.round(row.marks[0][0]);x<=Math.round(Math.min(row.marks[1][0],row.marks[2][0]));x++)path.push(xyz(row,x,row.curves[0][x]));
+ save(id(row).replaceAll("/","-")+".csv",path);
+};
+if(local){
+ ["filters","nav","stats","credits","keylabel"].forEach(k=>el(k).hidden=true);
+ document.querySelector("main").style.display="block";
+}
+rebuild();
+</script></html>

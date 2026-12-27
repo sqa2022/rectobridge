@@ -12,6 +12,12 @@ On the two PHerc0139 boxes in [AllSheets](https://github.com/JorisViaudQuantAI/a
 
 ![Fibres and registered CT sections across three PHerc0139 windows](results/radial.jpg)
 
+## When two unrollings disagree
+
+**[Open the offline branch desk](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/fork.html)** · [Compare 178 places or try your own](FORK.md)
+
+On the 100-place PHerc0139 fibre test, OneSheet left 38 decisions open. RectoBridge suggested **eight additional choices at the preset cutoff. All eight matched the traced fibre**. Move the slider through the CT, compare the paths from either side and export your reading in full-resolution XYZ. The other 78 places show why it matters to start on the right fibre.
+
 ## Where did the next sheet go?
 
 Between W046 and W047 in PHerc0139, the scans show places with room for one intervening sheet, places with two and places where the registered sheets meet. We let the count change across the surface and searched all 36 consecutive pairs from W023 to W059.
