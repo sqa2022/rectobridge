@@ -1,5 +1,13 @@
 # Data credits
 
+## Whole scans and the reading room
+
+[Unwrapping](UNWRAPPING.md) uses the Vesuvius Challenge and EduceLab [open data](https://github.com/ScrollPrize/open-data) and the scan credits below. PHerc0139 uses CT 20250728140407, the t2 registrations W023–059, M7 and the [r2 transformation](https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0139/transforms/20260102150214-to-20250728140407-r2/fit/transform.json) from 20260102150214. PHerc0175A and B use their corresponding M7 predictions. See [Radial tracing](#radial-tracing) and [Full-width bands](#full-width-bands). The tracer resamples the masks, orders patches and exports new surfaces and coordinates.
+
+The two registered editions derive from all 118 turns, review marks and Studio projections in [VOLUTA v1.1](https://github.com/AndreasHad04/pherc139-unrolled/tree/f213afe7e8ce8f6e6eb2b6037b82895b707b97ac) by AndreasHad04. Studio is by Priyank Aranke. The independent strips use Domenico Russo’s Reader V5 as credited in [Eight leaves](#eight-leaves). We adjust vertex positions, preserve input marks, flag weak support and compare the textures on common rays. The [hand-traced fibres](https://dl.ash2txt.org/other/annotators/fibers_db/PHerc0139/) are from the Vesuvius Challenge team. We run [Abd Elilah Tauil’s scorer](https://github.com/TAUIL-Abd-Elilah/spiral-fit-repair/tree/3842f827aa9f30bc022fc6a98f9697b3b5e254e0) in a separate checkout.
+
+The source scans and derived data, including the locally generated views and meshes, retain [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) and the source credits. The repository software licence applies to our code. The unroll tables contain measurements and the CT inventory contains file identifiers and digests.
+
 ## Winding comparisons
 
 The [multi-turn strip study](CHAIN.md) uses the 37 original PHerc0139 t2 registrations, M7 and local radial reconstruction credited under Radial tracing. We rank the charts, warp overlap regions, test connections, save original source addresses and compare crossings against the mask and the automatic sweep. The derived tables and locally generated geometry and viewer use [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The stack uses Winding Join's correspondences, path search and shape checks via the separate checkout credited below.

@@ -11,7 +11,7 @@
 #endif
 
 namespace {
-constexpr int max_turns = 128;
+constexpr int max_turns = 384;
 constexpr float spacing = 5;
 
 // Keep a sample iff every longest well-spaced subsequence contains it.

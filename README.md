@@ -1,5 +1,9 @@
 # RectoBridge
 
+**[Unwrap a scan and follow the fibres](UNWRAPPING.md)** · [Reproduce the reading room](UNROLL_REPLAY.md) · [Three scans](results/unroll-scans.csv) · [Hand-traced fibres](results/unroll-fibres.csv)
+
+The automatic tracer starts from M7 and exports ordered surfaces on PHerc0139, PHerc0175A and PHerc0175B. The reading room pairs eight flattened views with 24 native XY sections. On PHerc0139 a separate refinement of all 118 VOLUTA turns keeps 48.72% of sampled fibre length within a quarter turn, up from 48.34% in a matched run. The share within 42 µm falls from 59.04% to 58.87%. [Compare both geometries and inspect the five crossings](UNWRAPPING.md#five-crossings).
+
 **[Trace and flatten two long strips](HELIX.md)** · [Build the surfaces](helix.py) · [Flat coordinates](helix_flat.py) · [Check each winding](results/helix-alignment.csv)
 
 Starting from M7 surface predictions in PHerc0139, the largest connected strip spans 22.94 turns and 830.37 cm². The two largest together cover 61.85% of 4,189,499 registered samples within three voxels. The reference maps enter only at evaluation. [Erosion tests and turn disagreements](HELIX.md#where-the-strips-are-fragile) show where the reconstruction needs checking.

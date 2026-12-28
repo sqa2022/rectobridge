@@ -24,7 +24,7 @@ def source(name):
     return VOLUTA.removesuffix("turns/") + name
 
 
-def verify(root, fetch=False):
+def verify(root, fetch=False, manifest=ROOT / "leaf-inputs.txt"):
     def check(entry):
         expected, length, name = entry.split()
         count = int(length)
@@ -48,12 +48,13 @@ def verify(root, fetch=False):
             handle.write(block)
 
     with ThreadPoolExecutor(4) as pool:
-        list(pool.map(check, (ROOT / "leaf-inputs.txt").read_text().splitlines()))
+        list(pool.map(check, manifest.read_text().splitlines()))
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
     p.add_argument("--fetch", action="store_true")
+    p.add_argument("--manifest", type=Path, default=ROOT / "leaf-inputs.txt")
     args = p.parse_args()
-    verify(args.root, args.fetch)
+    verify(args.root, args.fetch, args.manifest)

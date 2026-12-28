@@ -12,23 +12,23 @@ from radial import sheets
 from radial_scan import GRID
 
 
-def tensors(r):
+def tensors(r, grid=GRID):
     """Squared edge lengths and inner product in XYZ on each side of the NW-SE split."""
     a, b, c, d = r[:-1, :-1], r[:-1, 1:], r[1:, :-1], r[1:, 1:]
     valid = (a > 0) & (b > 0) & (c > 0) & (d > 0)
-    e = 2 * np.sin(np.pi / GRID.angles) ** 2
+    e = 2 * np.sin(np.pi / grid.angles) ** 2
     for l, h, dy, dr in [(a, b, d - b, b - a + e * a), (c, d, c - a, d - c - e * d)]:
-        yield (h - l) ** 2 + 2 * e * l * h, dy * dr, dy**2 + GRID.dz**2, valid
+        yield (h - l) ** 2 + 2 * e * l * h, dy * dr, dy**2 + grid.dz**2, valid
 
 
-def metric(p, s):
+def metric(p, s, grid=GRID):
     """Average the symmetric square roots of both triangle metrics per control cell."""
     h, w = p.radius.shape
     ny, nx = (h + s - 2) // s, (w + s - 2) // s
     m = np.zeros((4, ny, nx), "f8")
     for i in range(0, ny, 16):
         r = p.radius[i * s : (i + 16) * s + 1].astype("f") / 8
-        for e, f, g, ok in tensors(r):
+        for e, f, g, ok in tensors(r, grid):
             det = np.sqrt(np.maximum(0, e * g - f * f))
             scale = np.sqrt(e + g + 2 * det)
             for j, a in enumerate(
@@ -48,7 +48,7 @@ def metric(p, s):
         raise ValueError("No complete faces")
     pitch = np.interp(np.arange(nx), x, rows[0, x] / rows[3, x])
     base = np.stack(
-        np.broadcast_arrays(pitch[None, :], np.zeros((ny, nx)), GRID.dz), axis=0
+        np.broadcast_arrays(pitch[None, :], np.zeros((ny, nx)), grid.dz), axis=0
     )
     out = base.copy()
     for sig in (8, 2, 0):
@@ -153,13 +153,13 @@ def spectrum(e, f, g, dx, dy):
     return np.maximum(high - 1, 1 - det / high)
 
 
-def distortions(p, uv, s):
+def distortions(p, uv, s, grid=GRID):
     """Compare true worst-direction length errors with a square lattice of pitch dz."""
     errors = []
     square = []
     for j in range(0, len(p.radius) - 1, 16):
         r = p.radius[j : j + 17].astype(np.float64) / 8
-        for i, (e, f, g, ok) in enumerate(tensors(r)):
+        for i, (e, f, g, ok) in enumerate(tensors(r, grid)):
             y, x = np.nonzero(ok)
             a = expand(uv, s, y + j, x)
             b = expand(uv, s, y + j + i, x + 1 - i)
@@ -167,15 +167,15 @@ def distortions(p, uv, s):
             dx, dy = (b - a, d - b) if i == 0 else (d - b, b - a)
             metric = e[ok], f[ok], g[ok]
             errors.append(spectrum(*metric, dx, dy).astype("f"))
-            step = GRID.dz * np.eye(2)[:, :, None]
+            step = grid.dz * np.eye(2)[:, :, None]
             square.append(spectrum(*metric, *step).astype("f"))
     return np.concatenate(square), np.concatenate(errors)
 
 
-def flatten(p, s=8):
+def flatten(p, s=8, grid=GRID):
     if s < 1:
         raise ValueError("Bad control step")
-    target = metric(p, s)
+    target = metric(p, s, grid)
     controls = fit(target)
     minimum = monotone(controls)
     if not np.isfinite(minimum) or minimum <= 0:

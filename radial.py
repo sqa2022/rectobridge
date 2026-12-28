@@ -258,6 +258,11 @@ def sheets(path, *, allow_strips=False):
         if not strips and meta["format"] != "radial-u16-v1":
             raise ValueError("Unknown chart format")
         grid = Grid(**meta["grid"])
+        turns = 1
+        if strips:
+            turns = meta.get("source", {}).get("turns", 128)
+            if type(turns) is not int or not 1 <= turns <= 384:
+                raise ValueError("Invalid turn count")
         for i, item in enumerate(meta["sheets"]):
             h, w = item["shape"]
             if (
@@ -265,7 +270,7 @@ def sheets(path, *, allow_strips=False):
                 or item["row"] < 0
                 or item["column"] < 0
                 or min(h, w) < 2
-                or item["column"] + w > grid.angles * (128 if strips else 1)
+                or item["column"] + w > grid.angles * turns
                 or h * w > (16_000_000 if strips else 4_000_000)
             ):
                 raise ValueError("Invalid chart extent")

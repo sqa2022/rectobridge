@@ -46,6 +46,9 @@ RB_PUBLIC int reslice(const uint8_t* volume, int depth, int ny, int nx,
         }
         length[k] = r;
     }
+#ifdef _OPENMP
+#pragma omp parallel for schedule(static) if(depth > 3)
+#endif
     for (int z = 0; z < depth; ++z) {
         auto out = packed + int64_t(z)*angles*(radii/8);
         auto plane = volume + int64_t(z)*ny*nx;

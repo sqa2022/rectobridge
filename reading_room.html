@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PHerc. 139 · RectoBridge reading room</title>
+<link rel="stylesheet" href="reading_room.css">
+<header><span class="brand">RectoBridge</span><span class="stamp">PHerc. 139</span>
+<select id="edition" hidden aria-label="Geometry"></select>
+<nav aria-label="Views">
+<button id="f">Fibres</button><button id="t">118 turns</button>
+<button id="x">CT sections</button><button id="a">Evidence</button></nav></header>
+<main>
+<section class="head"><div><h1 id="title">Reading room</h1><p id="subtitle"></p></div>
+<div class="picker"><button id="prev" aria-label="Previous">←</button><select aria-label="Choose location" id="pick"></select><button id="next" aria-label="Next">→</button></div></section>
+<div class="bar" id="tools">
+<div id="layers"></div>
+<div class="tools"><button id="compare">Compare</button><button id="zoomout" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="zoomin" aria-label="Zoom in">+</button></div></div>
+<div id="compareBox" class="bar" hidden><label>Left <select id="left"></select></label><label>Right <select id="right"></select></label><label class="slider">Split <input type="range" id="split" min="0" max="100" value="50"></label></div>
+<div id="planes" class="bar" hidden>
+<label class="slider"><span id="zval">Z</span> <input type="range" id="z" min="0" max="12" value="6"></label>
+<button id="toggle">Hide traces</button><button id="circle">Hide scoring area</button></div>
+<div id="stage">
+<canvas id="surface" tabindex="0" aria-label="Interactive scan. Drag to pan, use plus or minus to zoom."></canvas>
+<div id="note" role="status" hidden></div>
+</div>
+<div id="info"><output id="cursor"></output><span id="scale"></span></div>
+<section id="cutaway" hidden>
+<div class="bar"><div class="tools"><strong>XY at marker</strong><button>A</button><button>B</button><button>C</button></div><span id="planeXYZ"></span></div>
+<div class="cuts"></div>
+</section>
+<div id="summary"></div>
+<article hidden id="evidence"></article>
+<details><summary>Sources and controls</summary><p>Use the arrow keys to switch locations. Drag or scroll inside the view. A click pins the nearest sampled coordinates. Click again to release. Ink images show model responses. A dark area alone does not establish a letter.</p><p id="credits"></p></details>
+</main>
+<script src="assets/book.js"></script><script src="assets/sites.js"></script><script src="assets/sections.js"></script><script src="reading_room.js"></script>
+</html>

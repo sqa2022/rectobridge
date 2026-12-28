@@ -60,6 +60,21 @@ class RadialTests(unittest.TestCase):
         xyz[1, 1] = -1
         self.assertAlmostEqual(area_cm2(xyz, 10), 31 * 50 * 1e-6)
 
+    def test_declared_extent_for_long_spirals(self):
+        grid = Grid(100, angles=32)
+        p = Patch(0, 142 * grid.angles, np.full((3, 3), 800, "<u2"))
+        with tempfile.TemporaryDirectory() as td:
+            for turns in (143, 142, 385, 143.5):
+                out = Path(td) / f"{turns}.zip"
+                save(out, grid, [(p, 0.0)], {"turns": turns}, multi_turn=True)
+                if turns == 143:
+                    self.assertEqual(
+                        next(sheets(out, allow_strips=True))[2].column, p.column
+                    )
+                else:
+                    with self.assertRaises(ValueError):
+                        next(sheets(out, allow_strips=True))
+
     def test_archive_round_trip(self):
         r = np.array([[801, 804, 804], [806, 0, 791], [792, 811, 780]], "<u2")
         grid = Grid(700)

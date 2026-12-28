@@ -232,4 +232,7 @@ class Native(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.lib.order(np.ones((2, 4, 4), "f")[:, :, ::2])
         with self.assertRaises(ValueError):
-            self.lib.order(np.ones((129, 1, 1), "f"))
+            self.lib.order(np.ones((385, 1, 1), "f"))
+        self.assertEqual(
+            self.lib.order(np.arange(1, 194, dtype="f").reshape(-1, 1, 1) * 8), 0
+        )
