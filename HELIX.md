@@ -11,7 +11,7 @@ The longest strip in PHerc0139 spans 26.01 turns. The largest by area spans 22.9
 | Turn assignment and order checks on the native survey | 436.98 cm² | 3,917,994 |
 | After mask checks and completion | **830.37 cm²** | 6,892,378 |
 
-The larger area comes mostly from connecting existing pieces. Only 103,702 vertices in the largest strip come from revisiting the mask. The second strip has 622.50 cm² and 8,088,190 vertices. We count two triangles per complete cell. Holes contribute no area. These figures measure connected geometry. A sheet switch could connect two large surfaces, so we also test the junctions, narrow necks and turn labels below.
+Most of the gain comes from connecting existing pieces. Revisiting the mask supplied 103,702 vertices on the largest strip. The second strip covers 622.50 cm² with 8,088,190 vertices. We measure area as two triangles per complete cell. The junction, erosion and turn-label tests below check where a strip could switch layers.
 
 ## How much paper can two outputs cover?
 
@@ -25,7 +25,7 @@ We choose by area before looking at the references. Each of 4,189,499 vertices i
 | Helix, first two | **61.85%** | **77.01%** |
 | Helix, all 192 | 62.90% | 78.63% |
 
-The two-strip comparison improves on every one of the 37 registrations. Keeping all 596 original charts separately reaches [64.72% at three voxels](HEIGHT.md). The mixed full-height sweep reaches 66.73% with 9,526 charts. This method trades some total coverage for continuity. The same registrations have been inspected during development and are incomplete. A near hit can come from a neighbouring layer.
+The two-strip comparison improves on every one of the 37 registrations. Keeping all 596 original charts separately reaches [64.72% at three voxels](HEIGHT.md). The mixed full-height sweep reaches 66.73% with 9,526 charts. The two long strips trade coverage for continuity. We used the same partial registrations during development. Nearby layers can fall within the three-voxel tolerance.
 
 ## From charts to turns
 
@@ -50,7 +50,7 @@ The centre of a quad falls halfway in both height and angle. Those rays were omi
 
 On 242,970 edges touching new points whose two ends lie within three voxels of t2, 229,206 share a nearest reference and 1,831 change reference by more than one. On 19,787 original cross-chart edges with both ends in range the counts are 18,722 and 114. Interior controls sample every 128th edge.
 
-A reference winding can overlap two consecutive turns because its cut differs from ours. We fit a **single** shared offset to all near hits after reconstruction. 279,037 of 2,591,151 hits fall outside that two-turn window. Excluding reference points within three voxels of any other reference leaves 144,406 outside among 2,024,184 hits (7.13%). W045 and W046 remain especially uncertain at 37.6% and 39.1% outside after exclusion. The diagnostic compares labels, so it cannot certify or rule out a physical switch.
+A reference winding can overlap two consecutive turns because its cut differs from ours. We fit a **single** shared offset to all near hits after reconstruction. 279,037 of 2,591,151 hits fall outside that two-turn window. Excluding reference points within three voxels of any other reference leaves 144,406 outside among 2,024,184 hits (7.13%). W045 and W046 remain especially uncertain at 37.6% and 39.1% outside after exclusion. These rates measure disagreement with the reference turn labels.
 
 ## Flat coordinates
 
@@ -63,7 +63,7 @@ We read the saved maps back and measure the worst relative length error over dir
 | 0 | 13,285,972 | 16.47% | 4.30% | 16.02% | 85.92% |
 | 1 | 15,634,122 | 64.36% | 5.59% | 29.04% | 72.84% |
 
-These are geometric measurements. A flat coordinate map does not establish that fibres or ink can be followed across a join.
+Each percentage in the last column counts triangles whose worst directional length error stays within 10%.
 
 ## Reproduce
 

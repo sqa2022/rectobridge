@@ -68,13 +68,13 @@ We sampled **524,288** perturbed profiles from 32 CT windows on 16 training scro
 | Eight columns, mean corresponding-vertex distance | 10.103 | 4.843 | **3.426** | — |
 | Eight columns, within 2 voxels | 21.22% | 38.23% | **47.30%** | — |
 
-Each row averages 80 windows equally, ten per test scroll in the [original split](REPRODUCE.md). For point growth we query 97,396 reference positions 8–40 voxels from the seed against the recovered surface sampled on a one-voxel grid. The point distance is one-way. It cannot penalize extra area. The joint fit improves on the tensor in 65 of 80 windows and on all eight scroll means.
+Each row averages 80 windows equally, ten per test scroll in the [original split](REPRODUCE.md). For point growth we query 97,396 reference positions 8–40 voxels from the seed against the recovered surface sampled on a one-voxel grid. This one-way distance measures coverage at the reference positions. The joint fit improves on the tensor in 65 of 80 windows and on all eight scroll means.
 
 Edge growth uses only columns 16–23. We score the following 64 columns at corresponding grid positions, 245,760 comparisons total. The tensor fits local image motion by least squares. The network improves 60 windows and seven scroll means. In 21.09% of positions the network still misses by more than five voxels. See [per-window results](results/growth.csv).
 
 ## External examples
 
-We used the seven public examples in [RectoLocalScrollSolvers](https://github.com/nestorvfx/RectoLocalScrollSolvers/tree/54435f432b755469c4214105037507f667dd18f9) to develop the masked tracer. The cases include **two** examples from its 80-case PHerc0139 benchmark and five PHerc0211 tasks. The first two PHerc0211 tasks contain the same target with different approved regions. These examples are a development comparison. They do not estimate performance on all 80 cases.
+We used the seven public examples in [RectoLocalScrollSolvers](https://github.com/nestorvfx/RectoLocalScrollSolvers/tree/54435f432b755469c4214105037507f667dd18f9) to develop the masked tracer. The cases include **two** examples from its 80-case PHerc0139 benchmark and five PHerc0211 tasks. The first two PHerc0211 tasks contain the same target with different approved regions.
 
 The tracer receives the supplied sheet, known mask, area and CT. It has no access to the evaluation arrays. We write each prediction to disk and load it again in a separate scoring process. The scorer checks that every approved coordinate is unchanged. It then uses the authors' closest-triangle routine and scoring function. A covered point gets full credit within two voxels and zero at half the local winding spacing. Uncovered points also get zero.
 

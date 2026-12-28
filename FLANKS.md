@@ -1,10 +1,10 @@
 # Follow a winding across a seam
 
-The [local correction](JOIN_STACK.md#predicting-a-hidden-interval) revisits the same 279 eligible pairs with a second fit to the visible shoulders. The window and placement results below document the earlier method.
+[Local correction](JOIN_STACK.md#predicting-a-hidden-interval) fits the visible shoulders of the same 279 pairs. The tables below give the placement and export results for the initial fit.
 
 [Pair measurements](results/flanks.csv) · [All window requests](results/joined-windows.csv) · [Data and software credits](NOTICE.md#winding-comparisons)
 
-Two neighbouring windings share a strip of papyrus. An **interval test** hides some of the known correspondences and asks where the other grid should land. An **export test** asks for an actual connected piece across the seam, with all available geometry. The two procedures answer different questions.
+Two neighbouring windings share a strip of papyrus. An **interval test** hides some of the known correspondences and asks where the other grid should land. An **export test** asks for an actual connected piece across the seam, with all available geometry.
 
 ## Join one pair
 
@@ -50,7 +50,7 @@ Replay the classic results on all 339 adjacent pairs and check match counts, eva
 
 Take the median error within each pair, then the median across pairs. The median pair P90 falls from 0.65659 to 0.48166 mm (244 wins) and P99 from 3.11069 to 1.98176 mm (193 wins). Across all anchors the count over 3 mm falls from 89,042 to 32,733.
 
-On PHerc0211 the initial development set used every fourth eligible pair in descending winding order (19). Upstream flags 15 development pairs. Excluding the union leaves 249 pairs and 2,584,192 scored anchors. The median falls from 0.09111 to 0.06731 mm and 238 pairs improve. On those pairs 696 of 747 windows pass versus 669. We have seen benchmark outcomes, including failed windows, during development. The exclusion is a sensitivity check.
+On PHerc0211 the initial development set used every fourth eligible pair in descending winding order (19). Upstream flags 15 development pairs. Excluding the union leaves 249 pairs and 2,584,192 scored anchors. The median falls from 0.09111 to 0.06731 mm and 238 pairs improve. On those pairs 696 of 747 windows pass versus 669. This sensitivity analysis uses results available during development.
 
 ## Reproduce
 

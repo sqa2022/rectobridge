@@ -49,7 +49,7 @@ scan 175A PHerc0175A 32 4
 scan 175B PHerc0175B 32 4
 ~~~
 
-Each scan produces charts.zip, linked.zip and atlas.zip with flat coordinates. The panels directory has the ordered strips.zip. Compare scan.csv, atlas.csv and ordered.csv with the [scan summary](results/unroll-scans.csv), then check both reference.csv files against [the two sweep resolutions](results/unroll-sweep.csv). The 4× PHerc0139 run is a control. Only count the 2× run in the three-volume sum. Once the archives have been verified, the sectors and spool directories are disposable intermediates.
+Each scan produces charts.zip, linked.zip and atlas.zip with flat coordinates. The panels directory has the ordered strips.zip. Compare scan.csv, atlas.csv and ordered.csv with the [scan summary](results/unroll-scans.csv), then check both reference.csv files against [the two sweep resolutions](results/unroll-sweep.csv). The three-volume total uses the 2× PHerc0139 reconstruction. The 4× run serves as a control. Once the archives have been verified, the sectors and spool directories are disposable intermediates.
 
 ## Refine the existing 118 turns
 

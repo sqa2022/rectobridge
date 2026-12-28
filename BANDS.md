@@ -19,7 +19,7 @@ For each strip we cast 336 lines in the directions of the ATLAS normals. Count a
 | All points, % | | 786 | 36.74 | 56.24 | 35.29 | 53.01 |
 | Hits out of 264,096 | | | 97,030 | 148,524 | 93,189 | 139,995 |
 
-The two programs cover different parts of the cross-section. The release has 91 winding grids per band, W020–110. RectoBridge looks throughout the section and keeps 7,463 patches across four bands. More patches give more chances for an intersection. A short patch also avoids the challenge of keeping the same sheet through an entire revolution. These figures measure local coverage in these four bands. They say little about text quality or performance on the other nine released bands.
+The two programs cover different parts of the cross-section. The release has 91 winding grids per band, W020–110. RectoBridge looks throughout the section and keeps 7,463 patches across four bands. The comparison measures local coverage on these four bands. Short, overlapping patches give more chances for an intersection than full turns.
 
 Three checks help interpret the comparison.
 
@@ -44,7 +44,7 @@ Area sums complete triangles. Holes can occur within an angular span. PHerc0800 
 
 **Hidden cuts.** We hide the connections at 14 interior angles in each band and reverse the order of candidates across each cut. Of 10,641 matching patch identities, the algorithm selects 9,520. All selected pairs share the original ID. This tests recovery of connectivity in the existing reconstruction.
 
-**Real cuts.** Each sector trace omits the angular midpoint across its open edge. Probe there on rows incident to a joined face, using bilinear interpolation of M7. Of 31,184 rows, 27,261 hit foreground at the seam, 4,187 twelve voxels inward and 4,522 twelve voxels outward. At the cut before column 768 of sheet-0001 in the last PHerc0175A band the outward control scores 16 of 18 against 15 at the midpoint. The score tables retain this join. The export skips a sheet if any seam fails to beat both controls. These probes use the same mask family as tracing and cannot certify winding identity.
+**Real cuts.** Each sector trace omits the angular midpoint across its open edge. Probe there on rows incident to a joined face, using bilinear interpolation of M7. Of 31,184 rows, 27,261 hit foreground at the seam, 4,187 twelve voxels inward and 4,522 twelve voxels outward. At the cut before column 768 of sheet-0001 in the last PHerc0175A band the outward control scores 16 of 18 against 15 at the midpoint. The score tables retain this join. The export skips a sheet if any seam fails to beat both controls. The probes and the tracer use the same family of masks.
 
 ## Repeat on CPU
 

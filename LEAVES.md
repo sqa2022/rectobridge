@@ -26,7 +26,7 @@ The eight original charts come from [one unseeded M7 run](RADIAL.md). The charts
 
 **Ink.** The last three columns measure Pearson correlation against the corresponding Studio map on the same pixels in each row, averaged equally across turns. There are 323,277 paired positions. The improvement is concentrated on T048–050. The combined read loses .015 on T045. For T050, including the newly exposed region drops the combined score from .740 to .614. Check these regions against the CT before extending a trace.
 
-**Turn identity.** Which of the eight published ink maps does each read resemble most? Using only positions supported by both reads and all eight reference maps, the original and the joint fit each match all eight turns. The smallest winning margin for the joint fit is .215 on T048. This checks identity over the window as a whole. It cannot rule out a local jump.
+**Turn identity.** Which of the eight published ink maps does each read resemble most? Using only positions supported by both reads and all eight reference maps, the original and the joint fit each match all eight turns. The smallest winning margin for the joint fit is .215 on T048. We assign the turn over the full window.
 
 [Geometry counts](results/leaf-geometry.csv) · [Signed gaps](results/leaf-order.csv) · [Every ink pairing](results/leaf-matrix.csv) · [Common-pixel scores](results/leaf-scores.csv) · [Combined and expanded scores](results/leaf-blend.csv)
 

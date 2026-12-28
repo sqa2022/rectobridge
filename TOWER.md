@@ -31,7 +31,7 @@ The table varies the available surfaces. “Any” allows a different grid at ea
 | [Six and four Cartesian tiles](results/tower-tiles.csv) | 68.29% | 60.44% | 36 | 42 |
 | [Six, centre and tiles](results/tower-full.csv) | 68.73% | 61.00% | 36 | 42 |
 
-The separate reconstructions end at the very cuts tested. Their zeros reflect that design. The new run also covers a wider range of radii than W020–110. It produces 4,688 radial, 1,712 central and 10,686 tile grids against 273 winding grids. The Cartesian traces cross the radial view and include overlapping alternatives. We count each site once and do not add their areas. The main gain comes from following folds along X and Y. Individual patches remain much shorter than whole windings. The layout and thresholds were developed on this scan.
+The individual reconstructions stop at the cuts, giving zero coverage across them. The combined run covers a wider range of radii than W020–110, with 4,688 radial, 1,712 central and 10,686 tile grids against 273 winding grids. We count each site once across overlapping traces. Following folds along X and Y accounts for most of the gain. The patches are shorter than whole windings. We chose the layout and thresholds on this scan.
 
 ## How the joins work
 
@@ -39,7 +39,7 @@ We estimate one centre from six mask projections. Compress each sector in memory
 
 * [Six sectors](results/tower-sectors.csv) give 5,818 input charts and 4,688 outputs. The largest grows from 6.11 to 14.94 cm². Sixty-one span all 576 rows. Seventy-two joined charts have more input links than distinct angular cuts.
 * Hide the identity across seven interior cuts in each sector and reverse the candidate order. There were nine false pairs before tightening the additional-branch rule. It now recovers 17,790 of 19,758 with no wrong pair. At [double resolution](results/tower-dense-sectors.csv) it recovers 36,133 of 37,248 with no wrong pair. This checks existing patch identities.
-* [At the real cuts](results/tower-probes.csv) we probe complete face centres with both polar indices odd. Tracking uses vertices and edge midpoints. A line passes if more probes hit M7 foreground at the centre than at either radial offset of twelve voxels. At 1,043 of 1,049 angular cuts and 2,579 of 2,639 height cuts the centre wins. A line can include multiple branches. These checks reuse the source masks and cannot establish layer identity.
+* [At the real cuts](results/tower-probes.csv) we probe complete face centres with both polar indices odd. Tracking uses vertices and edge midpoints. A line passes if more probes hit M7 foreground at the centre than at either radial offset of twelve voxels. At 1,043 of 1,049 angular cuts and 2,579 of 2,639 height cuts the centre wins. A line can include multiple branches. The centre and offset probes use the same masks as the tracer.
 
 The example exporter requires both height cuts, one angular cut per added piece and a pass on every line. It reads the three TIFF planes back and checks each coordinate. The five largest qualifying exports here contain 1,883,062 vertices.
 

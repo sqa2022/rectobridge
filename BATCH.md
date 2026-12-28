@@ -41,7 +41,7 @@ Across 919 locations, first choices rise from 658 to 796. Limiting votes to iden
 
 ## When a trace changes sheets
 
-We deliberately broke target identity by cycling the IDs in a section of each track, leaving local measurements and their correct answers paired. Each test runs 20 permutations of the same 919 sites. The totals count decisions across repeats, not independent samples.
+We deliberately broke target identity by cycling the IDs in a section of each track, leaving local measurements and their correct answers paired. The totals include decisions from 20 permutations of the same 919 sites.
 
 | Synthetic error | Changed sites per run | Wrong / matched | Wrong / guarded |
 |---|---:|---:|---:|

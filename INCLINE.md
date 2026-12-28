@@ -8,7 +8,7 @@ An upright grid can run across a tilted sheet. Here the coordinate frame follows
 
 Before tracing, choose the 768³ block with the most ATLAS marks in each PHerc0175A band and the two most populated blocks in PHerc0800. These five deliberately dense regions contain 115 strips. Use a 256-voxel halo where the masks are available. In each of two orthogonal cross-sections, cast rays on a 128-voxel lattice and start at foreground runs up to 24 native voxels wide. The tracer has no access to the ATLAS sites within the block. A model fitted on the other height bands adjusts each trace.
 
-At each of 336 points per strip, intersect a ray along the reference normal with the output triangles. Count hits within three native voxels where the normals agree up to sign within 15°. “Any” allows different grids at different points. “One” picks the grid with the most hits for the whole strip **after scoring**, for every method. It measures how much of a strip one surface can cover, not how well a reader can find it.
+At each of 336 points per strip, intersect a ray along the reference normal with the output triangles. Count hits within three native voxels where the normals agree up to sign within 15°. “Any” allows different grids at different points. “One” picks the grid with the most hits for the whole strip **after scoring**, for every method. The score measures how much of a strip the best single surface can cover.
 
 | Block | Strips | Patches | Any, [winding-scan](https://github.com/damsolanke/winding-scan/releases/tag/v1) | Any, earlier | Any, inclined | One, release | One, earlier | One, inclined |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -19,7 +19,7 @@ At each of 336 points per strip, intersect a ray along the reference normal with
 | 800 west | 11 | 1,584 | 26.87% | 32.52% | 55.90% | 25.14% | 28.08% | 43.24% |
 | All | 115 | 8,328 | 47.37% | 66.58% | **83.41%** | 45.33% | 58.85% | **71.55%** |
 
-The earlier grids are the [combined PHerc0175A reconstruction](TOWER.md) and [extended PHerc0800 tiles](DIRECTIONS.md). At three voxels automatic patches hit 32,231 of 38,640 points. Tightening the limit to two gives 29,114 hits and widening it to six gives 34,447. One inclined grid wins 96 strips and loses 19 against the release. The many local grids overlap. Coverage rewards redundancy and says little about false sheets elsewhere. Winding-scan follows long turns. The block experiment measures local detail only.
+The earlier grids are the [combined PHerc0175A reconstruction](TOWER.md) and [extended PHerc0800 tiles](DIRECTIONS.md). At three voxels automatic patches hit 32,231 of 38,640 points. Tightening the limit to two gives 29,114 hits and widening it to six gives 34,447. One inclined grid wins 96 strips and loses 19 against the release. These scores measure local coverage. Overlapping patches get more chances to hit a sampled point than long winding grids.
 
 ## Grow through an overlap
 

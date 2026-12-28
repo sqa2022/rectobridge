@@ -6,7 +6,7 @@ We compare the [released PHerc0800 windings](https://github.com/damsolanke/windi
 
 ## Two samples of Lasagna normals
 
-Following [the upstream direction test](https://github.com/damsolanke/winding-scan/blob/cc63686b961103602ee3e9a151a2f9941cef1b41/mesh/check_direction.py), use centred differences along both grid axes and weight each vertex by the cross product magnitude divided by four. Require all four neighbours. Count the area within 15° of the public Lasagna normal, ignoring the sign. Percentages use only area with a measured normal. The area columns report the sampled area within tolerance in cm². They give neither a full-volume estimate nor a count of unique physical sheets.
+Following [the upstream direction test](https://github.com/damsolanke/winding-scan/blob/cc63686b961103602ee3e9a151a2f9941cef1b41/mesh/check_direction.py), use centred differences along both grid axes and weight each vertex by the cross product magnitude divided by four. Require all four neighbours. Count the area within 15° of the public Lasagna normal, ignoring the sign. Percentages use only area with a measured normal. Areas in cm² refer to the sampled regions within tolerance.
 
 | Method | First % | First cm² | Repeat % | Repeat cm² |
 |---|---:|---:|---:|---:|

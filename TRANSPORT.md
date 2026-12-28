@@ -61,7 +61,7 @@ With margins enabled, RectoBridge gave higher credit on 50 of 80 cases. It made 
 
 ### Scoring
 
-The [CPU evaluator](review_score.py) uses the forward hidden-cell calculation in [RectoLocalScrollSolvers](https://github.com/nestorvfx/RectoLocalScrollSolvers/tree/54435f432b755469c4214105037507f667dd18f9). A KD-tree finds the closest candidate vertex. The upstream code tests its 32 nearby triangles. Tangential miss above three voxels gets zero. Normal errors through two voxels earn full credit, tapering linearly to zero at half the layer spacing. The public set uses each case’s spacing. The paired set uses 13 voxels. Zero credit includes uncovered positions. It is an error measure, not a count of identified sheet changes.
+The [CPU evaluator](review_score.py) uses the forward hidden-cell calculation in [RectoLocalScrollSolvers](https://github.com/nestorvfx/RectoLocalScrollSolvers/tree/54435f432b755469c4214105037507f667dd18f9). A KD-tree finds the closest candidate vertex. The upstream code tests its 32 nearby triangles. Tangential miss above three voxels gets zero. Normal errors through two voxels earn full credit, tapering linearly to zero at half the layer spacing. The public set uses each case’s spacing. The paired set uses 13 voxels. Uncovered positions also receive zero credit.
 
 Scores, coverage and zero-credit rates are means over requests. The within-two rate pools target cells. We draw 10,000 paired bootstrap replicates, resampling whole windings in the additional study and whole sites on the public benchmark. Related masks stay together. There are only eight windings and twelve public sites.
 

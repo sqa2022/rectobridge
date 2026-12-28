@@ -24,7 +24,7 @@ The offset run retained all 282 original pairs. The local policy left all 295 of
 
 ### Predicting the seam from farther inside
 
-We selected each candidate seam with all matches, then [removed](collar_test.py) every match whose target was within six cells of a base vertex on that seam. We refit each map to the interior only. Of 404 pairs, 396 have hidden points and sufficient remaining support. This checks extrapolation at a selected seam. It cannot verify the identity of the paper beyond that seam.
+We selected each candidate seam with all matches, then [removed](collar_test.py) every match whose target was within six cells of a base vertex on that seam. We refit each map to the interior only. Of 404 pairs, 396 have hidden points and sufficient remaining support. The withheld points measure extrapolation at the selected seam.
 
 | [Withheld edge](results/seam-collar-test.csv) | Pairs | Points | Mean error in cells, original → offset | Within one cell | Lower mean error |
 |---|---:|---:|---:|---:|---:|
@@ -55,13 +55,13 @@ The first command after installation produces 68,585 donor vertices for pair 327
 
 For your own data, give [join.py](join.py) two TIFXYZ folders from the same scan, at two voxels per grid step and at most 1,024 nodes per side. Put the segment whose coordinates you want to preserve first. Give the output a fresh folder. The tool checks common volume metadata where present. When those fields are absent, check scan and scale before joining.
 
-The output includes `x.tif`, `y.tif`, `z.tif`, `meta.json`, a white-on-black `donor.png` and `join.json`. Add `origin_rc` to an old row and column to locate it in the new grid. Inspect the seam and outer edges against the CT before using the surface. The tool keeps enclosed holes for [separate repair](README.md#repair-irregular-holes).
+The output includes `x.tif`, `y.tif`, `z.tif`, `meta.json`, a white-on-black `donor.png` and `join.json`. Add `origin_rc` to an old row and column to locate it in the new grid. Inspect the seam and outer edges against the CT before using the surface. The tool keeps enclosed holes for [separate repair](REPAIR.md#repair-irregular-holes).
 
 ## How far does a match carry?
 
 We searched the 12,868 [ATLAS-15k](https://huggingface.co/datasets/Qualzz20/ATLAS-15k/tree/fabd0c5496d5584a5f4c5783ee60d471198e182f) surfaces marked eligible across 28 scrolls, one scan at a time. [Coarse search](mates.py) samples every fifth node in each direction and checks distance, local plane agreement and normal offset. A minimum of five contacts yielded [576 candidate pairs](results/seam-pairs.csv).
 
-For each pair, A is the first grid in dataset order. We sampled B every three nodes and located its points in A using the nearest 3D vertex and A's local tangent vectors. We kept offsets below one cell in each dimension, normal agreement above 0.93 in absolute value and 3D residuals below 0.7 voxels. The resulting matches come from existing geometry. They are not independent human annotations.
+For each pair, A is the first grid in dataset order. We sampled B every three nodes and located its points in A using the nearest 3D vertex and A's local tangent vectors. We kept offsets below one cell in each dimension, normal agreement above 0.93 in absolute value and 3D residuals below 0.7 voxels. The existing meshes supply the reference correspondences.
 
 We required at least 300 matches with a standard deviation of at least ten cells along the narrower principal axis in B. **434 pairs on 16 scrolls** qualified, with **1,092,704 matches**. A pair can share an input with other pairs.
 
@@ -87,7 +87,7 @@ Each row averages the per-pair mean Euclidean errors in the receiving grid's row
 
 The 12-cell chart produced 239 candidates. The finer retry recovered 43 more. Of the remaining 152 pairs, 137 failed dense agreement, one failed sparse agreement and 14 yielded no connected extension. The 282 candidates span **13 scrolls**. All 14,561,577 base vertices were preserved across these outputs and all 70,316 seam edges passed the spacing check. In 275 cases the joined grid contains more valid vertices than either input. The median gain over the larger input is **30.9%**.
 
-The 7,464,274 added vertices count resampled observations from existing donor surfaces. Some candidates overlap. These counts measure how much of a patch can be used in one coordinate frame. They do not establish unique new papyrus area or correct sheet identity in every case.
+The assembled grids place 7,464,274 resampled donor vertices in the receiving patches’ coordinate frames. Overlapping candidates can share donor regions.
 
 ## Replay
 

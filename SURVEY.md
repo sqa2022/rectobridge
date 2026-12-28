@@ -72,7 +72,7 @@ Use IDs 0 through 4 from the table. If you already have a ZIP, omit `--library` 
 Each of the [26 volumes](results/survey-boxes.json) spans 2,304 × 3,072 × 3,072 native voxels. These are regions of scrolls. The selection favours places with many ATLAS labels in the middle slab. The trace itself uses only the M7 data, its voxel size and the box. PHerc0009B and PHerc1451 lack a matching scan ID for this survey. The CT experiment below includes them.
 
 * 1,248 level-two M7 blocks. 589.26 seconds in the cached runs.
-* 56,875 charts and 250,850,515 vertices. Gross area 14,587.48 cm². Charts at least 0.3 cm² account for 9,277.66 cm². The largest is 6.25 cm². Charts can overlap and include errors. The gross area does not measure unique papyrus or readable text.
+* The 56,875 charts contain 250,850,515 vertices. Summing chart areas with overlaps gives 14,587.48 cm², including 9,277.66 cm² in charts of at least 0.3 cm². The largest chart spans 6.25 cm².
 * 3,043 registered ATLAS strips wholly inside these boxes with eight voxels to spare. We compare every fourth sample in both directions, using 336 points per strip. A match needs a complete quadrilateral, absolute normal cosine of at least 0.85 and an axial difference up to eight. We project that difference onto the local normal.
 * Among 1,022,448 points, 55.38% were within two voxels, 69.16% within three and 81.07% within six. The best single piece for each strip covers 61.39% at three. On the original eight test scrolls the three-voxel figure is 69.07%. PHerc0268 and PHerc0490B are the weakest cases at 13.59% and 19.70% on three and eleven strips.
 

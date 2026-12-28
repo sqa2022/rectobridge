@@ -37,7 +37,7 @@ Of 452,162 accepted launches in the stacks tested, 126,966 met the thickness thr
 | Mean across scans, % | | 68.46 | 94.31 | 65.75 | 73.69 | 75.57 | 69.97 |
 | Hits out of 244,608 | 728 | 146,082 | 227,333 | 141,699 | 181,218 | 185,873 | 172,202 |
 
-**Any** counts a point if at least one chart covers it. **One** keeps the best individual grid per strip after scoring. The next-to-last column includes the [earlier three-view grids](STAGGER.md) in that selection. Only the last column gives the program a mark and asks for its first choice. [First-pass Sheets v1.0.0](https://github.com/ArcheyChen/herculaneum-first-pass-sheets/releases/tag/v1.0.0) supplies winding grids. Short, overlapping patches have more opportunities to cover a point, and a hit here says nothing about following the sheet for an entire turn.
+**Any** counts a point if at least one chart covers it. **One** keeps the best individual grid per strip after scoring. The next-to-last column includes the [earlier three-view grids](STAGGER.md) in that selection. Only the last column gives the program a mark and asks for its first choice. [First-pass Sheets v1.0.0](https://github.com/ArcheyChen/herculaneum-first-pass-sheets/releases/tag/v1.0.0) supplies winding grids. Short, overlapping patches have more opportunities to cover a sampled point.
 
 The any-grid count rises from 221,605 to 227,333. For one grid, the result is mixed. Relative to the original ridge tracer, 26 strips gain hits and 74 lose them, for a net loss of 93 despite the higher mean across scans. Retaining the ridge grids as well as the earlier and inward grids gives 186,484 hits (`all_sets` in the [strip table](results/skin-strips.csv)).
 

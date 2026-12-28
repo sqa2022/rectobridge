@@ -35,7 +35,7 @@ We selected every scan above with a pinned [First-pass Sheets v1.0.0](https://gi
 | Local, 128-voxel spacing | 89.76% | 78.83% |
 | Also keep long sheets | **91.37%** | **80.05%** |
 
-At [192-voxel spacing](results/incline-peer.csv) the combined single-grid score fell short on PHerc0490A by 14 hits. We then used the denser spacing from the five-block study on all seven scans. The denser combined set exceeded First-pass on both measures in each block. On individual strips it won 84, tied five and lost three for any grid. On one grid it won 67, tied two and lost 23. The smallest margin on one grid was 17 points on PHerc0483B, where only three strips qualify. These are development results. The sample covers small parts of long windings. The test rewards redundant coverage and does not measure false sheets away from a probe.
+At [192-voxel spacing](results/incline-peer.csv) the combined single-grid score fell short on PHerc0490A by 14 hits. We then used the denser spacing from the five-block study on all seven scans. The denser combined set exceeded First-pass on both measures in each block. On individual strips it won 84, tied five and lost three for any grid. On one grid it won 67, tied two and lost 23. The smallest margin on one grid was 17 points on PHerc0483B, where only three strips qualify. These development scores measure coverage at the sampled points on short strips. Overlapping grids can increase the any-grid score.
 
 ## From one click
 

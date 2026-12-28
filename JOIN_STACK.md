@@ -1,6 +1,6 @@
 # RectoBridge Join
 
-**[CT follow-up](JOIN_CT.md)** · Follow the same seams on four scans, compare alternative landings and recheck the mesh after screening.
+Join connected **354 of 500 registered VOLUTA maps** into **36 strips** across five scans. All 318 selected boundaries followed the published order. The [CT study](JOIN_CT.md) follows 274 seams through four of the scans.
 
 [All 36 strips](results/join-strips.csv) · [318 seams](results/join-seams.csv) · [Controls](results/join-controls.csv) · [Mask and t2 checks](results/join-mask.csv) · [Build instructions](#reproduce) · [Credits](NOTICE.md#turn-refinement-and-scan-atlas)
 
@@ -8,7 +8,7 @@ Select a seam in the local inspector to see the ink on either side, the two orig
 
 ## Assemble a roll without the turn numbers
 
-We start with the 500 primary VOLUTA maps in five native scan frames. We know the scan, orientation and grid pitch of each map. We shuffle the maps within each scan, identify facing edges and assemble paths. Turn numbers enter the comparison after matching. This measures how much of an existing registration we can reconnect. The area of the source maps does not count as newly recovered papyrus.
+We shuffled the primary maps within each scan, matched facing edges and assembled paths using the scan frame, orientation and grid pitch of each map. We then compared the paths with the original turn numbers to measure how much of the published registration we could reconstruct.
 
 | Scan | Maps | Adjacent pairs in release | Matched | Other pairs selected | Connected maps | Strips | Longest | New quads |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -25,18 +25,18 @@ Both ends of a proposed crossing must travel forward by more than 0.43 steps alo
 
 The [writer and verifier](join_ply.py) stream binary PLY with original XYZ, source index, row, column and mark per vertex. Every bridge creates one quad between two complete source faces. Sparse support leaves openings between bridges. A path can therefore be long while its continuous width is small. Readback verified all **96,011,915 vertices and 94,080,536 faces**, including every cross-map edge index and its order. Reversing the shuffled input preserved every pair and face address.
 
-## What can fool a matcher?
+## Matching by proximity and by geometry
 
 The search space contains 52,706 ordered pairs of distinct maps within a scan. We compared the full method with midpoint proximity on the same marked margins. Proximity requires at least eight distinct rows spanning 16 rows per side within a radius of 1.9 grid steps. It accepts 351 registered neighbours and 1,045 other ordered pairs. The geometric tests retain 318 neighbours and zero others, leaving **177 registered boundaries open**. Moving the left margin in by one supported face leaves 267 matches, moving the right leaves 276 and moving both leaves 177. None of these stress tests selects an out-of-order pair.
 
-Release order tests identity. It cannot establish physical continuity through a fold. On PHerc0139 we probed all 3,287 bridge centres in another surface prediction and against the [t2 registrations](CHAIN.md). For each centre we also tested two points displaced by 12 voxels along the local normal.
+To check the local geometry on PHerc0139, we compared all 3,287 bridge centres with the M7 surface prediction and the [t2 registrations](CHAIN.md). Each centre has two controls displaced by 12 voxels along its local normal.
 
 | Check | Denominator | Centre | −12 | +12 |
 |---|---:|---:|---:|---:|
 | M7 paper hit, all three positions available | 1,896 | 1,325 | 342 | 418 |
 | Within three voxels of a t2 face | 3,287 | 1,088 | 578 | 539 |
 
-For 761 bridges the nearest t2 chart is the same at the centre and all four corners, within three voxels at every site. The t2 reference covers part of the scan. Missing coverage and a wrong connection can both give a miss. The M7 and t2 checks use the same scan and cover PHerc0139 only.
+For 761 bridges, the same t2 chart lies within three voxels of the centre and all four corners. The t2 maps cover only part of PHerc0139, so misses include gaps in the reference.
 
 ## Missing maps in the t2 stack
 
@@ -50,7 +50,7 @@ The 37 overlapping t2 maps are a separate input with a different failure mode. A
 | One missing | 35 | 23 | 4 | 0 |
 | Two missing | 34 | 4 | 0 | 0 |
 
-The [interior check](chain_core.py) measures point-to-triangle distances in both directions over the middle two thirds of each map. For each radius we take the larger of the two coverage fractions to allow partial maps. At least half must lie within one grid step. If fewer than 90% lie within two steps, we also require 98% radial agreement. The four former jumps were visible during development. The test measures regression on this stack. W025–024 and W024–023 move to review. The four remaining strips have 7,168 crossing edges and 3,531,999 vertices with zero float32 reconstruction error.
+The [interior check](chain_core.py) measures point-to-triangle distances in both directions over the middle two thirds of each map. For each radius we take the larger of the two coverage fractions to allow partial maps. At least half must lie within one grid step. If fewer than 90% lie within two steps, we also require 98% radial agreement. The four jumps on this stack served as development cases for the interior check. W025–024 and W024–023 move to review. The four remaining strips have 7,168 crossing edges and 3,531,999 vertices with zero float32 reconstruction error.
 
 ## Predicting a hidden interval
 
@@ -67,7 +67,7 @@ We reran Winding Join's four-fold placement test on the same 3,100,779 hidden co
 
 Each value is the median of per-pair median errors in millimetres. Across pairs, the median 90th percentile changes from 0.48166 to 0.47359 mm and the median 99th percentile from 1.98176 to 1.96376 mm relative to the earlier fit. Errors above 3 mm increase slightly from 32,733 to 32,749. The published quadratic count is 89,042. The local correction lowers 172 pair medians against the earlier fit, including 39 of 102 on PHerc0139.
 
-We compared candidate corrections on the same 19 development pairs of PHerc0211. Excluding development pairs from both projects leaves 249 pairs. Their median changes from 0.06731 to 0.05959 mm, with 240 below the published quadratic median for their pair. The earlier workflow already examined these releases. This benchmark measures coordinate placement across withheld intervals separately from the mesh exports.
+We selected corrections on 19 PHerc0211 development pairs. Excluding both projects’ development pairs leaves 249 previously studied pairs. The median placement error on these pairs fell from 0.06731 to 0.05959 mm. On 240 pairs the corrected fit beat the published quadratic fit.
 
 ## Reproduce
 

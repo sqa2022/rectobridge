@@ -12,7 +12,7 @@ A [radial reconstruction](RADIAL.md) cuts the roll from the centre outwards. Eac
 
 The [82 assignments](results/roll-contacts.csv) produced [65 connected strips](results/roll-strips.csv) spanning 1,134.29 cm² in total. Most of that area was already in the inputs. We count complete faces in a single connected component and use the level-zero XYZ coordinates to measure area. The nominal grid scale in the TIFXYZ file specifies row pitch. Column pitch varies with radius.
 
-**How the ends meet.** At each height both one-sided linear extrapolations must land within four voxels of the other endpoint. We bound the radial difference by 12 voxels. A pair needs 16 supported vertical edges and agreement on at least 75% of its shared rows. A maximum-weight assignment maximises the number of supported edges with at most one continuation on either side. We drop the weakest link of any cycle, cut unsupported contacts and keep edge-connected quad faces. The [implementation](roll.py) retains the original radii. It never fills the gap with an invented layer.
+**How the ends meet.** At each height both one-sided linear extrapolations must land within four voxels of the other endpoint. We bound the radial difference by 12 voxels. A pair needs 16 supported vertical edges and agreement on at least 75% of its shared rows. A maximum-weight assignment maximises the number of supported edges with at most one continuation on either side. We drop the weakest link of any cycle, cut unsupported contacts and keep edge-connected quad faces. The [implementation](roll.py) retains the original radii.
 
 **Three checks.**
 
@@ -56,7 +56,7 @@ The [solver](assembly.py) estimates local rigid motions including reflections, g
 
 [All 47 candidate outputs](results/assembly-audit.csv) are larger than their largest input, with a median gain of **62.76%** in vertex count. 42 contain at least three sources and 34 contain every input. They use 158 of 180 sources. We checked all 2,770,963 original reference vertices for exact equality. All 24,590 edges between sources were one to three voxels long. The 5,189,501 output vertices include resampled donor positions.
 
-The first attempt uses 12-cell control spacing and the original [dense overlap check](JOIN.md). When it leaves sources out, the assembler tries the largest reference and then, if necessary, four-cell spacing. For the retries we also allow support local to a seam. At least half of all shared vertices and at least 300 must agree to two voxels. Where the full overlap fails the original 95th percentile check, every existing base vertex within the 5 × 5 neighbourhood of each new contact must have a matching donor sample within two voxels. We keep the largest passing candidate by vertex count. A smooth join and local consistency cannot establish sheet identity in every compressed region.
+The first attempt uses 12-cell control spacing and the original [dense overlap check](JOIN.md). When it leaves sources out, the assembler tries the largest reference and then, if necessary, four-cell spacing. For the retries we also allow support local to a seam. At least half of all shared vertices and at least 300 must agree to two voxels. Where the full overlap fails the original 95th percentile check, every existing base vertex within the 5 × 5 neighbourhood of each new contact must have a matching donor sample within two voxels. We keep the largest passing candidate by vertex count.
 
 ## Reproduce
 

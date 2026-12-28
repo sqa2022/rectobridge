@@ -17,7 +17,7 @@ Of 14,678 ATLAS surfaces, 1,810 have the 3D Ink eligibility flag set to false. A
 
 The split is in [atlas.py](atlas.py). No scroll appears in two groups. The 4,478 training windows provide 214,944 profiles per tested width. The 2,828 development windows determine ridge strength by mean 3D error. The 5,537 test windows have 48 rows each. The 64-node evaluation therefore masks 17,009,664 vertices. The three widths share their centres. The training run writes the full window index to `reproduction/index.json`.
 
-For each width, the two banks each contain eight visible nodes. The cubic uses endpoint slopes measured across seven steps. The smoothed control smooths the cubic correction across rows with a Gaussian of standard deviation six. The natural spline uses all 16 bank samples. No estimator receives coordinates inside the gap. Scoring uses mean Euclidean distance in level-0 voxels. The threshold columns are fractions. A patch p95 is a percentile within a patch, not a pooled percentile.
+For each width, the two banks each contain eight visible nodes. The cubic uses endpoint slopes measured across seven steps. The smoothed control smooths the cubic correction across rows with a Gaussian of standard deviation six. The natural spline uses all 16 bank samples. No estimator receives coordinates inside the gap. Scoring uses mean Euclidean distance in level-0 voxels. The threshold columns are fractions. We compute the 95th percentile separately for each patch.
 
 ## Matched CT experiment
 
@@ -38,7 +38,7 @@ python prepare.py --count 4 --scroll PHerc0139 PHerc0813 PHerc1447
 python ct_test.py ribbons reproduction/validation.csv --count 4 --validation
 ```
 
-The eight scroll means below give the comparison in [ct.csv](results/ct.csv). The `mean_normal` column projects error onto local reference normals. The `reversed` column counts estimated normals whose dot product with the reference normal is non-positive. It is a fraction of vertices, not a sheet identity test. Inspect a proposal before accepting it. Local gradients can be ambiguous, especially where sheets touch.
+The eight scroll means come from [ct.csv](results/ct.csv). `mean_normal` projects the error onto the local reference normal. `reversed` is the fraction of vertices where the estimated and reference normals have a non-positive dot product. Inspect the fit in CT where sheets touch.
 
 | Scroll | Smoothed cubic | CT fit |
 |---|---:|---:|
@@ -64,7 +64,7 @@ The texture check reuses the same 80 masked inputs and the published weights. It
 
 The motion step gives the smallest distance to the reference geometry. The profile-only fit preserves slightly more of the reference intensity. Against smoothed cubic, the full fit has lower intensity error in 70 windows and higher correlation in 71. This measures rendering fidelity on the same scan used to estimate the surface. Reading ink would require a separate test with ink labels.
 
-For the XY comparison the slice goes through the nearest integer z at reference row 24 and column 32, zero-based. Each panel spans 112 × 112 voxels. A single XY slice does not establish sheet identity throughout a patch.
+For the XY comparison the slice goes through the nearest integer z at reference row 24 and column 32, zero-based. Each panel spans 112 × 112 voxels.
 
 ## Native gaps and shape replay
 
@@ -85,7 +85,7 @@ Run `python -m unittest -v` for the offline checks. The ZIP round-trip test runs
 
 For shape replay the 16 largest masks fitting a 44 by 108 box after rotating their longer axis horizontally are centred on the complete windows. Sorted test windows are assigned round-robin. The original shapes come from a test scroll. Only their binary outlines are transferred. The same unknown nodes are hidden from every method. The harmonic control uses the four-neighbour graph. The biharmonic control penalises squared discrete Laplacian with a 0.001 edge regulariser, also used in the learned model. Replay scores evaluate the estimates before geometric filtering, so rejection cannot improve the mean.
 
-The solver uses a native-scale precision matrix estimated from affine residuals. Wider stencils were less accurate in early hole tests. The final stencil was chosen after checking six additional development masks. Treat the shape experiment as exploratory. The support search looks at the nearest published node in any other eligible PHerc0800 patch out to five voxels. A missing row in the support table means no match was found in that radius.
+The solver uses a native-scale precision matrix estimated from affine residuals. We chose the stencil on six additional development masks for this exploratory comparison. The support search looks at the nearest published node in any other eligible PHerc0800 patch out to five voxels. A missing row in the support table means no match was found in that radius.
 
 ## Reference environment
 

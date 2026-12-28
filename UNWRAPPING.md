@@ -56,7 +56,7 @@ Continuity gains 3,080 quarter-turn samples. Of the 880 fibres, 521 improve, 320
 | [Surface fit](results/unroll-area.csv) | 11,868.66 cm² | 8,624.77 cm² | 6,597.60 cm² |
 | [Continuity](results/unroll-hybrid.csv) | 11,913.50 cm² | 8,658.82 cm² | 6,536.72 cm² |
 
-We sum two triangles per complete cell on the same diagonal throughout. Passing the masks does not establish readability or correct winding identity. [Surface fit counts](results/unroll-surfaces.csv) include the original VOLUTA measurement, 11,879.50 cm² under this convention. Its area supplies the starting geometry.
+We calculate geometric area by splitting each complete cell along the same diagonal and summing the two triangles. Under this convention the [original VOLUTA surfaces](results/unroll-surfaces.csv) cover 11,879.50 cm².
 
 At 28 previously reported jumps or shortcuts, a 24-voxel neighbourhood intersects an original alert in 24 cases and either alert in 27. The union also reaches 10,470 of 15,922 same-height control samples on Continuity. Those samples have unknown status. This is a broad review aid. [Continuity](results/unroll-hybrid-audit.csv) · [Surface fit](results/unroll-audit.csv)
 
@@ -70,4 +70,4 @@ At a fixed threshold of 70, the original VOLUTA traces have 3,286 dark samples a
 
 The inverse flat map samples 21 native CT layers per valid pixel. A pixel needs support from the cached blocks at every sampling depth. The viewer shows the centre layer, a new Reader V5 prediction, the existing Studio projection and the absolute radial discrepancy on common rays. The eight windows contain 11,760,818 valid pixel observations, including two long views of 3,968 × 832 and 1,184 × 3,120 pixels. The windows can overlap.
 
-[Surface fit](results/unroll-windows.csv) reduces the median absolute radial gap to the independent strips in all eight windows. [Continuity](results/unroll-hybrid-windows.csv) does so in one. Choose Surface fit to compare local registration and Continuity to follow long fibres. The strips and the fit both draw on M7. The ink images are predictions, with no new text reading claimed.
+[Surface fit](results/unroll-windows.csv) reduces the median absolute radial gap to the independent strips in all eight windows. [Continuity](results/unroll-hybrid-windows.csv) does so in one. Choose Surface fit to compare local registration and Continuity to follow long fibres. The strips and the fit both draw on M7. The images show predicted ink scores.

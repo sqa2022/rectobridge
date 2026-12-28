@@ -1,12 +1,25 @@
-# Join • CT audit plan
+# CT sampling protocol for RectoBridge Join
 
-**Input freeze** [da91336](https://github.com/sqa2022/rectobridge/tree/da91336bff448b2731b3d2d1a8531787862f4e68). Keep paths, faces and rankings unchanged. Fix the sampling and comparisons before reading CT scores. Compare against published map order only after generating the geometric candidates.
+The [input version](https://github.com/sqa2022/rectobridge/tree/da91336bff448b2731b3d2d1a8531787862f4e68) fixes paths, bridge faces and rankings before CT scoring. The [results](JOIN_CT.md) compare matches with the published order after assembly.
 
-* Use every bridge on PHerc0139, PHerc1451, PHerc0332 and PHercParis4. Reserve PHerc0842 until its registered volume can be matched. Report uncovered and unscorable observations separately.
-* Use the masked volume in the map's own scan frame. Match the physical spacing with level 0 on PHerc0139 and level 2 elsewhere. Transform voxel centres by (x + 0.5) / scale − 0.5 in all axes.
-* Cross each quad from the midpoint of its left edge to the midpoint of its right edge. Compare with the original cell immediately before and after, and the closest eligible start on the same destination map from the same departure point. Report changed destinations separately.
-* Also test **every map pair** admitted by the distance-only rule in join_roll.py. Choose the upper median distinct eligible left row in ascending order and its closest eligible start. Separate consecutive and other pairs by released order. The second group tests a real ambiguity. Proximity across two turns does not itself identify the location of a physical break.
-* At 13 equally spaced stations along each segment, use central CT differences one voxel in either direction along the segment and along the normal of the departure cell. Pool squared differences over depths −4…4 and lateral offsets −2, 0 and 2 voxels along the edge. Report the angle whose tangent is the ratio of the two RMS differences. Lower angles indicate weaker change along the path than across the surface. Reject missing support, degenerate frames and zero gradient energy.
-* Move the **end** by ±25, ±50, ±100 and ±150 µm along the departure normal. Keep the start fixed. Calibrate a warning on unmodified incoming cells and their ±100 µm perturbations on the other three scans. Weight scans equally, then seams equally within each scan. Choose the angle on a half-degree grid with highest balanced accuracy, preferring a higher cutoff on ties. Report held-out response curves, original flank warnings and bridge warnings. Neither control provides a measured physical error rate.
-* Keep the upper median bridge by recipe order on every seam for visual review. Use SHA-256 of the UTF-8 string `join-ct-v1/LEFT/RIGHT`, sorted ascending, to select 32 distinct seams per scan for larger surface views. Inspect 25 depths (−12…12) and compare with CT sections. Preserve weak examples. Count an image stack once.
-* Treat the seam as the unit of aggregation. Report counts per scan and distributions of seam-level summaries. Do not count neighbouring samples, repeated perturbations or depth planes as independent replications.
+## Scans and paths
+
+We sampled all bridges on PHerc0139, PHerc1451, PHerc0332 and PHercParis4. PHerc0842 uses a separate reconstruction. Each masked volume uses the native map frame, at level 0 on PHerc0139 and level 2 elsewhere. In each axis the voxel centre transforms as `(x + 0.5) / scale − 0.5`.
+
+The bridge path runs between the midpoints of the left and right edges of its quad. Its controls are the preceding and following cells and a path from the same departure to the closest eligible start on the same destination map. The landing comparison uses cases where the paths differ.
+
+Each map pair that passes the distance rule in [join_roll.py](join_roll.py) contributes one path to the order test. We use the upper median of the distinct eligible left rows in ascending order and the nearest eligible start. Published order separates consecutive pairs from other pairs.
+
+## CT score and calibration
+
+At 13 equally spaced stations we measure central CT differences one voxel either side along the path and along the departure normal. Each direction pools squared differences over depths −4…4 and lateral offsets −2, 0 and 2 voxels along the edge. The angle is `atan2(RMS along the path, RMS along the normal)`. Missing support, degenerate frames and zero gradient energy leave the angle undefined.
+
+The displacement test moves the endpoint by ±25, ±50, ±100 and ±150 µm along the departure normal while holding the start fixed. Each scan uses a threshold fitted on original incoming cells and their ±100 µm displacements in the other three scans. We maximise balanced accuracy on a half-degree grid, taking the higher cutoff on a tie. Scans receive equal weight, as do seams within each scan. Depths, nearby paths and repeated offsets contribute to the same seam summary.
+
+## Visual review
+
+Each seam has a section through the upper median bridge in recipe order. The first 32 seams per scan in ascending order of the SHA-256 digest of the UTF-8 string `join-ct-v1/LEFT/RIGHT` also have wider fields. Each stack shows 25 depths (−12…12) alongside the CT sections.
+
+## Marked faults
+
+For each location in VOLUTA’s `by_lot.csv`, the score is the 90th percentile of readings along both axes of the nine nearest complete faces within five pitches. At least 12 of the 18 readings must be available. The comparison patch is 24 columns away on the same turn, with the opposite direction and then both row directions as fallbacks. All comparison faces lie more than 12 pitches from any listed location on that turn.

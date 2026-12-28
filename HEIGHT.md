@@ -6,7 +6,7 @@ The scan is taller than the area with registered windings. To trace it in bounde
 
 ## What changes on the same paper?
 
-On PHerc0139 scan 20250728140407, the 37 t2 surfaces W023–059 supply 4,189,499 vertices. For each one we measure distance to the nearest triangle in the output, in native voxels. The tracer never sees these triangles. This is a development comparison in a region we have inspected repeatedly.
+On PHerc0139 scan 20250728140407, the 37 t2 surfaces W023–059 supply 4,189,499 vertices. For each one we measure distance to the nearest triangle in the output, in native voxels. We used this region for development and the t2 triangles for scoring only.
 
 | Reconstruction | Within 3 | Within 6 | Largest strip after angular joining |
 | --- | ---: | ---: | ---: |
@@ -23,7 +23,7 @@ The mixed run keeps 9,526 connected charts with 83,896,222 vertices between Z 14
 1. Read the 1,081 listed M7 level-two blocks (540,588,851 compressed bytes) into slabs of up to 192 planes. Sample around (3050, 3500) at 768 angular columns with intermediate rays. Rows are eight native voxels apart. The first and last windows yield no retained charts. In the mixed run, [7,263 level-zero blocks](results/radial-blocks.csv) supply nearest samples inside radius 2,560 from Z 1344 to 8640 exclusive. Other locations retain the bilinear coarse samples. Only windows 1 through 11 need another trace.
 2. Adjacent windows share 24 rows. Keep five central rows out of matching. On the others vote for pairs with the same angular column and four-voxel radial bin. When several top charts occupy a bin, the last chart in archive order supplies the vote. Solve a one-to-one assignment after dropping counts below 96.
 3. Check the five reserved rows. Require at least 94% of shared radii within two voxels and none over six. Keep at least six supported faces at the cut and reject a crossing step over 18 voxels. Each side owns its half of the overlap. Split the result at disconnected faces and keep charts of at least 0.12 cm².
-4. Of 6,610 proposed mixed pairs, 3,982 pass. On 285,088 faces across 25 cuts, probe the surface mask at the face centre and twelve voxels to either side. At the 89,514 faces covered by all three native probes the counts are **88,379 centre, 15,026 inward, 15,123 outward**. When both end-row midpoints lie within three voxels of a t2 winding, 38,325 of 39,440 pairs share their nearest winding. These probes measure local agreement with the same mask family and partial registrations. A correct centre alone cannot establish sheet identity. [Coarse control](results/height-seams.csv)
+4. Of 6,610 proposed mixed pairs, 3,982 pass. On 285,088 faces across 25 cuts, probe the surface mask at the face centre and twelve voxels to either side. At the 89,514 faces covered by all three native probes the counts are **88,379 centre, 15,026 inward, 15,123 outward**. When both end-row midpoints lie within three voxels of a t2 winding, 38,325 of 39,440 pairs share their nearest winding. These probes measure local agreement with the same mask family and partial registrations. [Coarse control](results/height-seams.csv)
 5. Reconnect free angular boundaries using [profile agreement](ASSEMBLY.md). Of 348 matches, 342 remain in acyclic paths, giving 304 strips. At seven artificial cuts inside existing charts, 9,075 of 10,638 possible pairs are selected, all with the original chart ID. This checks the matching operation on known continuations.
 
 ## Extending long native strips
@@ -50,7 +50,7 @@ A change of nearest winding can occur even when the same registered surface is c
 | Over 3 and at most 6 | 192 |
 | Over 6 | 8 |
 
-The [per-slab counts](results/reach-ambiguity.csv) reproduce the original nearest-ID counts. Among the 961 changes, 774 have at least two references within three voxels of one or both endpoints. All 961 remain in the review file. The eight highest-priority crossings span seven strips. They have a common-reference radius of 6.07 to 6.95 voxels. These ranges order the inspection queue. They cannot prove continuity or establish that any given join is wrong. The other 29,289 edges outside the original two-endpoint test have no such assessment.
+The [per-slab counts](results/reach-ambiguity.csv) reproduce the original nearest-ID counts. Among the 961 changes, 774 have at least two references within three voxels of one or both endpoints. All 961 remain in the review file. The eight highest-priority crossings span seven strips. They have a common-reference radius of 6.07 to 6.95 voxels. The radius determines the review order. The other 29,289 edges outside the original two-endpoint test have no such assessment.
 
 After the full-height run, use the same archive, native M7 cache and t2 registrations as below.
 

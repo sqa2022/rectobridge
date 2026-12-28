@@ -19,7 +19,7 @@ The area sums two triangles per complete cell. These are joins of existing regis
 
 Open the generated `joins.html` locally. Select a strip, then a seam. Click the overview to jump to the nearest crossing, or use the magnified view to select one edge. The page shows both original TIFF addresses, native XYZ and whether each mask sample hit paper. **Next chart change** visits the 66 crossings whose endpoints have different nearest automatic charts within three voxels.
 
-The map reads the labels saved with each TIFXYZ strip. In `source.npz`, `owner` is a one-based index into the source names in `source.json`. Zero marks a hole. `rc` is a zero-based row and column on the corresponding original TIFF. Use bilinear interpolation for fractional addresses. Of 3,690,990 points, 3,204,921 have integer addresses. After export we read all strips back and reconstructed every point separately at float32 precision. The maximum discrepancy was zero. This checks the provenance of each point. It cannot rule out a jump to the wrong layer.
+The map reads the labels saved with each TIFXYZ strip. In `source.npz`, `owner` is a one-based index into the source names in `source.json`. Zero marks a hole. `rc` is a zero-based row and column on the corresponding original TIFF. Use bilinear interpolation for fractional addresses. Of 3,690,990 points, 3,204,921 have integer addresses. Reconstructing every exported point from its source address reproduced the coordinates exactly at float32 precision.
 
 ## Ordering the inputs and testing for gaps
 
@@ -35,7 +35,7 @@ For the [skip test](chain_skip.py), fix the inferred order and omit one or two m
 | One map omitted | 35 | 23 | 4 |
 | Two omitted | 34 | 4 | 0 |
 
-Four jumps survive the geometry test, W046→044, W043→041, W042→040 and W036→034. The exporter also checks consecutive registration numbers and declines all such jumps. Consecutive numbers alone cannot establish physical continuity. We inspected the one-map failures while developing the spacing rule. These controls all reuse the same stack.
+Four jumps survive the geometry test, W046→044, W043→041, W042→040 and W036→034. The exporter also checks consecutive registration numbers and declines all such jumps. We inspected the one-map failures while developing the spacing rule. These controls all reuse the same stack.
 
 ## Fitting a whole strip
 

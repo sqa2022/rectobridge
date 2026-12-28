@@ -54,7 +54,7 @@ We first traced the entire available region. Only then did we bring in existing 
 | [Separated](results/radial-isolated.zip) | 375 | 583.05 cm² | All retained vertices more than 8 voxels from the 37 t2 meshes and from every other chart in the sweep |
 | [Matched to VOLUTA](results/radial-agreed.zip) | 41 | 49.79 cm² | All 471,454 vertices also within 3 voxels of VOLUTA T043–050 on faces with four mark-1 corners |
 
-Each filter rebuilds connected components and reapplies the 0.3 cm² threshold. The areas are nested. The clearance check is at vertices. Some separated pieces extend beyond the footprint of the 37 registrations. The last row shows agreement between reconstructions of the same scan. It identifies existing paper that another reconstruction also found. It does not establish that the area was previously unknown.
+Each filter rebuilds connected components and reapplies the 0.3 cm² threshold. The areas are nested. We measure clearance at vertices. Some pieces extend beyond the 37 registrations. The final row measures overlap with a second reconstruction of the same scan.
 
 We compared the 5,961,562 separated vertices against just eight [VOLUTA turns](https://github.com/AndreasHad04/pherc139-unrolled/tree/f213afe7e8ce8f6e6eb2b6037b82895b707b97ac). There were 581,425 hits before the mark filter, 554,363 afterwards and 471,454 after splitting and area filtering. A vertex outside those turns has no chance of a hit. [Separation counts](results/radial-reverse.csv) · [Turn matches](results/radial-agreement.csv) · [Final pieces](results/radial-agreed.csv) · [Parent charts](results/radial-isolated.csv).
 

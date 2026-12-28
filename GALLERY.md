@@ -1,12 +1,12 @@
 # Inspect PHerc0800 against the scan
 
-Download one HTML file and open it in a recent desktop browser. Each view runs offline, including selection and TIFXYZ export. Files are ordered by proposed vertex count. The six meshes with no proposed edits remain in the [geometry overview](README.md#review-43-pherc0800-surfaces).
+Download one HTML file and open it in a recent desktop browser. Each view runs offline, including selection and TIFXYZ export. Files are ordered by proposed vertex count. The six meshes with no proposed edits remain in the [geometry overview](REPAIR.md#review-43-pherc0800-surfaces).
 
 The left panel follows the sheet at three depths. The right panel shows one XY cut per component. The section goes through the marked grid node nearest the component centre. Use the arrows to move between components, **H** to hide the overlays and **I** to include or remove an edit. A single sample can miss a change of layer elsewhere in the gap. Check large edits in the source volume.
 
-Select **Export TIFXYZ** and extract the ZIP to get a fresh geometry-only segment, selection record and license. Selections live in the open tab until exported. Use the segment with the same level-0 scan. For a 33-layer stack, see [rendering](README.md#render-a-reviewed-surface).
+Select **Export TIFXYZ** and extract the ZIP to get a fresh geometry-only segment, selection record and license. Selections live in the open tab until exported. Use the segment with the same level-0 scan. For a 33-layer stack, see [rendering](REPAIR.md#render-a-reviewed-surface).
 
-These 37 grids include 7,490 proposed fills and 47,809 new vertices. They overlap in places. Counts describe grid edits, not unique area or confirmed restorations.
+The 37 grids contain 7,490 proposed fills covering 47,809 vertices, counted per grid where patches overlap.
 
 | Download the offline page | Gaps | Added vertices if all included | File size |
 |---|---:|---:|---:|
