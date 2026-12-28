@@ -1,5 +1,13 @@
 # Data credits
 
+## Turn refinement and scan atlas
+
+The five turn sets use the main meshes, turn numbering and marks published by AndreasHad04 in [PHerc0139](https://github.com/AndreasHad04/pherc139-unrolled/tree/f213afe7e8ce8f6e6eb2b6037b82895b707b97ac), [PHerc1451](https://github.com/AndreasHad04/voluta-pherc1451/tree/b926fa287906ba117f06c21eef8a38290d62a9c5), [PHerc0332](https://github.com/AndreasHad04/voluta-pherc0332/tree/3cf2f0377cf044476db9ae8b86ff27f280fe86d4), [PHerc0842](https://github.com/AndreasHad04/voluta-pherc0842/tree/5398226ae8f5d75e7972330d6c18d78313467b4c) and [Paris 4](https://github.com/AndreasHad04/voluta-paris4/tree/e253afbde5f20b1b3d7671ce8dfc0b8a8daa9324). Their data and derived surfaces and images retain [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). RectoBridge extends short margins, subdivides cells, optionally adjusts normals and produces per-site support flags. The caution masks on PHerc0332 and Paris 4 follow the author's reported numbering errors. PHerc0842 remains in the author's reconstruction frame.
+
+Scans, meshes, hand-traced fibres and the centre lines come from the [Vesuvius Challenge and EduceLab](https://github.com/ScrollPrize/open-data). The upstream winding model is credited to Sean Johnson and the Vesuvius Challenge team. The [PHerc1451 fibres](https://dl.ash2txt.org/other/annotators/fibers_db/PHerc1451/) supplement the PHerc0139 evaluation below. The held-out list, centre lines and external fibre metric are from [Abd Elilah Tauil](https://github.com/TAUIL-Abd-Elilah/spiral-fit-repair/tree/3842f827aa9f30bc022fc6a98f9697b3b5e254e0).
+
+The independent atlas traces M7 from the open scans, samples native CT, fits local depth and runs Domenico Russo's [Reader V5](https://github.com/DomRusso2/reader-v5) over fixed fields. The local charts, sections, CT samples and exports retain the data terms above. The repository contains the software, measurements and block identifiers with digests. See [replay](RIM_REPLAY.md) for versions.
+
 ## Whole scans and the reading room
 
 [Unwrapping](UNWRAPPING.md) uses the Vesuvius Challenge and EduceLab [open data](https://github.com/ScrollPrize/open-data) and the scan credits below. PHerc0139 uses CT 20250728140407, the t2 registrations W023–059, M7 and the [r2 transformation](https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0139/transforms/20260102150214-to-20250728140407-r2/fit/transform.json) from 20260102150214. PHerc0175A and B use their corresponding M7 predictions. See [Radial tracing](#radial-tracing) and [Full-width bands](#full-width-bands). The tracer resamples the masks, orders patches and exports new surfaces and coordinates.

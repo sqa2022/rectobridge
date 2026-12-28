@@ -1,5 +1,11 @@
 # RectoBridge
 
+**[Preserve 500 turns and extend their margins](RIM.md)** · [Rebuild](RIM_REPLAY.md) · [Fibre tests](results/rim-paired.csv) · [Face checks](results/rim-faces.csv) · [11-scan atlas](results/atlas-scans.csv)
+
+RectoBridge now offers two refinements of five VOLUTA releases. **Anchored** preserves 360,738,916 original triangles and adds 21,633 hits within three voxels on PHerc0139. **Rim** improves quarter-winding consistency from 48.34% to 50.79% on PHerc0139 and from 41.39% to 45.13% on 85 held-out PHerc1451 fibres. [Which one should I use?](RIM.md#choose-a-surface)
+
+The [independent scan path](RIM.md#trace-directly-from-m7) builds ordered panels from M7 on 11 scans. Explore 528 sections offline, recover chart coordinates, inspect 21 CT depths at a fixed field per scan and export a section or a point cloud.
+
 **[Unwrap a scan and follow the fibres](UNWRAPPING.md)** · [Reproduce the reading room](UNROLL_REPLAY.md) · [Three scans](results/unroll-scans.csv) · [Hand-traced fibres](results/unroll-fibres.csv)
 
 The automatic tracer starts from M7 and exports ordered surfaces on PHerc0139, PHerc0175A and PHerc0175B. The reading room pairs eight flattened views with 24 native XY sections. On PHerc0139 a separate refinement of all 118 VOLUTA turns keeps 48.72% of sampled fibre length within a quarter turn, up from 48.34% in a matched run. The share within 42 µm falls from 59.04% to 58.87%. [Compare both geometries and inspect the five crossings](UNWRAPPING.md#five-crossings).

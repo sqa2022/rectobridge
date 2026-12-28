@@ -31,6 +31,14 @@ REGIONS_USED = {
     "PHerc0139": (5244, 1656, 1656),
     "PHerc0175A": (3187, 2341, 2341),
     "PHerc0175B": (3975, 2404, 2404),
+    "PHerc0846A": (3505, 1932, 1932),
+    "PHerc0490B": (2662, 2086, 2086),
+    "PHerc0358": (3686, 1946, 1946),
+    "PHerc0814": (4848, 1446, 1446),
+    "PHerc1203": (4745, 1711, 1711),
+    "PHerc1545": (5241, 1877, 1877),
+    "PHerc0211": (4854, 1987, 1987),
+    "PHerc0841": (4850, 1926, 1926),
 }
 HALO = 8
 
@@ -187,6 +195,7 @@ def main():
     parser.add_argument("scroll", choices=REGIONS_USED)
     parser.add_argument("--scale", type=int, choices=(2, 4), default=4)
     parser.add_argument("--angles", type=int, default=1536)
+    parser.add_argument("--dz", type=int, choices=(8, 16), default=8)
     parser.add_argument("--sectors", type=int, default=32)
     parser.add_argument("--workers", type=int, choices=(1, 2, 3, 4), default=1)
     a = parser.parse_args()
@@ -201,7 +210,7 @@ def main():
     start = time.monotonic()
     records = inputs(a.cache, a.index, shape)
     cx, cy = centre(records, a.scale)
-    grid = Grid(0, 8, a.angles, cx, cy, REGIONS[a.scroll]["pitch"])
+    grid = Grid(0, a.dz, a.angles, cx, cy, REGIONS[a.scroll]["pitch"])
     print(grid, flush=True)
     radii = (
         int(

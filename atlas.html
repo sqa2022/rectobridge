@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RectoBridge · Scroll atlas</title>
+<style>
+*{box-sizing:border-box}body{max-width:1300px;margin:auto;padding:18px 3% 32px;color:#111;background:white;font:15px/1.44 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2{font:normal 36px/1.14 Georgia,serif;letter-spacing:-.03em;margin:0}h2{font-size:26px}
+header,.bar,.line,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.line{justify-content:space-between}header{padding:2px 0 14px;border-bottom:2px solid}nav{gap:0}
+button,select{font:inherit;background:white;color:inherit;border:1px solid;padding:6px 11px;cursor:pointer}button+button{margin-left:-1px}
+button:hover,select:hover{background:#eee}button[aria-pressed=true]{background:#111;color:white}input{accent-color:#111;min-width:60px;width:50%;flex:1}
+p,summary{margin:8px 0}small,footer{font-size:13px}summary{cursor:pointer}footer{margin-top:20px;padding:12px 0;border-top:1px solid}
+.bar{margin:16px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:3.4%}article{min-width:0;padding-top:10px;border-top:1px solid}
+canvas{display:block;width:100%;touch-action:manipulation;cursor:crosshair}#ct,#plane{aspect-ratio:1;background:#f9f9f9}#plot{height:78px}
+figure{margin:8px 0;position:relative}#cursor{position:absolute;pointer-events:none;width:15px;height:15px;border:2px solid white;box-shadow:0 0 0 1px black,inset 0 0 0 1px black;transform:translate(-50%,-50%);border-radius:50%}
+output{display:block;margin-top:5px;font:14px/1.45 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}#cmd{user-select:all;padding:9px;background:#f4f4f4}
+#turn{width:100%;max-height:65vh;object-fit:contain;background:#fafafa;cursor:default}#turns{max-width:980px;margin:auto}
+strong{font-weight:600}a{color:inherit}label{display:flex;align-items:center;gap:8px}#message:empty{display:none}
+@media(max-width:770px){.two{display:block}article{margin-bottom:24px}header{gap:14px}h1{font-size:30px}h2{font-size:24px}nav button,select{font-size:14px;padding:6px 8px}body{font-size:14px}.bar{margin:12px 0}}
+</style></head><body>
+<header><h1>RectoBridge / Scroll atlas</h1><nav><button id="explore" aria-pressed="true">Scan explorer</button><button id="inspect" aria-pressed="false">Turn margins</button></nav></header>
+<p role="status" id="message"></p>
+<main id="scans">
+<div class="bar"><label>Scan <select id="scan"></select></label><span id="stats"></span></div>
+<div class="two">
+<article><div class="line"><h2>Across the roll</h2><button id="zoom">Enlarge 4×</button></div>
+<p>Pick a traced surface to locate its chart.</p>
+<figure><canvas id="plane" width="1120" height="1120" aria-label="Linked M7 surface cross-section"></canvas></figure>
+<div class="line"><label for="z">Height</label><input id="z" type="range" min="0"><span id="which"></span></div>
+<output id="where"></output>
+<button id="savePlane">Save section CSV</button>
+<details><summary>Extract CT at this point</summary><p>From the project folder, run this with the scan folder and a fresh output path. It can fetch up to 136 MiB. A small or torn chart may yield only partial data.</p><output id="cmd"></output></details>
+</article>
+<article><div class="line"><h2>Paper under the scanner</h2><select id="mode" aria-label="Image"><option value="ct">CT layer</option><option value="fit">Estimated depth</option><option value="ink">Reader V5</option></select></div>
+<p>One fixed field per scan. Point inside to inspect the profile.</p>
+<figure><canvas id="ct" width="448" height="448" aria-label="Chart sample"></canvas><i id="cursor"></i></figure>
+<div class="line"><label for="depth">Offset</label><input id="depth" min="-10" max="10" type="range" value="0"><span id="unit"></span></div>
+<output id="sample"></output><canvas id="plot" width="840" height="116" aria-label="CT intensity over 21 depths"></canvas>
+<button id="saveField">Save field PLY</button> <small>3D points at zero offset, CT and ink</small>
+</article>
+</div>
+<details><summary>Reading the two views</summary><p>The left panel intersects linked M7 charts with 48 horizontal planes. Each mark is a surface sample. Area at the top counts ordered panels after filtering. The right panel stays on the same geometry-selected field when you change height. White space in this field denotes incomplete profiles. Estimated depth uses the surrounding material. Dark Reader V5 scores indicate stronger model predictions. Check them against the CT before interpreting a mark.</p></details>
+</main>
+<main id="turns" hidden>
+<div class="bar"><select id="roll" aria-label="Turn source"><option>PHerc0139</option><option>PHerc1451</option></select><label for="t">Turn</label><input type="range" id="t"><strong id="tlabel"></strong><select id="layer" aria-label="Support"><option value="all">All support</option><option value="input">Input only</option><option value="marks">Source flags</option><option value="1">First pass only</option><option value="2">Second pass only</option></select></div>
+<h2>Where the paper extends</h2>
+<p id="legend">Light grey shows the input grid. Black marks the first pass, dark grey the second. White gaps are unresolved. Switch passes to isolate the less certain outer band.</p>
+<canvas id="turn"></canvas><output id="totals"></output><p id="err"></p>
+</main>
+<footer>RectoBridge · CT and M7 from the Vesuvius Challenge and EduceLab. Turn inputs by AndreasHad04 (VOLUTA). Derived geometry and views under CC BY-NC 4.0. Reader V5 by Domenico Russo. Local research copy.</footer>
+<script>
+"use strict";
+const records=/*SCANS*/;
+const margins=/*TURNS*/;
+const el=id=>document.getElementById(id), num=x=>x.toLocaleString('en-US'), view={};
+const bytes=s=>{const t=atob(s),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a};
+const u16=s=>new Uint16Array(bytes(s).buffer),f32=s=>new Float32Array(bytes(s).buffer);
+const {scan,ct,plane,z,depth,plot,mode,turn,t,roll,layer}=Object.fromEntries([...document.querySelectorAll('[id]')].map(x=>[x.id,x]));
+function request(name){
+ const script=document.createElement('script');script.src='assets/'+name+'.js';
+ script.onload=()=>script.remove();
+ script.onerror=()=>{el('message').textContent='Unable to open '+name+'. Keep the assets folder next to this file.';script.remove()};
+ document.body.append(script);
+}
+function install(obj){
+ if(obj.kind==='turn'){
+   if(obj.name!==view.name)return;
+   view.turn={...obj,labels:bytes(obj.labels)};drawTurn();return;
+ }
+ if(obj.code!==view.r.code)return;
+ if(obj.kind==='plane'){
+   if(obj.index!==+z.value)return;
+   view.points=u16(obj.points);drawPlane();return;
+ }
+ view.field={xy:f32(obj.xy),a:bytes(obj.ct),ink:u16(obj.ink),shift:f32(obj.shift),side:obj.side};
+ view.pos=Math.floor(obj.side/2)*(obj.side+1);
+ drawCT();
+}
+function changeScan(){
+ const r=view.r=records[scan.selectedIndex],s=r.summary;
+ el('message').textContent='';
+ el('stats').textContent=num(s.charts)+' linked charts · '+num(s.panels)+' ordered panels · '+num(Math.round(s.panel_cm2))+' cm²';
+ z.max=r.levels.length-1;z.value=Math.floor(r.levels.length/2);
+ view.field=null;view.zoom=1;el('zoom').textContent='Enlarge 4×';depth.value=0;
+ ct.getContext('2d').clearRect(0,0,448,448);el('sample').textContent='Loading field…';
+ request(r.code);changeHeight();
+}
+function changeHeight(){
+ view.points=null;view.pick=null;view.focus=[0,0];view.zoom=1;el('zoom').textContent='Enlarge 4×';
+ el('which').textContent='Z '+(view.r.grid.first_z+view.r.grid.dz*view.r.levels[+z.value]);
+ el('where').textContent='Loading section…';el('cmd').textContent='';
+ plane.getContext('2d').clearRect(0,0,1120,1120);
+ request(view.r.code+'-'+z.value);
+}
+function drawPlane(){
+ const ctx=plane.getContext('2d'),w=plane.width,r=view.r,g=r.grid,p=view.points;
+ if(!p)return;
+ const scale=w*.47/r.radius*view.zoom;
+ ctx.fillStyle='white';ctx.fillRect(0,0,w,w);ctx.fillStyle='#111';
+ const xy=view.xy=new Float32Array(p.length/5*2);
+ for(let i=0,j=0;i<p.length;i+=5,j+=2){
+  const a=p[i+3]*2*Math.PI/g.angles,d=p[i+4]/8;
+  const x=xy[j]=w/2+(d*Math.sin(a)-view.focus[0])*scale;
+  const y=xy[j+1]=w/2+(d*Math.cos(a)-view.focus[1])*scale;
+  if(x<0||y<0||x>w||y>w)continue;
+  const size=view.zoom===1?2.15:4;
+  ctx.fillRect(x-size/2,y-size/2,size,size);
+ }
+ if(!p.length){el('where').textContent='No surface at this level.';return}
+ if(view.pick===null)view.pick=Math.floor(p.length/10);
+ const j=view.pick,i=j*5,a=p[i+3]*2*Math.PI/g.angles,d=p[i+4]/8;
+ view.location=[d*Math.sin(a),d*Math.cos(a)];
+ ctx.beginPath();ctx.arc(xy[j*2],xy[j*2+1],15,0,2*Math.PI);
+ ctx.lineWidth=8;ctx.strokeStyle='white';ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle='black';ctx.stroke();
+ el('where').textContent='Chart '+p[i]+' · grid ('+p[i+1]+', '+p[i+2]+') · XY ('+(g.cx+view.location[0]).toFixed(1)+', '+(g.cy+view.location[1]).toFixed(1)+')';
+ el('cmd').textContent='python atlas_sample.py '+r.code+' run/scan-'+r.code+' cache picked-'+r.code+'-'+p[i]+'-'+p[i+1]+'-'+p[i+2]+' --point '+p.slice(i,i+3).join(' ')+' --fetch';
+}
+plane.onclick=e=>{
+ if(!view.points?.length)return;
+ const w=plane.width,x=e.offsetX*w/plane.clientWidth,y=e.offsetY*w/plane.clientHeight;
+ let best=Infinity;
+ for(let i=0;i<view.xy.length;i+=2){
+  const a=view.xy[i],b=view.xy[i+1],d=(x-a)**2+(y-b)**2;
+  if(d<best&&a>=0&&a<=w&&b>=0&&b<=w){best=d;view.pick=i/2}
+ }
+ if(view.pick!==null)drawPlane();
+};
+el('zoom').onclick=()=>{
+ if(!view.points?.length)return;
+ view.zoom=view.zoom===1?4:1;view.focus=view.zoom===1?[0,0]:view.location;
+ el('zoom').textContent=view.zoom===1?'Enlarge 4×':'Fit section';drawPlane();
+};
+function drawCT(){
+ const f=view.field;if(!f)return;
+ const n=f.side**2,c=ct.getContext('2d'),pixels=c.createImageData(f.side,f.side),data=pixels.data;
+ for(let i=0;i<n;i++){
+  let value=255;
+  if(f.xy[3*i+2]>0){
+   if(mode.value==='ink')value=255-f.ink[i]/257;
+   else{
+    const u=10+(mode.value==='fit'?f.shift[i]:+depth.value),k=Math.floor(u),j=k*n+i;
+    value=f.a[j]+(u-k)*((f.a[j+n]??0)-f.a[j]);
+   }
+  }
+  const j=i*4;data[j]=data[j+1]=data[j+2]=value;data[j+3]=255;
+ }
+ c.putImageData(pixels,0,0);showPixel();
+}
+function showPixel(){
+ const f=view.field;if(!f)return;
+ const i=view.pos,n=f.side**2,x=i%f.side,y=Math.floor(i/f.side);
+ const dot=el('cursor');
+ dot.style.left=(x+.5)*100/f.side+'%';dot.style.top=(y+.5)*100/f.side+'%';
+ const ctx=plot.getContext('2d');ctx.clearRect(0,0,840,116);
+ const d=mode.value==='fit'?f.shift[i]:+depth.value;
+ depth.disabled=mode.value!=='ct';el('unit').textContent=mode.value==='ink'?'21 layers':(d*view.r.grid.voxel_um).toFixed(1)+' µm';
+ if(f.xy[3*i+2]<0){el('sample').textContent='Incomplete CT profile';return}
+ const pos=Array.from(f.xy.subarray(i*3,i*3+3),v=>v.toFixed(1));
+ el('sample').textContent='XYZ₀ ('+pos.join(', ')+') · ink '+(f.ink[i]/65535).toFixed(3)+' · CT₀ '+f.a[i+10*n];
+ ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.beginPath();
+ for(let k=0;k<21;k++)ctx.lineTo(36+k*38.4,88-84*f.a[k*n+i]/255);
+ ctx.stroke();ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(420,0);ctx.lineTo(420,88);ctx.stroke();ctx.setLineDash([]);
+ const j=Math.round(d)+10;
+ if(mode.value!=='ink'){ctx.beginPath();ctx.arc(36+j*38.4,88-84*f.a[j*n+i]/255,6,0,Math.PI*2);ctx.fill()}
+ ctx.font='20px system-ui';ctx.textAlign='center';
+ for(const k of [-10,-5,0,5,10])ctx.fillText(k,420+k*38.4,112);
+}
+ct.onpointermove=ct.onpointerdown=e=>{
+ const n=view.field?.side;if(!n)return;
+ const k=u=>Math.max(0,Math.min(n-1,Math.floor(u*n/ct.clientWidth)));
+ view.pos=k(e.offsetY)*n+k(e.offsetX);showPixel();
+};
+function download(name,parts){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(parts,{type:'application/octet-stream'}));
+ a.download='PHerc'+view.r.code+'-'+name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+el('savePlane').onclick=()=>{
+ const p=view.points,g=view.r.grid;
+ if(!p?.length)return;
+ const height=g.first_z+g.dz*view.r.levels[+z.value];
+ const rows=['chart,row,column,x_vox,y_vox,z_vox,voxel_um\n'];
+ for(let i=0;i<p.length;i+=5){
+  const a=p[i+3]*2*Math.PI/g.angles,r=p[i+4]/8;
+  const x=(g.cx+r*Math.sin(a)).toFixed(4),y=(g.cy+r*Math.cos(a)).toFixed(4);
+  rows.push([p[i],p[i+1],p[i+2],x,y,height,g.voxel_um].join(',')+'\n');
+ }
+ download('z'+height+'.csv',[rows.join('')]);
+};
+el('saveField').onclick=()=>{
+ const f=view.field;if(!f)return;
+ const n=f.side**2,b=new ArrayBuffer(n*19),data=new DataView(b);
+ let j=0;
+ for(let i=0;i<n;i++){
+  if(f.xy[3*i+2]<=0)continue;
+  for(let k=0;k<3;k++)data.setFloat32(j+4*k,f.xy[3*i+k],true);
+  data.setUint8(j+12,f.a[i+10*n]);data.setUint16(j+13,f.ink[i],true);
+  data.setUint16(j+15,i%f.side,true);data.setUint16(j+17,Math.floor(i/f.side),true);
+  j+=19;
+ }
+ const header=['ply','format binary_little_endian 1.0','comment Vesuvius Challenge and EduceLab CC BY-NC 4.0',
+  'comment PHerc'+view.r.code+' chart '+view.r.profile.chart+' native voxels at '+view.r.grid.voxel_um+' um',
+  'comment ink is Reader V5 score multiplied by 65535','element vertex '+(j/19),
+  'property float x','property float y','property float z','property uchar ct','property ushort ink',
+  'property ushort column','property ushort row','end_header',''].join('\n');
+ download('field.ply',[header,new Uint8Array(b,0,j)]);
+};
+function changeRoll(){
+ const m=margins[roll.selectedIndex];
+ t.min=m.start;t.max=m.end;t.value=Math.round((m.start+m.end)/2);
+ const note=m.name==='PHercParis4'?' The source reports a numbering slip at the foot. Use the separate caution mask.':m.name==='PHerc0332'?' The source reports numbering errors on turns 1–13 and 39–49. Check the caution mask.':'';
+ el('err').textContent='Median error after hiding interior patches on this roll was '+m.first.toFixed(1)+' µm on pass one and '+m.second.toFixed(1)+' µm on pass two. True positions beyond the original margins remain unknown.'+note;
+ changeTurn();
+}
+function changeTurn(){
+ view.turn=null;view.name=roll.value+'_t'+t.value.padStart(3,'0');
+ el('tlabel').textContent='T'+t.value.padStart(3,'0');
+ turn.getContext('2d').clearRect(0,0,turn.width,turn.height);
+ el('totals').textContent='Opening turn…';request(view.name);
+}
+function drawTurn(){
+ const f=view.turn;if(!f)return;
+ el('legend').hidden=layer.value==='marks';
+ turn.width=f.width;turn.height=f.height;
+ const ctx=turn.getContext('2d'),img=ctx.createImageData(f.width,f.height),a=img.data;
+ const palette=layer.value==='marks'?[255,255,170,85,0,255,255]:layer.value==='all'?[255,202,202,202,202,0,100]:layer.value==='input'?[255,100,100,100,100,255,255]:layer.value==='1'?[255,255,255,255,255,0,255]:[255,255,255,255,255,255,0];
+ for(let i=0,j=0;i<f.labels.length;i++,j+=4){a[j]=a[j+1]=a[j+2]=palette[f.labels[i]];a[j+3]=255}
+ ctx.putImageData(img,0,0);
+ el('totals').textContent=num(f.counts.slice(1,5).reduce((a,b)=>a+b))+' input nodes · '+num(f.counts[5])+' on pass one · '+num(f.counts[6])+' on pass two';
+ if(layer.value==='marks')el('totals').textContent='Holes (light) '+num(f.counts[2])+' · stretch (grey) '+num(f.counts[3])+' · winding uncertainty (black) '+num(f.counts[4]);
+}
+function tab(show){
+ el('scans').hidden=show;el('turns').hidden=!show;
+ el('explore').setAttribute('aria-pressed',!show);el('inspect').setAttribute('aria-pressed',show);
+ if(show&&!view.name)changeRoll();
+}
+el('explore').onclick=()=>tab(false);el('inspect').onclick=()=>tab(true);
+scan.onchange=changeScan;z.oninput=changeHeight;depth.oninput=mode.onchange=drawCT;
+t.oninput=changeTurn;roll.onchange=changeRoll;layer.onchange=drawTurn;
+roll.replaceChildren(...margins.map(m=>new Option(m.name,m.name)));
+records.forEach(r=>scan.add(new Option('PHerc'+r.code,r.code)));changeScan();
+</script></body></html>

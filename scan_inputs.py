@@ -10,10 +10,57 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 
 from full_scan import REGIONS
+from rim import SCROLLS
 from stitch_fetch import VOLUTA
 
 HOST = "https://vesuvius-challenge-open-data.s3.amazonaws.com/"
+TURNS = {
+    "PHerc1451": ("voluta-pherc1451", "b926fa287906ba117f06c21eef8a38290d62a9c5"),
+    "PHerc0332": ("voluta-pherc0332", "3cf2f0377cf044476db9ae8b86ff27f280fe86d4"),
+    "PHerc0842": ("voluta-pherc0842", "5398226ae8f5d75e7972330d6c18d78313467b4c"),
+    "PHercParis4": ("voluta-paris4", "e253afbde5f20b1b3d7671ce8dfc0b8a8daa9324"),
+}
 INVENTORIES = {
+    "0846A": (
+        "PHerc0846A",
+        2,
+        "85a050483f16937a500d222ddbf4cc9512aee62fabe45dcb105f6e0266ca1e43",
+    ),
+    "0490B": (
+        "PHerc0490B",
+        2,
+        "aabbb798e805845f08f1598e4558fd6e91678fee37f0e561eca276efc1371dbe",
+    ),
+    "0358": (
+        "PHerc0358",
+        2,
+        "988c5ccbad58bcf09f593868540f3064ebeab6ea1260b19080f76987b3ef4e0d",
+    ),
+    "0814": (
+        "PHerc0814",
+        2,
+        "c8a3fdfe379568b036d138527d03907bbf8583fd1c448b0b612ad03d012b2b87",
+    ),
+    "1203": (
+        "PHerc1203",
+        2,
+        "1bc2f90d12fb2586d0de19cb22a4b3fb9af979759e6ebfb389a21505f887aa5f",
+    ),
+    "1545": (
+        "PHerc1545",
+        2,
+        "09c1bd488f8914c43748f8258d0569cc00c7ec6d8a4dfc01f75a8dcb9b40e1da",
+    ),
+    "0211": (
+        "PHerc0211",
+        2,
+        "92ef603f8f760ce5295da19f469b756857599e9c96f2c9d64ec98eb0b144e85d",
+    ),
+    "0841": (
+        "PHerc0841",
+        2,
+        "5902467775f51c2712f363e95a6cccf3eafc0abcdd20e6562ed6e0223c73b180",
+    ),
     "139": (
         "PHerc0139",
         2,
@@ -117,7 +164,14 @@ def check(path, url, fetch, count=0, etag=None):
 
 
 def entries(root, label, fetch):
-    if label == "voluta":
+    if label in TURNS:
+        repo, ref = TURNS[label]
+        base = f"https://raw.githubusercontent.com/AndreasHad04/{repo}/{ref}/turns/"
+        for i in SCROLLS[label][3]:
+            for part in ("x", "y", "z", "mark"):
+                tail = f"{label}_t{i:03}/{part}.tif"
+                yield root / tail, base + tail, fetch
+    elif label == "voluta":
         base = VOLUTA.removesuffix("turns/")
         yield root / "by_lot.csv", base + "by_lot.csv", fetch
         for i in range(1, 119):
@@ -141,7 +195,7 @@ def entries(root, label, fetch):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
-    p.add_argument("label", choices=[*INVENTORIES, "voluta"])
+    p.add_argument("label", choices=[*INVENTORIES, "voluta", *TURNS])
     p.add_argument("--fetch", action="store_true")
     a = p.parse_args()
     if a.fetch:

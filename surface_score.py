@@ -25,14 +25,17 @@ def pair(root, fits, t):
     return g, g + delta[..., None] * normals(g)
 
 
-def evaluate(folder, root, fits, lib):
+def evaluate(folder, root, fits, lib, *, meshes=False):
     pts, cuts = points(refs(folder))
     with Distances(lib, pts) as idx:
         first = idx.d2, idx.nearest
         idx.reset()
         second = idx.d2, idx.nearest
         for t in range(1, 119):
-            a, b = pair(root, fits, t)
+            if meshes:
+                a, b = voluta(root, t, False), voluta(fits, t, False)
+            else:
+                a, b = pair(root, fits, t)
             for (idx.d2, idx.nearest), v in ((first, a), (second, b)):
                 idx.update(v, t)
             if t % 10 == 0:
@@ -63,5 +66,10 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for arg in ["refs", "turns", "fits", "library", "output"]:
         p.add_argument(arg, type=Path)
+    p.add_argument(
+        "--meshes",
+        action="store_true",
+        help="A second TIFXYZ directory instead of offsets",
+    )
     a = p.parse_args()
-    table(a.output, list(evaluate(a.refs, a.turns, a.fits, a.library)))
+    table(a.output, list(evaluate(a.refs, a.turns, a.fits, a.library, meshes=a.meshes)))
