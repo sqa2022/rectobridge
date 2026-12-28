@@ -1,0 +1,418 @@
+[
+  {
+    "scroll": "PHerc0125",
+    "pitch": 9.362,
+    "scan": "20250821151825",
+    "m7": "PHerc0125/representations/predictions/surfaces/20250821151825-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      5,
+      3,
+      5
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0139",
+    "pitch": 9.362,
+    "scan": "20250728140407",
+    "m7": "PHerc0139/representations/predictions/surfaces/20250728140407-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      13,
+      2,
+      3
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0175A",
+    "pitch": 8.64,
+    "scan": "20250521115057",
+    "m7": "PHerc0175A/representations/predictions/surfaces/20250521115057-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      5,
+      5,
+      2
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0175B",
+    "pitch": 8.64,
+    "scan": "20250521125822",
+    "m7": "PHerc0175B/representations/predictions/surfaces/20250521125822-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      8,
+      2,
+      4
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0191",
+    "pitch": 9.362,
+    "scan": "20250821151635",
+    "m7": "PHerc0191/representations/predictions/surfaces/20250821151635-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      7,
+      5,
+      3
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0211",
+    "pitch": 9.362,
+    "scan": "20250821151803",
+    "m7": "PHerc0211/representations/predictions/surfaces/20250821151803-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      5,
+      3,
+      2
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0257",
+    "pitch": 9.362,
+    "scan": "20250821151750",
+    "m7": "PHerc0257/representations/predictions/surfaces/20250821151750-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      13,
+      2,
+      3
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0268",
+    "pitch": 8.64,
+    "scan": "20251110183117",
+    "m7": "PHerc0268/representations/predictions/surfaces/20251110183117-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      4,
+      2,
+      6
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0306B",
+    "pitch": 8.64,
+    "scan": "20250521133212",
+    "m7": "PHerc0306B/representations/predictions/surfaces/20250521133212-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      8,
+      5,
+      4
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0343",
+    "pitch": 8.64,
+    "scan": "20250521140437",
+    "m7": "PHerc0343/representations/predictions/surfaces/20250521140437-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      13,
+      3,
+      3
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0358",
+    "pitch": 9.362,
+    "scan": "20250821151737",
+    "m7": "PHerc0358/representations/predictions/surfaces/20250821151737-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      4,
+      2,
+      2
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0483A",
+    "pitch": 8.64,
+    "scan": "20250521140913",
+    "m7": "PHerc0483A/representations/predictions/surfaces/20250521140913-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      6,
+      4,
+      3
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0483B",
+    "pitch": 8.64,
+    "scan": "20251124083638",
+    "m7": "PHerc0483B/representations/predictions/surfaces/20251124083638-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      4,
+      5,
+      3
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0490A",
+    "pitch": 8.64,
+    "scan": "20250521151210",
+    "m7": "PHerc0490A/representations/predictions/surfaces/20250521151210-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      9,
+      5,
+      3
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0490B",
+    "pitch": 8.64,
+    "scan": "20250521151215",
+    "m7": "PHerc0490B/representations/predictions/surfaces/20250521151215-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      7,
+      3,
+      5
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0800",
+    "pitch": 8.64,
+    "scan": "20250521135224",
+    "m7": "PHerc0800/representations/predictions/surfaces/20250521135224-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      14,
+      5,
+      4
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0813",
+    "pitch": 9.362,
+    "scan": "20250821151723",
+    "m7": "PHerc0813/representations/predictions/surfaces/20250821151723-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      7,
+      5,
+      4
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0814",
+    "pitch": 9.362,
+    "scan": "20250804134230",
+    "m7": "PHerc0814/representations/predictions/surfaces/20250804134230-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      6,
+      1,
+      2
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0826",
+    "pitch": 9.362,
+    "scan": "20250821151701",
+    "m7": "PHerc0826/representations/predictions/surfaces/20250821151701-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      3,
+      3,
+      4
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0841",
+    "pitch": 9.366,
+    "scan": "20250821151531",
+    "m7": "PHerc0841/representations/predictions/surfaces/20250821151531-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      14,
+      3,
+      3
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0846A",
+    "pitch": 9.362,
+    "scan": "20250728152254",
+    "m7": "PHerc0846A/representations/predictions/surfaces/20250728152254-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      6,
+      3,
+      3
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc0846B",
+    "pitch": 9.362,
+    "scan": "20250804142305",
+    "m7": "PHerc0846B/representations/predictions/surfaces/20250804142305-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      7,
+      3,
+      2
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc1203",
+    "pitch": 9.362,
+    "scan": "20250820131727",
+    "m7": "PHerc1203/representations/predictions/surfaces/20250820131727-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      8,
+      2,
+      2
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc1218",
+    "pitch": 8.64,
+    "scan": "20250521120456",
+    "m7": "PHerc1218/representations/predictions/surfaces/20250521120456-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      17,
+      3,
+      3
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc1447",
+    "pitch": 8.64,
+    "scan": "20250521151220",
+    "m7": "PHerc1447/representations/predictions/surfaces/20250521151220-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      7,
+      4,
+      4
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  },
+  {
+    "scroll": "PHerc1545",
+    "pitch": 9.362,
+    "scan": "20250821151648",
+    "m7": "PHerc1545/representations/predictions/surfaces/20250821151648-surface-20260413222639-surface-m7-L0-th0.2.zarr/2",
+    "zyx": [
+      12,
+      2,
+      3
+    ],
+    "blocks": [
+      3,
+      4,
+      4
+    ]
+  }
+]

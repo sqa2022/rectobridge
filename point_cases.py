@@ -79,11 +79,11 @@ def cases():
 
 
 class Crops:
-    def __init__(self, cache, fetch=False):
+    def __init__(self, cache, fetch=False, blocks=BLOCKS):
         self.cache = cache
         self.fetch = fetch
         self.checked = set()
-        with BLOCKS.open() as f:
+        with blocks.open() as f:
             self.expected = {
                 (r["scroll"], int(r["z"]), int(r["y"]), int(r["x"])): r["sha256"]
                 for r in csv.DictReader(f)

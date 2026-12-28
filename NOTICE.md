@@ -1,5 +1,11 @@
 # Data credits
 
+## Regional survey and direct CT tracing
+
+Source scans, masks, learned detector parameters, meshes, example textures, prediction maps and numerical results for [the survey](SURVEY.md) use Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al., [Vesuvius Challenge – CT Scans of Herculaneum Papyri](https://github.com/ScrollPrize/open-data) (2026), and the team's [M7 prediction](https://huggingface.co/scrollprize/surface_m7_nnunet). [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The [regions](results/survey-boxes.json), [benchmark windows](results/box-locations.json), [raw CT volumes](results/direct-cases.csv) and [training locations](results/cube-location.csv) identify the scans. Changes include cropping, fitting a local detector, tracing, trimming, orthogonal surface matching, resampling and scoring. The reference grids use [ATLAS-15k](https://huggingface.co/datasets/Qualzz20/ATLAS-15k/tree/fabd0c5496d5584a5f4c5783ee60d471198e182f), copyright © 2026 Samir Lerognon, [MIT](LICENSE). The separate Reader V5 dependency and its weights are credited below.
+
+Benchmark protocol, boxes, published AllSheets and VC3D scores, and external scoring implementation by Joris Viaud, [AllSheets](https://github.com/JorisViaudQuantAI/allsheets/tree/c2194d303a7714ddd40ed2f695f99903c23b1347/benchmark) (2026), [MIT license](results/allsheets-license.txt). The external scorer runs from its own checkout. The tables include our measurements on those boxes.
+
 ## Multi-patch and radial assemblies
 
 The assembly examples, source masks, contact fits and ATLAS section of the inspector use the MIT licensed [ATLAS-15k grids](https://huggingface.co/datasets/Qualzz20/ATLAS-15k/tree/fabd0c5496d5584a5f4c5783ee60d471198e182f), copyright © 2026 Samir Lerognon. The source IDs are in [assembly-audit.csv](results/assembly-audit.csv). The roll files and the radial section of the inspector use PHerc0139, scan 20250728140407, the M7 predictions, original scan authors and registrations credited under [Radial tracing](#radial-tracing), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Changes include matching and trimming contours, TIFXYZ export, occupancy profiles and distance checks.

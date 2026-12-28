@@ -1,0 +1,545 @@
+[
+ {
+  "case": 0,
+  "box": "PHerc0139 w028",
+  "segment_cm2_in_box": 14.8,
+  "coverage_3vox": 0.814,
+  "coverage_6vox": 0.914,
+  "pieces_for_90pct": 6,
+  "largest_piece": 0.202,
+  "on_sheet": 0.886,
+  "on_sheet_all_meshes": 0.559,
+  "meshes": 235,
+  "total_cm2_in_box": 357.1,
+  "pieces": [
+   {
+    "mesh": "sheet-0009.tifxyz",
+    "area_cm2": 4.72,
+    "on": 181401,
+    "off": 57325
+   },
+   {
+    "mesh": "sheet-0027.tifxyz",
+    "area_cm2": 2.75,
+    "on": 130544,
+    "off": 13738
+   },
+   {
+    "mesh": "sheet-0025.tifxyz",
+    "area_cm2": 2.23,
+    "on": 110614,
+    "off": 45
+   },
+   {
+    "mesh": "sheet-0029.tifxyz",
+    "area_cm2": 2.16,
+    "on": 97440,
+    "off": 8341
+   },
+   {
+    "mesh": "sheet-0053.tifxyz",
+    "area_cm2": 1.32,
+    "on": 72475,
+    "off": 514
+   },
+   {
+    "mesh": "sheet-0083.tifxyz",
+    "area_cm2": 0.94,
+    "on": 43593,
+    "off": 1554
+   },
+   {
+    "mesh": "sheet-0014.tifxyz",
+    "area_cm2": 4.32,
+    "on": 14854,
+    "off": 58748
+   },
+   {
+    "mesh": "sheet-0196.tifxyz",
+    "area_cm2": 0.37,
+    "on": 11216,
+    "off": 7975
+   },
+   {
+    "mesh": "sheet-0003.tifxyz",
+    "area_cm2": 5.43,
+    "on": 10843,
+    "off": 40075
+   },
+   {
+    "mesh": "sheet-0112.tifxyz",
+    "area_cm2": 0.97,
+    "on": 10397,
+    "off": 33124
+   },
+   {
+    "mesh": "sheet-0079.tifxyz",
+    "area_cm2": 1.96,
+    "on": 2842,
+    "off": 8613
+   },
+   {
+    "mesh": "sheet-0067.tifxyz",
+    "area_cm2": 1.37,
+    "on": 2016,
+    "off": 62485
+   },
+   {
+    "mesh": "sheet-0004.tifxyz",
+    "area_cm2": 5.42,
+    "on": 1381,
+    "off": 147865
+   },
+   {
+    "mesh": "sheet-0093.tifxyz",
+    "area_cm2": 0.65,
+    "on": 1023,
+    "off": 30160
+   },
+   {
+    "mesh": "sheet-0147.tifxyz",
+    "area_cm2": 1.02,
+    "on": 730,
+    "off": 18844
+   },
+   {
+    "mesh": "sheet-0066.tifxyz",
+    "area_cm2": 2.39,
+    "on": 427,
+    "off": 11956
+   },
+   {
+    "mesh": "sheet-0045.tifxyz",
+    "area_cm2": 1.56,
+    "on": 317,
+    "off": 17502
+   },
+   {
+    "mesh": "sheet-0054.tifxyz",
+    "area_cm2": 1.5,
+    "on": 224,
+    "off": 12683
+   },
+   {
+    "mesh": "sheet-0044.tifxyz",
+    "area_cm2": 0.83,
+    "on": 212,
+    "off": 13759
+   },
+   {
+    "mesh": "sheet-0002.tifxyz",
+    "area_cm2": 5.43,
+    "on": 184,
+    "off": 37154
+   }
+  ]
+ },
+ {
+  "case": 1,
+  "box": "PHerc0139 w039",
+  "segment_cm2_in_box": 11.26,
+  "coverage_3vox": 0.762,
+  "coverage_6vox": 0.879,
+  "pieces_for_90pct": 5,
+  "largest_piece": 0.247,
+  "on_sheet": 0.858,
+  "on_sheet_all_meshes": 0.589,
+  "meshes": 267,
+  "total_cm2_in_box": 369.8,
+  "pieces": [
+   {
+    "mesh": "sheet-0005.tifxyz",
+    "area_cm2": 4.82,
+    "on": 149639,
+    "off": 44512
+   },
+   {
+    "mesh": "sheet-0003.tifxyz",
+    "area_cm2": 4.94,
+    "on": 135033,
+    "off": 18727
+   },
+   {
+    "mesh": "sheet-0032.tifxyz",
+    "area_cm2": 2.26,
+    "on": 92232,
+    "off": 3588
+   },
+   {
+    "mesh": "sheet-0180.tifxyz",
+    "area_cm2": 0.75,
+    "on": 36175,
+    "off": 1553
+   },
+   {
+    "mesh": "sheet-0030.tifxyz",
+    "area_cm2": 0.84,
+    "on": 33802,
+    "off": 5783
+   },
+   {
+    "mesh": "sheet-0121.tifxyz",
+    "area_cm2": 0.72,
+    "on": 13720,
+    "off": 14490
+   },
+   {
+    "mesh": "sheet-0199.tifxyz",
+    "area_cm2": 0.7,
+    "on": 8806,
+    "off": 21696
+   },
+   {
+    "mesh": "sheet-0143.tifxyz",
+    "area_cm2": 1.38,
+    "on": 2645,
+    "off": 34465
+   },
+   {
+    "mesh": "sheet-0118.tifxyz",
+    "area_cm2": 0.43,
+    "on": 2421,
+    "off": 13026
+   },
+   {
+    "mesh": "sheet-0102.tifxyz",
+    "area_cm2": 1.38,
+    "on": 1566,
+    "off": 24893
+   },
+   {
+    "mesh": "sheet-0137.tifxyz",
+    "area_cm2": 0.4,
+    "on": 1350,
+    "off": 15953
+   },
+   {
+    "mesh": "sheet-0247.tifxyz",
+    "area_cm2": 0.35,
+    "on": 977,
+    "off": 10413
+   },
+   {
+    "mesh": "sheet-0028.tifxyz",
+    "area_cm2": 2.63,
+    "on": 754,
+    "off": 45224
+   },
+   {
+    "mesh": "sheet-0025.tifxyz",
+    "area_cm2": 2.63,
+    "on": 664,
+    "off": 29813
+   },
+   {
+    "mesh": "sheet-0100.tifxyz",
+    "area_cm2": 1.02,
+    "on": 506,
+    "off": 8210
+   },
+   {
+    "mesh": "sheet-0216.tifxyz",
+    "area_cm2": 0.6,
+    "on": 498,
+    "off": 21673
+   },
+   {
+    "mesh": "sheet-0213.tifxyz",
+    "area_cm2": 0.48,
+    "on": 379,
+    "off": 10293
+   },
+   {
+    "mesh": "sheet-0185.tifxyz",
+    "area_cm2": 0.83,
+    "on": 227,
+    "off": 11235
+   },
+   {
+    "mesh": "sheet-0167.tifxyz",
+    "area_cm2": 0.38,
+    "on": 99,
+    "off": 4465
+   },
+   {
+    "mesh": "sheet-0017.tifxyz",
+    "area_cm2": 3.96,
+    "on": 54,
+    "off": 14220
+   }
+  ]
+ },
+ {
+  "case": 2,
+  "box": "PHerc0211 (development)",
+  "segment_cm2_in_box": 7.72,
+  "coverage_3vox": 0.782,
+  "coverage_6vox": 0.914,
+  "pieces_for_90pct": 5,
+  "largest_piece": 0.253,
+  "on_sheet": 0.723,
+  "on_sheet_all_meshes": 0.525,
+  "meshes": 408,
+  "total_cm2_in_box": 483.8,
+  "pieces": [
+   {
+    "mesh": "sheet-0019.tifxyz",
+    "area_cm2": 3.59,
+    "on": 113298,
+    "off": 2955
+   },
+   {
+    "mesh": "sheet-0015.tifxyz",
+    "area_cm2": 3.99,
+    "on": 90812,
+    "off": 16891
+   },
+   {
+    "mesh": "sheet-0007.tifxyz",
+    "area_cm2": 4.96,
+    "on": 85610,
+    "off": 39030
+   },
+   {
+    "mesh": "sheet-0068.tifxyz",
+    "area_cm2": 0.5,
+    "on": 18038,
+    "off": 2633
+   },
+   {
+    "mesh": "sheet-0131.tifxyz",
+    "area_cm2": 0.4,
+    "on": 17920,
+    "off": 748
+   },
+   {
+    "mesh": "sheet-0014.tifxyz",
+    "area_cm2": 4.07,
+    "on": 17857,
+    "off": 63272
+   },
+   {
+    "mesh": "sheet-0030.tifxyz",
+    "area_cm2": 3.09,
+    "on": 4043,
+    "off": 32710
+   },
+   {
+    "mesh": "sheet-0005.tifxyz",
+    "area_cm2": 5.19,
+    "on": 3415,
+    "off": 52606
+   },
+   {
+    "mesh": "sheet-0120.tifxyz",
+    "area_cm2": 0.39,
+    "on": 1125,
+    "off": 0
+   },
+   {
+    "mesh": "sheet-0028.tifxyz",
+    "area_cm2": 3.11,
+    "on": 859,
+    "off": 15384
+   },
+   {
+    "mesh": "sheet-0173.tifxyz",
+    "area_cm2": 1.08,
+    "on": 744,
+    "off": 375
+   },
+   {
+    "mesh": "sheet-0018.tifxyz",
+    "area_cm2": 3.65,
+    "on": 545,
+    "off": 25483
+   },
+   {
+    "mesh": "sheet-0041.tifxyz",
+    "area_cm2": 2.71,
+    "on": 410,
+    "off": 26342
+   },
+   {
+    "mesh": "sheet-0079.tifxyz",
+    "area_cm2": 1.96,
+    "on": 352,
+    "off": 25056
+   },
+   {
+    "mesh": "sheet-0104.tifxyz",
+    "area_cm2": 1.61,
+    "on": 254,
+    "off": 14721
+   },
+   {
+    "mesh": "sheet-0194.tifxyz",
+    "area_cm2": 0.94,
+    "on": 205,
+    "off": 3776
+   },
+   {
+    "mesh": "sheet-0071.tifxyz",
+    "area_cm2": 2.06,
+    "on": 158,
+    "off": 49153
+   },
+   {
+    "mesh": "sheet-0032.tifxyz",
+    "area_cm2": 2.91,
+    "on": 24,
+    "off": 2767
+   },
+   {
+    "mesh": "sheet-0142.tifxyz",
+    "area_cm2": 1.28,
+    "on": 20,
+    "off": 6739
+   },
+   {
+    "mesh": "sheet-0345.tifxyz",
+    "area_cm2": 0.41,
+    "on": 12,
+    "off": 10297
+   }
+  ]
+ },
+ {
+  "case": 3,
+  "box": "PHerc0814 46527",
+  "segment_cm2_in_box": 3.18,
+  "coverage_3vox": 0.58,
+  "coverage_6vox": 0.826,
+  "pieces_for_90pct": 4,
+  "largest_piece": 0.225,
+  "on_sheet": 0.669,
+  "on_sheet_all_meshes": 0.339,
+  "meshes": 323,
+  "total_cm2_in_box": 271.4,
+  "pieces": [
+   {
+    "mesh": "sheet-0018.tifxyz",
+    "area_cm2": 2.02,
+    "on": 37653,
+    "off": 22592
+   },
+   {
+    "mesh": "sheet-0076.tifxyz",
+    "area_cm2": 1.26,
+    "on": 27413,
+    "off": 24162
+   },
+   {
+    "mesh": "sheet-0104.tifxyz",
+    "area_cm2": 0.73,
+    "on": 16787,
+    "off": 808
+   },
+   {
+    "mesh": "sheet-0153.tifxyz",
+    "area_cm2": 0.38,
+    "on": 15312,
+    "off": 434
+   },
+   {
+    "mesh": "sheet-0050.tifxyz",
+    "area_cm2": 1.23,
+    "on": 6175,
+    "off": 22901
+   },
+   {
+    "mesh": "sheet-0012.tifxyz",
+    "area_cm2": 2.24,
+    "on": 2565,
+    "off": 90200
+   },
+   {
+    "mesh": "sheet-0068.tifxyz",
+    "area_cm2": 0.68,
+    "on": 2548,
+    "off": 21718
+   },
+   {
+    "mesh": "sheet-0082.tifxyz",
+    "area_cm2": 0.65,
+    "on": 557,
+    "off": 29737
+   },
+   {
+    "mesh": "sheet-0025.tifxyz",
+    "area_cm2": 1.87,
+    "on": 80,
+    "off": 21479
+   },
+   {
+    "mesh": "sheet-0037.tifxyz",
+    "area_cm2": 1.66,
+    "on": 14,
+    "off": 11654
+   },
+   {
+    "mesh": "sheet-0251.tifxyz",
+    "area_cm2": 0.37,
+    "on": 14,
+    "off": 4803
+   },
+   {
+    "mesh": "sheet-0049.tifxyz",
+    "area_cm2": 0.91,
+    "on": 7,
+    "off": 6040
+   }
+  ]
+ },
+ {
+  "case": 4,
+  "box": "PHerc0500P2 wrap06",
+  "segment_cm2_in_box": 0.61,
+  "coverage_3vox": 0.766,
+  "coverage_6vox": 0.934,
+  "pieces_for_90pct": 2,
+  "largest_piece": 0.423,
+  "on_sheet": 0.775,
+  "on_sheet_all_meshes": 0.415,
+  "meshes": 83,
+  "total_cm2_in_box": 123.5,
+  "pieces": [
+   {
+    "mesh": "sheet-0005.tifxyz",
+    "area_cm2": 3.46,
+    "on": 16396,
+    "off": 7796
+   },
+   {
+    "mesh": "sheet-0058.tifxyz",
+    "area_cm2": 0.73,
+    "on": 10773,
+    "off": 78
+   },
+   {
+    "mesh": "sheet-0011.tifxyz",
+    "area_cm2": 2.71,
+    "on": 3630,
+    "off": 12574
+   },
+   {
+    "mesh": "sheet-0031.tifxyz",
+    "area_cm2": 1.56,
+    "on": 849,
+    "off": 24193
+   },
+   {
+    "mesh": "sheet-0040.tifxyz",
+    "area_cm2": 1.24,
+    "on": 25,
+    "off": 9754
+   },
+   {
+    "mesh": "sheet-0002.tifxyz",
+    "area_cm2": 3.58,
+    "on": 3,
+    "off": 5113
+   }
+  ]
+ }
+]

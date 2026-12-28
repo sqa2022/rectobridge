@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>RectoBridge · CT and ink</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.45 system-ui,sans-serif;color:#111;background:white;margin:auto;max-width:1120px;padding:18px}
+header,nav,section{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+h1{font:normal clamp(1.65rem,4vw,2.35rem) Georgia,serif;margin:.45em 0}
+small,footer,p{font-size:.91rem}nav{justify-content:start}button,select{font:inherit;padding:6px 12px;border:1px solid #222;border-radius:4px;background:#fff;color:#111;cursor:pointer}
+button:hover,button:focus-visible{background:#111;color:white}
+label{display:flex;align-items:center;gap:.6em}input{accent-color:black}
+main{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+canvas{display:block;cursor:crosshair;margin:auto;max-width:100%;max-height:53vh;width:auto;height:auto;image-rendering:pixelated}
+figure{margin:0;min-width:0}figcaption{font-weight:600;padding:8px 0}
+.frame{position:relative;display:flex;justify-content:center;align-items:center;background:#f2f2ef;height:54vh;overflow:hidden}
+.marker{position:absolute;pointer-events:none;width:17px;height:17px;border:2px solid white;border-radius:100%;outline:2px solid #111;transform:translate(-50%,-50%)}
+output{display:block;font:14px/1.7 ui-monospace,monospace;padding:.65em 0;border-block:1px solid #111}
+footer{margin-top:24px;color:#444}p{margin:.7em 0}#meta,#zone{font-variant-numeric:tabular-nums}
+@media(max-width:640px){main{gap:7px}.frame{height:38vh}canvas{max-height:37vh}body{font-size:14px;padding:10px}nav{gap:5px}button,select{padding:6px}figcaption{font-size:13px}}
+</style>
+<header><h1>From CT to ink</h1><small id="count"></small></header>
+<nav><button id="prev" aria-label="Previous scroll">←</button><select id="scan" aria-label="Scroll"></select><button id="next" aria-label="Next scroll">→</button>
+<label>Depth<select id="depth" aria-label="Normal offset"></select></label>
+<label><input type="checkbox" id="stretch" checked>Stretch CT contrast</label></nav>
+<p id="meta"></p>
+<main>
+<figure><figcaption>CT texture · <span id="level"></span></figcaption><div class="frame"><canvas id="ct" tabindex="0" aria-label="CT texture, use arrow keys to move the probe"></canvas><div class="marker"></div></div></figure>
+<figure><figcaption>Reader V5 · ink score</figcaption><div class="frame"><canvas id="ink" tabindex="0" aria-label="Ink score, use arrow keys to move the probe"></canvas><div class="marker"></div></div></figure>
+</main>
+<output id="probe" aria-live="polite"></output>
+<p>Select a point on either image or use the arrow keys. The coordinates describe the centre surface in the original scan. Depth moves the CT slice along its normal. Darker pixels on the right mean higher predicted scores. Grey marks missing support.</p>
+<p id="zone"></p>
+<details><summary>How to read these panels</summary>
+<p>The tracer chose the largest connected surface in a local CT box with at least 1,024 supported pixels. The reader saw 21 layers. Each supported location has at least 20 nonzero samples. The score is a model output, with no transcription or manual ink labels on this panel. Direction scores can be ambiguous on small patches. The M7 comparison uses a separate, much larger region.</p>
+<p id="src"></p></details>
+<footer>RectoBridge · CT scans of Herculaneum Papyri, G. Angelotti, S. Parsons, S. Johnson, E. R. Dal Prà, J. Rudolph, P. Tafforeau, A. Mirone et al. (2026), Vesuvius Challenge open data. Resampling, geometry and predictions under CC BY-NC 4.0. Ink estimates use Domenico Russo’s Reader V5.</footer>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const {rows,offsets}=JSON.parse(el('data').textContent);
+const scan=el('scan'), depth=el('depth'), ct=el('ct'), ink=el('ink'), panels=[ct,ink];
+rows.forEach(({scroll},i)=>scan.add(new Option(scroll,i)));
+offsets.forEach((t,i)=>depth.add(new Option((t>0?'+':'')+t,i)));
+depth.value=offsets.indexOf(0);
+let current,bitmaps,texture,scores,x=0,y=0,seq=0;
+async function decode(code){
+ const im=new Image();im.src='data:image/png;base64,'+code;await im.decode();return im;
+}
+function pixels(c,im){
+ c.width=im.width;c.height=im.height;
+ const wanted=Math.min(1050,Math.max(im.width,im.height)*2.2);
+ c.style.width=im.width*wanted/Math.max(im.width,im.height)+'px';
+ const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);return ctx.getImageData(0,0,im.width,im.height);
+}
+function center(r,x,y){
+ const a=Math.floor(y/8),b=Math.floor(x/8),u=y/8-a,v=x/8-b;
+ const z=r.depth, next=Math.min(a+1,z.length-1),right=Math.min(b+1,z[0].length-1);
+ const d=((1-u)*((1-v)*z[a][b]+v*z[a][right])+u*((1-v)*z[next][b]+v*z[next][right]))/4;
+ const p=r.origin_zyx.slice().reverse();p[r.axis]+=d;p[1-r.axis]+=r.axisOrigin[0]+x;p[2]+=r.axisOrigin[1]+y;
+ return p.map(t=>t.toFixed(2)).join('  ');
+}
+function probe(){
+ if(!scores)return;
+ for(const c of panels){
+  const dot=c.nextElementSibling,r=c.getBoundingClientRect(),b=c.parentNode.getBoundingClientRect();
+  dot.style.left=(r.left-b.left+(x+.5)*r.width/c.width)+'px';
+  dot.style.top=(r.top-b.top+(y+.5)*r.height/c.height)+'px';
+ }
+ const k=(x+y*ct.width)*4;
+ el('probe').textContent='u '+x+'  v '+y+'    ·    '+(scores[k+2]?('XYZ  '+center(current,x,y)+'    ·    CT '+texture[k]+'    ·    ink '+((scores[k]*256+scores[k+1])/65535).toFixed(5)):'Outside the supported surface');
+}
+function render(){
+ if(!bitmaps)return;
+ const pic=pixels(ct,bitmaps[+depth.value]),pred=pixels(ink,bitmaps.at(-1));
+ texture=pic.data.slice();scores=pred.data.slice();
+ const [low,high]=current.contrast[+depth.value];
+ for(let i=0;i<scores.length;i+=4){
+  const value=el('stretch').checked?255*(texture[i]-low)/Math.max(1,high-low):texture[i];
+  const val=255-(scores[i]*256+scores[i+1])/257;
+  for(let j=0;j<3;j++){pic.data[i+j]=value;pred.data[i+j]=val;}
+  if(!scores[i+2])pic.data[i+3]=pred.data[i+3]=0;
+ }
+ ct.getContext('2d').putImageData(pic,0,0);ink.getContext('2d').putImageData(pred,0,0);
+ el('level').textContent=offsets[+depth.value]+' voxels';
+ probe();
+}
+async function load(){
+ const stamp=++seq; const i=+scan.value; const r=rows[i];
+ document.body.dataset.ready='';
+ const images=await Promise.all([...r.layers,r.scores].map(decode));
+ if(stamp!==seq)return;
+ current=r;bitmaps=images;x=r.focus%images[0].width;y=Math.floor(r.focus/images[0].width);
+ el('count').textContent='Scroll '+(i+1)+' of '+rows.length;
+ el('meta').textContent=r.shape.join(' × ')+' voxels  ·  '+r.pitch+' µm  ·  '+r.charts+' surfaces  ·  '+r.area.toFixed(3)+' cm² selected  ·  '+r.pixels.toLocaleString('en-US')+' supported pixels';
+ el('src').textContent='Scan '+r.scan.split('/').at(-2)+' · ZYX '+r.origin_zyx.join(', ')+' · Forward '+r.forward.toFixed(3)+' · Reverse '+r.backward.toFixed(3)+' · Read '+(r.reverse?'backward':'forward');
+ const m=r.survey;
+ el('zone').textContent=m?'M7 region · '+m.charts+' charts · '+Number(m.cm2).toFixed(1)+' cm² gross · '+m.strips+' ATLAS strips · '+(100*m.at3/m.n).toFixed(1)+'% within three voxels.':'No corresponding M7 region in this survey.';
+ render();document.body.dataset.ready=r.scroll;
+}
+function advance(n){scan.value=(+scan.value+n+rows.length)%rows.length;load();}
+el('prev').onclick=()=>advance(-1);el('next').onclick=()=>advance(1);scan.onchange=load;
+depth.onchange=render;el('stretch').onchange=render;window.addEventListener('resize',probe);
+for(const c of panels){
+ c.onpointerdown=e=>{
+  const r=c.getBoundingClientRect();x=Math.min(c.width-1,Math.max(0,Math.floor((e.clientX-r.left)*c.width/r.width)));
+  y=Math.min(c.height-1,Math.max(0,Math.floor((e.clientY-r.top)*c.height/r.height)));probe();
+ };
+ c.onkeydown=e=>{
+  if(!e.key.startsWith('Arrow'))return;
+  e.preventDefault();x=Math.min(c.width-1,Math.max(0,x+(e.key==='ArrowRight')-(e.key==='ArrowLeft')));
+  y=Math.min(c.height-1,Math.max(0,y+(e.key==='ArrowDown')-(e.key==='ArrowUp')));probe();
+ };
+}
+scan.value=Math.max(0,rows.findIndex(r=>r.scroll==='PHerc0139'));load();
+</script></html>

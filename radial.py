@@ -109,7 +109,7 @@ class Kernels:
             raise ValueError("Check grid size and centre inside the crop")
         return out
 
-    def trace(self, packed, grid, minimum=400):
+    def trace(self, packed, grid, minimum=400, *, cost_limit=58, capacity=90):
         """Return connected sets of (site, twice-radius) pairs."""
         if (
             packed.ndim != 3
@@ -118,26 +118,28 @@ class Kernels:
             or packed.shape[1] != 2 * grid.angles
             or not 1 <= packed.shape[2] <= 1024
             or not 1 <= minimum <= 2**30
+            or not 0 <= cost_limit <= 255
+            or not 1 <= capacity <= 256
         ):
             raise ValueError("Expected a byte-packed grid with midpoint rays")
         h, w = len(packed) // 2, grid.angles
         if not 1 <= h * w <= 4_000_000:
             raise ValueError("Split a large mask into shorter slabs")
         raw = np.ascontiguousarray(packed)
-        rows = np.empty((h * w * 90, 3), np.int32)
+        rows = np.empty((h * w * capacity, 3), np.int32)
         n = self.lib.collect(
             raw.ctypes.data,
             h,
             w,
             raw.shape[2] * 8,
-            58,
+            cost_limit,
             minimum,
             len(rows),
             rows.ctypes.data,
         )
         if n == -2:
             raise ValueError(
-                "More than 90 peaks per site on average. Use a smaller radial extent."
+                "Peak buffer full. Use a smaller radial extent or increase capacity."
             )
         if n < 0:
             raise RuntimeError("Could not assemble charts. Try a smaller crop.")

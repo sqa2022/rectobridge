@@ -4,6 +4,14 @@ RectoBridge traces papyrus in CT, keeps neighbouring sheets apart and reads the 
 
 [Trace a patch](POINT.md) · [Join two patches](JOIN.md) · [Read eight turns](LEAVES.md) · [Repair a slip](STITCH.md) · [Trace without seeds](RADIAL.md) · [Choose a branch](FORK.md) · [Find a missing sheet](GAPS.md)
 
+## Trace a box and read the best-supported surface
+
+[**Run the tracer**](SURVEY.md) · [Five reference windows](results/box-trials.csv) · [26 regional results](results/survey-results.csv) · [28 end-to-end CT runs](results/direct-results.csv)
+
+Start from an M7 region or from a local CT volume. Both routes export connected TIFXYZ charts without a manual seed. With Reader V5 installed, the CT route also renders a 21-layer stack and a map of ink scores. Build the offline viewer to match a score to the scan coordinates and inspect nearby slices.
+
+On the five public AllSheets windows, the new tracer recovers **74.08%** of the reference within three voxels on average. AllSheets reports 65.36%. Both the gain on PHerc0500P2 and the weaker all-mesh result on PHerc0814 are visible in the [breakdown](SURVEY.md#a-comparison-with-two-public-tracers).
+
 ## Follow a seam across turns or overlapping patches
 
 [**Offline inspector**](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/assembly.html) · [**A 156.57 cm² candidate in TIFXYZ**](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/roll-example.zip) · [Reproduce the joins](ASSEMBLY.md)
