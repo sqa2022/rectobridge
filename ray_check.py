@@ -60,12 +60,12 @@ def dot(a, b):
     return np.einsum("ij,ij->i", a, b)
 
 
-def triangles(p, n, a, b, c):
-    """Signed line/triangle intersection. Require a plane within 31.8 degrees."""
+def triangles(p, n, a, b, c, cosine=0.85):
+    """Signed line/triangle intersection. Default normal tolerance is 31.8 degrees."""
     e1, e2 = b - a, c - a
     normal = np.cross(e1, e2)
     det = dot(n, normal)
-    use = (abs(det) >= 0.85 * np.linalg.norm(normal, axis=1)) & (abs(det) > 1e-8)
+    use = (abs(det) >= cosine * np.linalg.norm(normal, axis=1)) & (abs(det) > 1e-8)
     idx = np.flatnonzero(use)
     delta = p[idx] - a[idx]
     t = -dot(delta, normal[idx]) / det[idx]
@@ -79,7 +79,10 @@ def triangles(p, n, a, b, c):
 class Rays:
     """Prune by occupied spatial bins, then by a bounding sphere per quad."""
 
-    def __init__(self, refs):
+    def __init__(self, refs, *, cosine=0.85):
+        if not 0 <= cosine <= 1:
+            raise ValueError("Invalid minimum absolute normal cosine")
+        self.cosine = cosine
         ids, points, normal = zip(*refs, strict=True)
         self.ids = ids
         self.stride = len(points[0])
@@ -140,7 +143,7 @@ class Rays:
                 k = pt[j : j + 50000]
                 a, b, c, d = cells[ix[j : j + 50000]].transpose(1, 0, 2)
                 for u, v, w in ((a, b, c), (a, c, d)):
-                    m, t = triangles(self.p[k], self.n[k], u, v, w)
+                    m, t = triangles(self.p[k], self.n[k], u, v, w, self.cosine)
                     np.minimum.at(hits, k[m], abs(t))
         self.best = np.minimum(self.best, hits)
         self.single = np.maximum(

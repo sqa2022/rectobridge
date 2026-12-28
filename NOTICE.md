@@ -1,5 +1,9 @@
 # Data credits
 
+## Full-width bands
+
+The [four-band comparison](BANDS.md) uses the two public scans PHerc0175A 20250521115057 and PHerc0800 20250521135224, their M7 predictions and the ATLAS-15k reference grids credited under [Regional survey](#regional-survey-and-direct-ct-tracing). We estimate the centre, trace radial surfaces, join half-turn patches and sample the seams. The [block manifest](results/band-blocks.csv) records input checksums. The comparison reads W020–110 from [damsolanke, winding-scan v1](https://github.com/damsolanke/winding-scan/releases/tag/v1), derived from Vesuvius Challenge data, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). We calculate intersections and coverage counts on those grids. Download the mesh archives separately.
+
 ## Continuations and cut review
 
 The [tear and hidden-gap comparisons and cut review](CONTINUATIONS.md) use the published [FiberJoin trial reports](https://github.com/rotem4997/fiberjoin/tree/cc6408bce26a665351f5901b6f67e05751db65be/results). The new measurements change the candidate ranking, match conditions and handling of provisional links. The tables contain counts by panel or scan. Candidate measurements and source volumes remain with their providers.

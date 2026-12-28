@@ -1,5 +1,9 @@
 # RectoBridge
 
+**[Trace a full-width band](BANDS.md)** · [Coverage by band](results/band-score.csv) · [Check 588 seams](results/band-probes.csv)
+
+Trace both halves of the roll from M7, join the cut edges and export a connected patch. Across four bands in PHerc0175A and PHerc0800 the joined patches cover 56.24% of 264,096 reference points within three voxels. The same test on winding-scan v1 gives 36.74%. The release follows whole turns. Our reconstructions are more fragmented, especially on PHerc0800.
+
 **[Find the writing face](FACE.md)** · [Review the 140 cubes locally](face_book.py) · [Measure the changes](results/face-reach.csv)
 
 In a missing band of PHerc1667, shifting the CT ridge towards the writing face puts 6,190 of 8,061 registered ink and blank points within three voxels of a traced sheet, up from 3,613. The same four-view detector improves from 55.22% to 62.49% local ink concordance.
