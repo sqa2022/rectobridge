@@ -4,6 +4,12 @@ RectoBridge traces papyrus in CT, keeps neighbouring sheets apart and reads the 
 
 [Trace a patch](POINT.md) · [Join two patches](JOIN.md) · [Read eight turns](LEAVES.md) · [Repair a slip](STITCH.md) · [Trace without seeds](RADIAL.md) · [Choose a branch](FORK.md) · [Find a missing sheet](GAPS.md)
 
+## Trace PHerc0139 from top to bottom
+
+[**Full-height reconstruction**](HEIGHT.md) · [37 windings](results/height-refined.csv) · [25 cuts](results/height-refined-seams.csv) · [65 long strips](results/reach.csv)
+
+Scan the height of PHerc0139 in 28 overlapping windows and follow a surface across their boundaries. The mixed-resolution run recovers 66.73% of the registered vertices within three voxels, up from 64.72% in the original region. Extending the older long strips from this run preserves all 11,983,513 original samples. The largest connected strip grows from 156.57 to 162.37 cm² with the bend check enabled.
+
 ## Follow a surface across sampling grids
 
 [**Three-view tracing**](STAGGER.md) · [Eight scan comparisons](results/normal-rays.csv) · [Recovering hidden tiles](results/tile-next.csv) · [Choosing a continuation](FIBRES.md)

@@ -51,12 +51,32 @@ def agreement(a, b):
     return (abs(delta) <= 12) & (bend < 4)
 
 
+def extent(rim):
+    radius = rim.profile[:, 0]
+    live = np.flatnonzero(np.isfinite(radius))
+    if not len(live):
+        return 0, 0, 0, 0
+    return (
+        int(live[0]),
+        int(live[-1]) + 1,
+        float(radius[live].min()),
+        float(radius[live].max()),
+    )
+
+
 def matches(left, right):
     weights = np.zeros((len(left), len(right)), int)
+    intervals = [extent(b) for b in right]
     for i, a in enumerate(left):
-        for j, b in enumerate(right):
-            valid = agreement(a.profile, b.profile)
-            both = np.isfinite(a.profile[:, 0] + b.profile[:, 0]).sum()
+        top, bottom, low, high = extent(a)
+        for j, (start, stop, r0, r1) in enumerate(intervals):
+            # Sixteen adjacent edges need at least seventeen common samples.
+            lo, hi = max(start, top), min(stop, bottom)
+            if hi - lo < 17 or low - r1 > 12 or r0 - high > 12:
+                continue
+            p, q = a.profile[lo:hi], right[j].profile[lo:hi]
+            valid = agreement(p, q)
+            both = np.isfinite(p[:, 0] + q[:, 0]).sum()
             length = int((valid[1:] & valid[:-1]).sum())
             if length >= 16 and valid.sum() >= 0.75 * both:
                 weights[i, j] = length

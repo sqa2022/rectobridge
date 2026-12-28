@@ -98,7 +98,7 @@ class Kernels:
             or not 0 < angles <= 32768
             or not 0 < radii <= 8192
             or radii % 8
-            or scale not in (1, 2)
+            or scale not in (1, 2, 4)
         ):
             raise ValueError("Invalid mask or polar extent")
         raw = np.ascontiguousarray(volume)

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PHerc0139 · Across a join</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:1.2rem;font:16px/1.5 system-ui;color:#171717;max-width:1320px}
+h1{font:normal clamp(30px,4vw,48px)/1.1 Georgia,serif;margin:.25em 0}p{margin:.45em 0}
+small,footer{font-size:.85rem;color:#444}header small{letter-spacing:.09em}
+nav{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;border-block:1px solid #999;padding:.7rem 0;margin:1em 0}
+button,select{padding:.42em .7em;border:1px solid #888;background:white;border-radius:5px;font:inherit;color:inherit}
+button{cursor:pointer}button:hover{background:#eee}label{display:inline-flex;align-items:center;gap:.25em}
+main{display:grid;grid-template-columns:1fr 1fr;gap:1rem}canvas{display:block;width:100%;height:auto;border:1px solid #999;cursor:crosshair;touch-action:manipulation}
+h2{font-size:1rem;margin:.15em 0 .6em}output{font:14px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;display:block;padding:.5em 0;min-height:3.6em}
+#note{margin-top:1em}footer{padding-top:1em;margin:1em 0;border-top:1px solid #aaa}a{color:inherit}
+@media(max-width:710px){body{padding:.8rem}main{grid-template-columns:1fr}nav{gap:.45rem;font-size:14px}canvas{max-width:480px}}
+</style>
+<header>
+<small>PHERC0139 &nbsp; / &nbsp; 20250728140407 &nbsp; / &nbsp; 9.362 μm</small>
+<h1>Across a join</h1>
+<p>Pick a point on the overview to follow one chart across the cut. Use the detail view to inspect nearby sheets.</p>
+</header>
+<nav aria-label="Cut controls">
+<button id="prev" aria-label="Previous cut">←</button>
+<select id="height" aria-label="Height"></select>
+<button id="next" aria-label="Next cut">→</button>
+<label>Zoom <select id="zoom"><option>4</option><option selected>8</option><option>16</option><option>32</option></select>×</label>
+<label><input id="marks" type="checkbox" checked>All joins</label>
+<label><input id="active" type="checkbox" checked>Selected chart</label>
+<button id="back">Previous face</button><button id="forward">Next face</button>
+<button id="save">Save face CSV</button>
+</nav>
+<main>
+<section>
+<h2 id="overview">M7 at the midpoint</h2>
+<canvas width="900" height="900" id="map" aria-label="Full transverse section"></canvas>
+<output id="summary"></output>
+</section>
+<section>
+<h2 id="chart">Selected chart</h2>
+<canvas width="900" height="900" id="detail" aria-label="Enlarged section"></canvas>
+<output id="position" aria-live="polite"></output>
+</section>
+</main>
+<p id="note">Black marks the level-two M7 surface prediction. Blue points mark face centres at the cut. Orange follows the selected chart. Hide both overlays to inspect the mask alone. Coordinates and the CSV use level-zero XYZ. The mask is a segmentation prediction and can miss a layer or fuse two neighbours.</p>
+<footer>RectoBridge · PHerc0139 · M7 masks sampled in transverse section and overlaid with derived radial surfaces.
+Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau et al. (2026).
+<a href="https://github.com/ScrollPrize/open-data">Vesuvius Challenge open data</a> ·
+<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></footer>
+<script>
+"use strict";
+const data=/*HEIGHT_DATA*/;
+const $=id=>document.getElementById(id);
+const side=1656, tau=2*Math.PI/768, cut=$("height");
+const layer=document.createElement("canvas");
+layer.width=layer.height=side;
+const ctx=layer.getContext("2d");
+const decode=txt=>Uint8Array.from(atob(txt),c=>c.charCodeAt(0));
+let records=[], plane, pick, view, roi, mask;
+function point(column,r) {
+  return [3050+Math.sin(column*tau)*r,3500+Math.cos(column*tau)*r];
+}
+function load(){
+  plane=data.scans[cut.selectedIndex];
+  const pixels=ctx.createImageData(side,side);
+  mask=decode(plane.image);
+  const packed=new DataView(decode(plane.quads).buffer);
+  for(let i=0;i<side*side;i++){
+    const value=mask[i>>3]&(128>>(i%8))?39:255;
+    pixels.data.fill(value,i*4,i*4+3);
+    pixels.data[i*4+3]=255;
+  }
+  ctx.putImageData(pixels,0,0);
+  records=[];
+  let biggest=0;
+  for(let offset=0;offset<packed.byteLength;offset+=12){
+    const [id,col,a,b,c,d]=Array.from({length:6},(_,i)=>packed.getUint16(offset+2*i,true));
+    const [x,y]=point(col+.5,(a+b+c+d)/32);
+    if(data.cm2[id]>data.cm2[records[biggest]?.id]) biggest=records.length;
+    records.push({id,col,x,y,r:[a,b,c,d]});
+  }
+  const first=records[biggest].id;
+  const best=records.filter(p=>p.id===first);
+  pick=records.indexOf(best[best.length>>1]);
+  $("overview").textContent="Section at Z "+plane.z.toLocaleString("en-US");
+  $("summary").textContent=records.length.toLocaleString("en-US")+" crossing faces · "+
+    new Set(records.map(p=>p.id)).size+" charts · cut "+(cut.selectedIndex+1)+" of "+data.scans.length;
+  draw();
+  document.body.dataset.ready=String(plane.z);
+}
+function paint(canvas,box,full){
+  const [u,v,w]=box,c=canvas.getContext("2d"),s=canvas.width/w;
+  c.fillStyle="#fff";c.fillRect(0,0,900,900);
+  c.imageSmoothingEnabled=full;
+  c.drawImage(layer,(-2-u)*s,(-2-v)*s,side*4*s,side*4*s);
+  const p=records[pick];
+  function dot(t,r){
+    if(t.x<u||t.x>u+w||t.y<v||t.y>v+w)return;
+    c.beginPath();c.arc((t.x-u)*s,(t.y-v)*s,r,0,2*Math.PI);c.fill();
+  }
+  if($("marks").checked){
+    c.fillStyle="#0071bdba";
+    for(const t of records)dot(t,full?1.5:3);
+  }
+  if($("active").checked){
+    c.fillStyle="#e45500";
+    for(const t of records)if(t.id===p.id)dot(t,full?3:5);
+    c.beginPath();c.arc((p.x-u)*s,(p.y-v)*s,14,0,2*Math.PI);
+    c.strokeStyle="white";c.lineWidth=6;c.stroke();
+    c.strokeStyle="#b63c00";c.lineWidth=3;c.stroke();
+    if(full){c.lineWidth=2;c.strokeRect((roi[0]-u)*s,(roi[1]-v)*s,roi[2]*s,roi[2]*s)}
+  }
+}
+function draw(){
+  const p=records[pick],width=side*4/Number($("zoom").value);
+  view=[-2,-2,side*4];roi=[p.x-width/2,p.y-width/2,width];
+  paint($("map"),view,true);paint($("detail"),roi,false);
+  const idx=Math.round(p.y/4)*side+Math.round(p.x/4);
+  const hit=mask[idx>>3]&(128>>(idx%8));
+  $("chart").textContent="sheet-"+String(p.id).padStart(4,"0")+" · "+data.cm2[p.id].toFixed(3)+" cm²";
+  $("position").textContent="XYZ  "+p.x.toFixed(2)+"  "+p.y.toFixed(2)+"  "+plane.z+" · column "+p.col+
+    " · "+(hit?"on mask":"off mask")+" · Z "+(plane.z-4)+" → "+(plane.z+4);
+}
+for(const name of ["map","detail"]){
+  $(name).onclick=e=>{
+    const [u,v,w]=name==="map"?view:roi;
+    const rect=e.target.getBoundingClientRect();
+    const x=u+w*(e.clientX-rect.left)/rect.width,y=v+w*(e.clientY-rect.top)/rect.height;
+    let d=Infinity;
+    records.forEach((r,i)=>{const t=(r.x-x)**2+(r.y-y)**2;if(t<d){d=t;pick=i}});
+    draw();
+  };
+}
+data.scans.forEach((s,i)=>cut.add(new Option("Z "+s.z,i)));
+cut.onchange=load;
+for(const name of ["marks","active","zoom"])$(name).onchange=draw;
+for(const [id,dir] of [["prev",-1],["next",1]]){
+  $(id).onclick=()=>{cut.selectedIndex=(cut.selectedIndex+dir+cut.length)%cut.length;load()};
+}
+for(const [id,dir] of [["back",-1],["forward",1]]){
+  $(id).onclick=()=>{pick=(pick+dir+records.length)%records.length; draw()};
+}
+$("save").onclick=()=>{
+  const p=records[pick];
+  const rows=p.r.map((r,i)=>[p.id,p.col+i%2,...point(p.col+i%2,r/8),plane.z+(i<2?-4:4)].join(","));
+  const url=URL.createObjectURL(new Blob([["sheet,column,x,y,z",...rows].join("\n")+"\n"],{type:"text/csv"}));
+  const a=document.createElement("a");a.href=url;a.download="PHerc0139-"+plane.z+"-"+p.id+"-"+p.col+".csv";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+cut.selectedIndex=Math.floor(data.scans.length/2);load();
+</script>
+</html>
