@@ -13,10 +13,10 @@ from radial import decode, sheets
 from repair import write_mesh
 
 
-def crossings(grid, patch):
+def crossings(grid, patch, count=2):
     """Sample rows bounding at least one newly connected complete quad."""
-    half = grid.angles // 2
-    for col in range(half - patch.column % half, patch.radius.shape[1], half):
+    width = grid.angles // count
+    for col in range(width - patch.column % width, patch.radius.shape[1], width):
         raw = patch.radius[:, col - 1 : col + 1]
         present = np.all(raw > 0, axis=1)
         pair = present[:-1] & present[1:]

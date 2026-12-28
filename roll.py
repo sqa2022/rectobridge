@@ -64,7 +64,7 @@ def extent(rim):
     )
 
 
-def matches(left, right):
+def evidence(left, right):
     weights = np.zeros((len(left), len(right)), int)
     intervals = [extent(b) for b in right]
     for i, a in enumerate(left):
@@ -80,6 +80,11 @@ def matches(left, right):
             length = int((valid[1:] & valid[:-1]).sum())
             if length >= 16 and valid.sum() >= 0.75 * both:
                 weights[i, j] = length
+    return weights
+
+
+def matches(left, right):
+    weights = evidence(left, right)
     for i, j in zip(*linear_sum_assignment(weights, maximize=True), strict=True):
         if weights[i, j]:
             yield left[i], right[j], int(weights[i, j])

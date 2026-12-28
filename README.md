@@ -1,5 +1,9 @@
 # RectoBridge
 
+**[Cross a height boundary](TOWER.md)** · [Select a continuous patch](tower_pick.py) · [Check the paper direction](DIRECTIONS.md)
+
+Give the search one point in PHerc0175A and export the closest connected surface. On 815 strips the selected chart covers 55.11% of the other points within three voxels and 15°, compared with 29.60% for winding-scan. One chart can cover both sides of a former height cut on 36 of 56 test strips. The [PHerc0800 comparison](DIRECTIONS.md) measures the trade between local coverage and fragmentation.
+
 **[Trace a full-width band](BANDS.md)** · [Coverage by band](results/band-score.csv) · [Check 588 seams](results/band-probes.csv)
 
 Trace both halves of the roll from M7, join the cut edges and export a connected patch. Across four bands in PHerc0175A and PHerc0800 the joined patches cover 56.24% of 264,096 reference points within three voxels. The same test on winding-scan v1 gives 36.74%. The release follows whole turns. Our reconstructions are more fragmented, especially on PHerc0800.

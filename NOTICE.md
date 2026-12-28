@@ -2,6 +2,8 @@
 
 ## Full-width bands
 
+The [continuous stack](TOWER.md) and [direction comparison](DIRECTIONS.md) also use PHerc0800 Lasagna normals `20250521135224-lasagna-20260419180421` from the [Vesuvius Challenge open data](https://github.com/ScrollPrize/open-data) under the attribution and CC BY-NC 4.0 terms below. The tables report counts, area sums, hashes and comparisons. We sample grids in each scan, assemble radial fragments, trace Cartesian sections, extend their edges and compare the estimates with measurements from ATLAS and Lasagna. The direction metric and normal encoding follow [damsolanke's check_direction.py](https://github.com/damsolanke/winding-scan/blob/cc63686b961103602ee3e9a151a2f9941cef1b41/mesh/check_direction.py).
+
 The [four-band comparison](BANDS.md) uses the two public scans PHerc0175A 20250521115057 and PHerc0800 20250521135224, their M7 predictions and the ATLAS-15k reference grids credited under [Regional survey](#regional-survey-and-direct-ct-tracing). We estimate the centre, trace radial surfaces, join half-turn patches and sample the seams. The [block manifest](results/band-blocks.csv) records input checksums. The comparison reads W020–110 from [damsolanke, winding-scan v1](https://github.com/damsolanke/winding-scan/releases/tag/v1), derived from Vesuvius Challenge data, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). We calculate intersections and coverage counts on those grids. Download the mesh archives separately.
 
 ## Continuations and cut review

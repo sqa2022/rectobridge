@@ -180,6 +180,8 @@ def save(path, origin, items, source):
         method = "staggered grid tracking and rim extension with overlapping views"
         if source.get("joined"):
             method += ", contact-guided joining"
+    if source.get("rim_steps"):
+        method += f", {source['rim_steps']} steps of rim growth with site reservation"
     desc["changes"] = (
         f"Two orthogonal {field}, {method}, quarter-voxel depth quantization."
     )

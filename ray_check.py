@@ -149,6 +149,7 @@ class Rays:
         self.single = np.maximum(
             self.single, (hits.reshape(-1, self.stride) <= 3).sum(1)
         )
+        return hits
 
     def results(self):
         for name, v, one in zip(
