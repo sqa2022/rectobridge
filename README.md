@@ -1,5 +1,9 @@
 # RectoBridge
 
+**[Trace and flatten two long strips](HELIX.md)** · [Build the surfaces](helix.py) · [Flat coordinates](helix_flat.py) · [Check each winding](results/helix-alignment.csv)
+
+Starting from M7 surface predictions in PHerc0139, the largest connected strip spans 22.94 turns and 830.37 cm². The two largest together cover 61.85% of 4,189,499 registered samples within three voxels. The reference maps enter only at evaluation. [Erosion tests and turn disagreements](HELIX.md#where-the-strips-are-fragile) show where the reconstruction needs checking.
+
 **[Assemble a stack of winding maps](CHAIN.md)** · [Run the join](chain_run.py) · [Inspect the seams](chain_view.py) · [Missing-turn tests](results/chain-skip.csv)
 
 Starting with 37 existing PHerc0139 registrations in shuffled order, RectoBridge connects 35 into four TIFXYZ strips. The largest spans 12 maps and 570.72 cm². Every one of the 3,690,990 output vertices can be traced back to its original TIFF address. The local viewer follows 7,863 crossings across 31 seams.

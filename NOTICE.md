@@ -92,6 +92,8 @@ We use the positions of disputes between AndreasHad04 and Abd Elilah from [TAUIL
 
 ## Radial tracing
 
+The [multi-turn reconstruction](HELIX.md) uses the PHerc0139 native M7 survey, mask blocks and t2 registrations credited in this section. It estimates turns, filters order violations, revisits mask samples and fits planar coordinates. The helix measurements and locally reconstructed surfaces and coordinate maps are under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+
 The [full-height study](HEIGHT.md) uses the same PHerc0139 scan, M7 predictions and t2 registrations credited below, under CC BY-NC 4.0. The [level-two manifest](results/height-inputs.csv) and [original-resolution manifest](results/radial-blocks.csv) identify the inputs. The height and reach tables report measurements after resampling, tracing overlapping windows, trimming and joining charts, testing seams, and extending native strips. The offline viewer renders cross-sections of the prediction and outlines derived from the meshes.
 
 The scan, masks, registrations and all derived files under `results/radial*` use the [Vesuvius Challenge open data](https://github.com/ScrollPrize/open-data) credit and [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) terms. PHerc0139, scan 20250728140407, M7 surface prediction 20260413222639, and the 37 [t2 registration IDs](layers.py) are by Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al. (2026). Modifications include polar sampling, surface tracing and filtering, distance measurements, TIFXYZ export, CT crops, texture resampling, contrast adjustments and annotations.

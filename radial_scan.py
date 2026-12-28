@@ -17,12 +17,17 @@ RADII = 2560
 MANIFEST = Path(__file__).parent / "results" / "radial-blocks.csv"
 
 
-def lattice():
+def lattice(*, coordinates=np.float64):
     """For each XY brick, pairs of angular-grid indices and in-brick offsets."""
     t = np.arange(GRID.angles * 2) * 2 * np.pi / (GRID.angles * 2)
     r = np.arange(RADII)
-    x = np.rint(GRID.cx + np.sin(t)[:, None] * r).astype("i4").ravel()
-    y = np.rint(GRID.cy + np.cos(t)[:, None] * r).astype("i4").ravel()
+
+    def indices(center, direction):
+        pos = center + direction[:, None] * r
+        return np.rint(pos.astype(coordinates, copy=False)).astype("i4").ravel()
+
+    x = indices(GRID.cx, np.sin(t))
+    y = indices(GRID.cy, np.cos(t))
     keys = y // SIDE * 128 + x // SIDE
     offsets = y % SIDE * SIDE + x % SIDE
     order = np.argsort(keys, kind="stable")
