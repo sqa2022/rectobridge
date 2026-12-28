@@ -1,5 +1,9 @@
 # RectoBridge
 
+**[Join a roll and inspect each bridge](JOIN_STACK.md)** · [Assembly](join_roll.py) · [Missing-map tests](results/join-drop.csv) · [Placement on 279 pairs](results/join-intervals.csv)
+
+Join reconnects 354 registered VOLUTA maps into 36 strips across five scans. Each bridge connects original vertices with traceable addresses. On the separate Winding Join interval test the median of pair medians falls from 0.07033 to 0.06352 mm.
+
 **[Open the scroll desk](SCROLL_DESK.md)** · [Build one scan](DESK_REPLAY.md#one-independent-scan) · [Registered surfaces](results/desk-layers.csv) · [Folds](results/desk-defects.csv) · [CT profiles](results/desk-fields.csv)
 
 Follow a point from one of 1,362 registered ink maps into its scan, inspect adjacent layers and export the coordinates. On PHerc0139, local mask fitting with spatial smoothing increases three-voxel coverage on all 37 reference windings. The independent M7 path now repairs narrow interruptions across 11 scans and provides 55 native CT fields with Reader V5 predictions.

@@ -5,6 +5,7 @@ import csv
 from pathlib import Path
 
 import numpy as np
+
 from flanks import predict_intervals
 from mates import table
 
@@ -41,7 +42,7 @@ def audit(anchors, pitch, values, published):
     return np.linalg.norm(prediction[valid] - anchors[valid, 2:4], axis=1) * pitch
 
 
-def scores(code, archive, checkout):
+def scores(code, archive, checkout, *, local=False):
     from windingjoin.geometry import blocked, revised
 
     with (checkout / "results" / code / "placements.csv").open() as f:
@@ -86,10 +87,27 @@ def scores(code, archive, checkout):
             if after is not None:
                 row["development"] = int(code == "0211" and eligible % 4 == 0)
                 eligible += 1
-            for method, v in [
+            methods = [
                 ("affine", before[np.isfinite(before)]),
                 ("flank", after),
-            ]:
+            ]
+            if local:
+                refined = None
+                if after is not None:
+                    from flank_local import predict
+
+                    valid = np.isfinite(before)
+                    estimate = predict_intervals(a, pitch, valid, predictor=predict)
+                    if not np.array_equal(np.isfinite(estimate).all(1), valid):
+                        raise ValueError("Changed local scoring mask")
+                    refined = (
+                        np.linalg.norm(estimate[valid] - a[valid, 2:4], axis=1) * pitch
+                    )
+                methods.append(("local", refined))
+                row["local_over3"] = (
+                    int((refined > 3).sum()) if refined is not None else ""
+                )
+            for method, v in methods:
                 q50, q90, q99 = (
                     np.percentile(v, [50, 90, 99])
                     if after is not None
@@ -112,12 +130,12 @@ def scores(code, archive, checkout):
             yield row
 
 
-def summary(rows):
+def summary(rows, method="flank"):
     selected = [r for r in rows if r["eligible"]]
     print(len(selected), sum(r["evaluated"] for r in selected), flush=True)
     for k in ("50", "90", "99", "over1", "mean"):
         a, b = np.array(
-            [[r[m + "_" + k] for m in ("affine", "flank")] for r in selected]
+            [[r[m + "_" + k] for m in ("affine", method)] for r in selected]
         ).T
         print(
             k,
@@ -134,7 +152,10 @@ if __name__ == "__main__":
     p.add_argument("code", choices=["0211", "0139", "1447"])
     for field in ("archive", "checkout", "out"):
         p.add_argument(field, type=Path)
+    p.add_argument(
+        "--local", action="store_true", help="Run the bounded local correction too"
+    )
     args = p.parse_args()
-    rows = list(scores(args.code, args.archive, args.checkout))
+    rows = list(scores(args.code, args.archive, args.checkout, local=args.local))
     table(args.out, rows)
-    summary(rows)
+    summary(rows, "local" if args.local else "flank")

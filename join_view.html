@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RectoBridge Join · Seam inspector</title>
+<style>
+*{box-sizing:border-box}body{max-width:1240px;margin:auto;padding:18px 24px;color:#151515;font:15px/1.45 system-ui,sans-serif}
+h1{font:600 30px Georgia,serif;margin:0}h2{font-size:17px;margin:0 0 5px}
+header,nav,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+header{border-bottom:2px solid;padding-bottom:10px}nav{padding:12px 0}
+button,select{font:inherit;border:1px solid #808080;padding:6px 10px;background:white;color:inherit;border-radius:4px;max-width:100%}
+button{cursor:pointer}button:hover,#save{background:#161616;color:white}button:disabled{opacity:.42;cursor:default}
+input{accent-color:black;vertical-align:middle;max-width:100%}#pos{flex:1;min-width:110px}
+#fronts{border:1px solid #666;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#333}
+figure{margin:0;background:#fff;min-width:0}figcaption{padding:6px 12px;font-variant-numeric:tabular-nums}
+canvas{display:block;width:100%;height:auto}#marks{cursor:crosshair;height:38px}section{margin:10px 0}
+#detail{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding-top:10px;border-top:1px solid #aaa}
+#metric{font-size:16px;margin:5px 0}footer{font-size:13px;border-top:1px solid;margin-top:10px;padding-top:8px}
+#address,#evidence{font-size:14px;margin:4px 0}#status{min-height:1.5em}
+@media(max-width:700px){body{padding:10px}#detail{display:block}#fronts{grid-template-columns:1fr}h1{font-size:24px}button,select{font-size:14px}#totals{font-size:13px}figcaption{font-size:13px}nav{justify-content:flex-start}}
+</style>
+<header><h1>RectoBridge Join</h1><span id="totals"></span></header>
+<nav>
+<label>Strip <select id="strip"></select></label>
+<div><button id="back" aria-label="Previous seam">‹</button>
+<select id="seam" aria-label="Seam"></select>
+<button id="next" aria-label="Next seam">›</button></div>
+<label>Ink scale <input type="range" min="1" max="6" value="2" id="zoom"></label>
+</nav>
+<div id="fronts">
+<figure><canvas id="left" width="940" height="428"></canvas><figcaption id="sourceL"></figcaption></figure>
+<figure><canvas id="right" width="940" height="428"></canvas><figcaption id="sourceR"></figcaption></figure>
+</div>
+<section>
+<div class="row"><span id="status" role="status"></span><small>Each tick marks a joined row on the left map. Click to inspect.</small></div>
+<canvas id="marks" width="1800" height="55" aria-label="Joined rows"></canvas>
+<div class="row">
+<button id="prevFace" aria-label="Previous bridge">−</button>
+<input type="range" id="pos" min="0" value="0" aria-label="Bridge">
+<button id="nextFace" aria-label="Next bridge">+</button>
+<button id="weak">Next M7 miss</button>
+<button id="save">Export selection</button>
+</div>
+</section>
+<div id="detail">
+<div><div class="row"><h2>Source faces and bridge</h2><label>Tilt <input type="range" min="0" max="85" id="tilt" value="40"></label></div>
+<canvas id="mesh" width="900" height="286"></canvas></div>
+<div><h2 id="number"></h2><p id="metric"></p><div id="address"></div><p id="evidence"></p></div>
+</div>
+<footer>Source surfaces and ink · VOLUTA by AndreasHad04 and Studio by Priyank Aranke, CC BY-NC 4.0. Native coordinates are in voxels. The shaded face connects existing vertices. The two images show separate source crops.</footer>
+<script src="rolls.js"></script><script src="join_view.js"></script>
+</html>

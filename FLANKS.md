@@ -1,5 +1,7 @@
 # Follow a winding across a seam
 
+The [local correction](JOIN_STACK.md#predicting-a-hidden-interval) revisits the same 279 eligible pairs with a second fit to the visible shoulders. The window and placement results below document the earlier method.
+
 [Pair measurements](results/flanks.csv) · [All window requests](results/joined-windows.csv) · [Data and software credits](NOTICE.md#winding-comparisons)
 
 Two neighbouring windings share a strip of papyrus. An **interval test** hides some of the known correspondences and asks where the other grid should land. An **export test** asks for an actual connected piece across the seam, with all available geometry. The two procedures answer different questions.

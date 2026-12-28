@@ -1,5 +1,7 @@
 # Join a stack of winding maps
 
+The [interior check](JOIN_STACK.md#missing-maps-in-the-t2-stack) adds a geometry-only option for the 37 t2 maps. It stops four former jumps and sends two more registered neighbours to review. The original run below retains its registration check.
+
 On PHerc0139 the [assembler](chain_run.py) puts **35 of 37** registered maps into four continuous TIFXYZ strips. The largest strip spans 12 maps and 570.72 cm². The longest by map count spans 13. The [local windows](FLANKS.md) answer a different question about a chosen passage on two windings. Here the input is a stack of t2 charts in one scan, and a join has to survive all the way to the final grid.
 
 [Every strip](results/chain-strips.csv) · [All 36 boundaries](results/chain-seams.csv) · [Missing turns](results/chain-skip.csv) · [Edge probes](results/chain-probes.csv) · [Credits](NOTICE.md#winding-comparisons)

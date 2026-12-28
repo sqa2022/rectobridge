@@ -20,7 +20,7 @@ TURNS = tuple(f"0139_w{i:03}" for i in range(59, 22, -1))
 NEIGHBOURS = set(itertools.pairwise(TURNS))
 
 
-def groups(grids, joins):
+def groups(grids, joins, core_library=None):
     start = 0
     seq, votes, radius = order(grids, CENTER)
     ordered = [grids[i] for i in seq]
@@ -42,8 +42,13 @@ def groups(grids, joins):
         joins.append(row)
         try:
             guard(vote, ratio)
-            if (a.name, b.name) not in NEIGHBOURS:
-                raise patch.JoinRejected("Not consecutive in the registration list")
+            if core_library is None:
+                if (a.name, b.name) not in NEIGHBOURS:
+                    raise patch.JoinRejected("Not consecutive in the registration list")
+            else:
+                from chain_core import corroborate
+
+                corroborate(a, b, vote, core_library)
             seam = link(a, b)
         except patch.JoinRejected as exc:
             row["reason"] = str(exc)
@@ -98,7 +103,7 @@ def save(folder, grids, links, joins):
     return result, contacts
 
 
-def run(sources, folder):
+def run(sources, folder, core_library=None):
     if len(sources) < 4 or len(sources) > 37:
         raise ValueError("Provide 4 to 37 original PHerc0139 t2 maps")
     names = {src.name for src in sources}
@@ -108,7 +113,7 @@ def run(sources, folder):
     folder.mkdir(exist_ok=False, parents=True)
     joins = []
     strips = []
-    for group, links, rows in groups(grids, joins):
+    for group, links, rows in groups(grids, joins, core_library):
         name = f"strip-{len(strips):02}"
         info, _ = save(folder / name, group, links, rows)
         strips.append(info)
@@ -123,5 +128,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("sources", nargs="+", type=Path)
+    parser.add_argument(
+        "--core-library",
+        type=Path,
+        help="Use only geometry to check neighbours, including full interior distances",
+    )
     args = parser.parse_args()
-    run(args.sources, args.output)
+    run(args.sources, args.output, args.core_library)

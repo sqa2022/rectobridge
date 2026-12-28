@@ -91,7 +91,7 @@ def transfer(anchors, center, pitch):
     return Transfer(pivot, radius, coefficients)
 
 
-def predict_intervals(data, pitch, eligible):
+def predict_intervals(data, pitch, eligible, *, predictor=None):
     """Cross-fit without measuring, filtering or fitting on any hidden match."""
     a = np.asarray(data)
     if not 0 < pitch <= 1.5 or eligible.shape != (len(a),) or eligible.dtype != bool:
@@ -103,6 +103,9 @@ def predict_intervals(data, pitch, eligible):
         use = (bands == k) & eligible
         visible = bands % 4 != k % 4
         center = width * (k + 0.5) - 0.5
-        model = transfer(a[visible, :4], center, pitch)
-        prediction[use] = model(a[use, :2])
+        if predictor is None:
+            model = transfer(a[visible, :4], center, pitch)
+            prediction[use] = model(a[use, :2])
+        else:
+            prediction[use] = predictor(a[visible, :4], a[use, :2], center, pitch)
     return prediction
