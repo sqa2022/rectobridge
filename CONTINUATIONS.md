@@ -1,5 +1,7 @@
 # Selecting a continuation across a gap
 
+With multiple observations of the same edge, try [voting across breaks](BATCH.md). The single-location rule below requires no correspondence between target identities at different sites.
+
 ## When a shorter candidate list should still work
 
 Use `python tear.py result.json --selective` on a FiberJoin result containing CT extension distances. The first choice is for review. An empty match leaves the pieces separate. A unique winner must have strong fibre continuity and enough geometric support, or a close landing with a clear lead over the next candidate. Adding a distant sheet no longer changes the weight of every other distance.

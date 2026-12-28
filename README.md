@@ -1,5 +1,9 @@
 # RectoBridge
 
+**[Choose a continuation at several breaks](BATCH.md)** · [All 17 panels](results/batch.csv) · [Broken-track tests](results/track-switches.csv)
+
+If several cuts on one side of a fragment share target surfaces, the clearest measurements can resolve a close choice elsewhere. Across the 792 trials with a recorded FiberJoin decision, this ranks 707 continuations correctly, up from 593 using a single cut. Of 295 recommendations, 199 also pass the stricter check for a possible sheet switch. The replays use FiberJoin's measurements and stable identities across cuts.
+
 **[Cross a height boundary](TOWER.md)** · [Select a continuous patch](tower_pick.py) · [Check the paper direction](DIRECTIONS.md)
 
 Give the search one point in PHerc0175A and export the closest connected surface. On 815 strips the selected chart covers 55.11% of the other points within three voxels and 15°, compared with 29.60% for winding-scan. One chart can cover both sides of a former height cut on 36 of 56 test strips. The [PHerc0800 comparison](DIRECTIONS.md) measures the trade between local coverage and fragmentation.
