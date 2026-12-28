@@ -1,4 +1,4 @@
-"""Trace level-one M7 masks with short, independently supported rim extensions."""
+"""Trace M7 masks with short, independently supported rim extensions."""
 
 import argparse
 import hashlib
@@ -17,15 +17,18 @@ from slab import consolidate, export, pieces, save, trace
 from survey import ROOT, checksums
 
 
-def extend(sheet, v, pitch, minimum):
+def extend(sheet, v, pitch, minimum, scale=2):
     """Extrapolate the interior slopes, then look for nearby support on a new ray."""
+    if scale not in (2, 4):
+        raise ValueError("Expected a level-one or level-two mask")
+    stride = 8 // scale
     field = sheet.depth
     row = sheet.row
     col = sheet.column
     a = sheet.axis
     top, left = int(row > 0), int(col > 0)
-    bottom = int(row + len(field) < len(v) // 4)
-    right = int(col + field.shape[1] < v.shape[1 + a] // 4)
+    bottom = int(row + len(field) < len(v) // stride)
+    right = int(col + field.shape[1] < v.shape[1 + a] // stride)
     f = np.pad(field, ((top, bottom), (left, right)))
     row -= top
     col -= left
@@ -52,38 +55,45 @@ def extend(sheet, v, pitch, minimum):
         return [sheet] if sheet.area >= minimum else []
     prior = prior[valid]
     axis = v.swapaxes(1, 2) if a else v
-    k = np.rint(prior / 2).astype(int)[:, None] + np.arange(-4, 5)
+    k = np.rint(prior / scale).astype(int)[:, None] + np.arange(-4, 5)
     valid = (k > 0) & (k < axis.shape[-1])
     active = (
         axis[
-            (y[:, None] + row) * 4,
-            (x[:, None] + col) * 4,
+            (y[:, None] + row) * stride,
+            (x[:, None] + col) * stride,
             k.clip(0, axis.shape[-1] - 1),
         ].astype(bool)
         & valid
     )
-    score = np.where(active, abs(2 * k - prior[:, None]), 1000.0)
+    score = np.where(active, abs(scale * k - prior[:, None]), 1000.0)
     hit = score.min(1) <= 4
     nearest = score.argmin(1)
-    close = (abs(k - k[np.arange(len(k)), nearest, None]) <= 2) & active
-    obs = (2 * k * close).sum(1) / close.sum(1).clip(1)
-    f[y[hit], x[hit]] = np.clip((prior[hit] + obs[hit]) / 2, 1, 2 * axis.shape[-1] - 1)
+    close = (abs(k - k[np.arange(len(k)), nearest, None]) <= 4 // scale) & active
+    obs = (scale * k * close).sum(1) / close.sum(1).clip(1)
+    f[y[hit], x[hit]] = np.clip(
+        (prior[hit] + obs[hit]) / 2, 1, scale * axis.shape[-1] - 1
+    )
     return list(pieces(np.where(f > 0, f, np.nan), row, col, a, pitch, minimum))
 
 
-def surface(v, kernel, pitch, steps=4):
+def surface(v, kernel, pitch, steps=4, *, scale=2, minimum=0.3):
     if not 0 <= steps <= 4:
         raise ValueError("Use zero to four steps")
+    if scale not in (2, 4) or not 0 < minimum <= 100:
+        raise ValueError("Check mask scale and area threshold")
+    seed = min(minimum, 0.14) if steps else minimum
     items = []
     for a in range(2):
-        parts = list(trace(v, a, pitch, kernel, 0.14 if steps else 0.3, 110, 2))
+        parts = list(trace(v, a, pitch, kernel, seed, 110, scale))
         for i in range(steps):
             new = []
             for part in parts:
-                new.extend(extend(part, v, pitch, 0.3 if i + 1 == steps else 0.14))
+                new.extend(
+                    extend(part, v, pitch, minimum if i + 1 == steps else seed, scale)
+                )
             parts = new
         items.extend(parts)
-    return list(consolidate(items, np.array(v.shape) // 2, pitch, 0.3))
+    return list(consolidate(items, np.array(v.shape) * scale // 4, pitch, minimum))
 
 
 class Inputs:

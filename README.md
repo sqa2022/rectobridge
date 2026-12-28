@@ -4,6 +4,12 @@ RectoBridge traces papyrus in CT, keeps neighbouring sheets apart and reads the 
 
 [Trace a patch](POINT.md) · [Join two patches](JOIN.md) · [Read eight turns](LEAVES.md) · [Repair a slip](STITCH.md) · [Trace without seeds](RADIAL.md) · [Choose a branch](FORK.md) · [Find a missing sheet](GAPS.md)
 
+## Follow a surface across sampling grids
+
+[**Three-view tracing**](STAGGER.md) · [Eight scan comparisons](results/normal-rays.csv) · [Recovering hidden tiles](results/tile-next.csv) · [Choosing a continuation](FIBRES.md)
+
+Trace a region from three origins and join overlapping pieces without moving the measured vertices. Across 728 annotated strips, the joined grids cover 82.16% of sampled positions within three voxels. One grid per strip covers 72.91%. The [breakdown by scan](STAGGER.md#the-same-728-strips-in-eight-volumes) shows where a whole winding still gives a longer continuous reading.
+
 ## Trace a box and read the best-supported surface
 
 [**Run the tracer**](SURVEY.md) · [Five reference windows](results/box-trials.csv) · [26 regional results](results/survey-results.csv) · [28 end-to-end CT runs](results/direct-results.csv)

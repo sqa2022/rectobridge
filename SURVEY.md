@@ -4,6 +4,8 @@
 
 Choose a route based on the input. With the M7 surface prediction, trace all visible sheets in a large rectangular box. With CT alone, run a small learned detector on a local volume, trace its ridges, render the best-supported large chart and optionally run Reader V5. Both paths use the same compressed surface format. Neither needs a hand-placed seed, scroll centre or winding number.
 
+For a second pass on the same masks, [trace staggered views and join them](STAGGER.md). The comparison with First-pass Sheets uses exact triangle intersections.
+
 ## Start with one scroll
 
 Install [the dependencies](requirements.txt). The CT route also needs PyTorch. The benchmark used Python 3.12 and PyTorch 2.8 on CPU. All output directories should be new. Only commands with `--fetch` download CT or M7 blocks.

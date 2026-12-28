@@ -169,8 +169,13 @@ def save(path, origin, items, source):
     if "scan" not in source:
         raise ValueError("Identify the source scan")
     field = "CT ridge predictions" if source.get("model") == "tissue" else "M7 sections"
+    method = "grid tracking, overlap removal"
+    if "phase" in source:
+        method = "staggered grid tracking and rim extension with overlapping views"
+        if source.get("joined"):
+            method += ", contact-guided joining"
     desc["changes"] = (
-        f"Two orthogonal {field}, grid tracking, overlap removal, quarter-voxel depth quantization."
+        f"Two orthogonal {field}, {method}, quarter-voxel depth quantization."
     )
     charts = []
     with ZipFile(path, "x", compression=ZIP_DEFLATED, compresslevel=5) as pack:

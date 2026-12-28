@@ -4,6 +4,8 @@
 
 Open the downloaded HTML and select **Across turns**. Follow 55 → 107 → 114 in the first strip. These three pieces meet along a cut through PHerc0139. The slider shows the radius on two rays to either side of the join. Switch to **Overlapping patches** and select group 34. Five patches contributed vertices even though three of their proposed links disagreed with the rest of the group. In group 38 only four of nine contributed.
 
+For a gap inside a chart, [compare boundary filling with contact-guided repair](STAGGER.md#can-a-second-view-reconstruct-a-missing-tile). For a shortlist of possible continuations, [check the fibre and CT evidence](FIBRES.md).
+
 ## Joining the ends of a winding
 
 A [radial reconstruction](RADIAL.md) cuts the roll from the centre outwards. Each time the papyrus crosses this cut, the reconstruction stops. Matching the ends lets a reader follow the same surface through successive turns. We started from 596 pieces, with a maximum area of 36.39 cm². The longest result has **2,369,222 vertices, 156.57 cm² and a span of 8.44 turns**. It contains holes. Its extent measures the distance around the roll, with the innermost and outermost pieces occupying partial turns.
