@@ -20,6 +20,8 @@ __pycache__/
 !example.npz
 !bridge.npz
 !edge.npz
+!point.npz
+!/results/point-grids.npz
 !step.npz
 !recenter.npz
 !transport.npz

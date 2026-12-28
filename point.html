@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
+<title>Trace from a point · RectoBridge</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1280px;padding:16px 24px;color:#111;background:#fff;font:15px/1.45 system-ui,sans-serif}
+h1{font:normal clamp(30px,4vw,48px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:16px 0 8px}
+header,.row,figcaption,.tools{display:flex;align-items:center;justify-content:space-between;gap:.55em;flex-wrap:wrap}
+header{border-top:3px solid;padding:9px 0}header span{font-size:13px}p{margin:6px 0 14px}button,select,input,.file{font:inherit;color:inherit;max-width:100%;accent-color:#111}
+button,select,.file,input[type=number]{background:#fff;border:1px solid #888;border-radius:4px;padding:6px 10px}
+button:disabled{color:#999;cursor:default}input,select,button,.file{cursor:pointer}button:not(:disabled):hover,.file:hover{background:#eee}button.main:not(:disabled){background:#111;color:white}
+input[type=number]{width:96px;cursor:text;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:9px 0}input[type=checkbox]{vertical-align:middle}
+.tools{justify-content:flex-start}.file input{position:absolute;width:1px;height:1px;opacity:0}.file:focus-within{outline:2px solid}
+.controls{padding:12px 0;border-top:1px solid;border-bottom:1px solid #bbb;margin-top:18px}
+#plots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:12px 0 0}figure{margin:0}
+figcaption{font-size:14px;letter-spacing:.01em;margin-bottom:5px;min-height:22px}
+canvas{display:block;background:#101010;width:100%;aspect-ratio:1;touch-action:manipulation;cursor:crosshair}
+output,#stats{font:13px/1.5 ui-monospace,monospace}#stats{margin:10px 0 16px}
+#status{min-height:1.5em;margin:8px 0}#status[role=alert]{font-weight:650}
+#source,footer,details{font-size:13px;overflow-wrap:anywhere}#source{margin:12px 0}
+details{border-top:1px solid #bbb;padding:10px 0}summary{font-weight:650;cursor:pointer}
+footer{padding:6px 0 12px}a{color:inherit}#ruler{border-top:1px solid #aaa;padding-top:9px}
+@media(max-width:880px){#plots{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}body{padding:10px;font-size:14px}button,select,input[type=number],.file{padding:6px 7px}figcaption{font-size:12px}input[type=number]{width:83px}#stats{font-size:12px}}
+@media(max-width:360px){#plots{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}button[aria-pressed=true],button[aria-pressed=true]:hover{background:#111;color:white;border-color:#111}
+#compare{padding:0 0 9px;font-size:14px} #scores{font:13px/1.4 system-ui,sans-serif}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<header><strong>RectoBridge</strong><span>Local CT tracing &nbsp; / &nbsp; Single seed</span></header>
+<h1>Trace a sheet from one point</h1>
+<p>Click a fibre in any cut. The white line follows the fitted surface. Move through the volume to check that it stays on the paper.</p>
+<div class="row">
+  <div class="tools"><select id="samples" aria-label="Example"></select><label class="file">Open .npy<input type="file" accept=".npy" id="file"></label><button id="reset">Reset</button><button id="undo" disabled>Undo</button></div>
+  <button id="download" class="main" disabled>Export TIFXYZ ↓</button>
+</div>
+<div class="row controls">
+  <div class="tools"><label>Size <select id="size"><option value="3">25 × 25</option><option value="4">33 × 33</option><option value="5" selected>41 × 41</option><option value="6">49 × 49</option></select></label>
+  <label><input type="checkbox" id="snap"> Adjust seed</label><label><input type="checkbox" id="show" checked> Trace</label></div>
+  <button id="centre">Go to seed</button>
+</div>
+<div class="row" id="compare" hidden>
+ <div class="tools" role="group" aria-label="Compare surfaces">
+   <button id="fit" aria-pressed="true">Current fit</button>
+   <button id="old" aria-pressed="false">Previous fit</button>
+   <button id="reference" aria-pressed="false">ATLAS reference</button>
+ </div>
+ <output id="scores"></output>
+</div>
+<div id="plots">
+ <figure><figcaption><b>XY</b><output id="zv"></output></figcaption><canvas id="xy" width="592" height="592" aria-label="Axial CT"></canvas><input id="z" type="range" aria-label="Z plane"></figure>
+ <figure><figcaption><b>XZ</b><output id="yv"></output></figcaption><canvas id="xz" width="592" height="592" aria-label="Coronal CT"></canvas><input id="y" type="range" aria-label="Y plane"></figure>
+ <figure><figcaption><b>YZ</b><output id="xv"></output></figcaption><canvas id="yz" width="592" height="592" aria-label="Sagittal CT"></canvas><input id="x" type="range" aria-label="X plane"></figure>
+ <figure><figcaption><b>Surface</b><output id="dv"></output></figcaption><canvas id="paper" width="592" height="592" aria-label="Papyrus texture"></canvas><input id="depth" type="range" aria-label="Normal offset" min="-8" max="8" value="0"></figure>
+</div>
+<div class="row" id="ruler"><output id="xyz"></output><output id="timing" aria-live="polite"></output></div>
+<p id="status" role="status"></p>
+<details id="world"><summary>Volume coordinates</summary>
+<p>Set the level-zero XYZ origin of the local block before exporting. Indices start at zero. All measurements are in voxels.</p>
+<div class="tools"><label>X <input type="number" min="0" id="ox" value="0"></label><label>Y <input type="number" min="0" id="oy" value="0"></label><label>Z <input type="number" min="0" id="oz" value="0"></label></div>
+<p id="source"></p></details>
+<details><summary>Controls and input format</summary>
+<p>Use the three slice sliders to position the crosshair, then click on a visible line of paper. Clicking the surface moves the crosshair without changing the mesh. The fourth slider samples CT along the surface normal. With a confirmed annotation, keep <b>Adjust seed</b> off. For an approximate click it allows a correction of at most 2.5 voxels.</p>
+<p>Use a local C-order uint8 NumPy array in Z, Y, X order, from 65 to 512 voxels on each side. For a 41 × 41 trace, leave about 60 voxels around the seed. The model expects isotropic CT similar to the examples. Raw intensity, a ridge or a plausible texture alone cannot identify a sheet. Inspect the three cuts before using a patch.</p>
+<p>The comparison buttons switch the trace and texture at the original seed. The scores use the full reference strip within 8–40 voxels of its centre. The ATLAS panel shows the central square. Press Reset to recover a comparison after editing.</p>
+<p>The ZIP contains a candidate surface with a nominal two-voxel pitch, its seed and the origin. Export only after checking the edges of the block. Use a scratch volume package for review. The tracer and data stay in this tab.</p></details>
+<footer><p id="license">RectoBridge by sqa2022. Code MIT. Models and bundled CT crops CC BY-NC 4.0. Vesuvius Challenge open data, CT scans of Herculaneum Papyri by Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al. (2026). ATLAS-15k seeds, reference grids and training coordinates by Samir Lerognon, MIT. Sources and data terms at https://github.com/sqa2022/rectobridge/blob/main/NOTICE.md</p><details><summary>MIT licence</summary><pre>Copyright (c) 2026 Samir Lerognon (ATLAS-15k)
+__LICENSE__</pre></details></footer>
+<script>
+__TRACE__
+__ZIP__
+const samples=__CASES__;
+const edge="__EDGE__", snapWeights="__SNAP__";
+__LOGIC__
+</script>
+</html>

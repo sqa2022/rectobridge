@@ -1,5 +1,11 @@
 # Data credits
 
+## Point tracer
+
+The two HTML files under `results/point-*`, the illustrations, `point.npz` and the CT-based predictions use the [Vesuvius Challenge open data](https://github.com/ScrollPrize/open-data), CT scans of Herculaneum Papyri by Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al. (2026). [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Changes include cropping, resampling, fitting and contrast adjustment. The [case list](results/point-cases.csv) identifies the eight source volumes. The local-only build includes the learned weights without CT examples.
+
+Reference grids in `results/point-grids.npz`, the comparison viewer, training and test coordinates use Samir Lerognon's [ATLAS-15k](https://huggingface.co/datasets/Qualzz20/ATLAS-15k/tree/fabd0c5496d5584a5f4c5783ee60d471198e182f), copyright © 2026 Samir Lerognon, [MIT](LICENSE). The RectoBridge software is MIT licensed.
+
 ## Eight leaves
 
 The release under `results/leaf-*` and `results/leaves*` covers PHerc0139, scan 20250728140407 at 9.362 µm. It uses the CT, M7, VOLUTA v1.1 meshes and quality maps credited under [Radial tracing](#radial-tracing). Reference ink comes from the same [VOLUTA release](https://github.com/AndreasHad04/pherc139-unrolled/tree/f213afe7e8ce8f6e6eb2b6037b82895b707b97ac) by AndreasHad04, using Priyank Aranke's Studio model on the 20261223220525 reconstruction. We projected that ink onto the original volume's rays, cropped and contrast-adjusted views, traced and refined eight surfaces and generated new ink maps on their CT slabs. Derived data and images are [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).

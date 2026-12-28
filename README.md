@@ -2,7 +2,17 @@
 
 RectoBridge traces papyrus in CT, keeps neighbouring sheets apart and reads the resulting surfaces. The tools run on a CPU and export TIFXYZ for Volume Cartographer.
 
-[Read eight turns](LEAVES.md) · [Repair a slip](STITCH.md) · [Trace without seeds](RADIAL.md) · [Choose a branch](FORK.md) · [Find a missing sheet](GAPS.md)
+[Trace a patch](POINT.md) · [Read eight turns](LEAVES.md) · [Repair a slip](STITCH.md) · [Trace without seeds](RADIAL.md) · [Choose a branch](FORK.md) · [Find a missing sheet](GAPS.md)
+
+## Start with one point
+
+**[Download the offline tracer](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/point-tracer.html)** · **[Open your own CT](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/point-local.html)** · [See all eight scrolls and replay the tests](POINT.md)
+
+Open the downloaded HTML file and click a fibre. The tracer grows a surface, shows it in three linked cuts and exports a candidate TIFXYZ mesh. In the first example, switch between **Previous fit** and **Current fit** to follow the bend in the lower right. Click the surface texture to find the same feature in the CT.
+
+![A single seed and the three cuts through the resulting patch on PHerc0125](results/point-reader.png)
+
+Across 80 seeds on eight scrolls, **84.56%** of nearby ATLAS reference vertices fell within two voxels of the surface, up from **81.79%** with our earlier fitter. With starts displaced two voxels either way, the optional correction raised coverage from **69.05% to 72.19%**. [Matched CT cuts and textures](POINT.md#eight-scrolls-at-the-same-scale) show where it works and where the trace still jumps.
 
 ## Where two sheets trade places
 
