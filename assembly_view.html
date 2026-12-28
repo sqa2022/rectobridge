@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RectoBridge · Follow a seam</title>
+<style>
+*{box-sizing:border-box}body{max-width:1040px;margin:auto;padding:clamp(14px,4vw,46px);font:16px/1.45 system-ui;color:#151515}
+h1{font:clamp(34px,6vw,60px)/1.07 Georgia,serif;margin:.3em 0}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{font-size:13px;border-bottom:1px solid;padding:9px 0}footer{border-top:1px solid;border-bottom:0;margin-top:26px}
+select,button,input{font:inherit;accent-color:black;max-width:100%}button,select{padding:7px 12px;background:white;color:black;border:1px solid #aaa;border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{background:#161616;color:white}button:hover,select:hover{border-color:#111}
+#map{display:block;margin:auto;width:100%;height:100%;object-fit:contain}figure{margin:16px 0;border:1px solid #bbb;background:#fafafa;padding:10px}
+#fig{height:clamp(200px,34vw,340px)}#choices{display:flex;flex-wrap:wrap;gap:5px}#choices button{font-size:14px}
+#readout{font:15px/1.55 ui-monospace,monospace;overflow-wrap:anywhere;min-height:2em}#profile{width:100%;max-width:530px;display:block}
+#details{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;border-top:1px solid #bbb;margin:18px 0}
+[hidden]{display:none!important}input{width:100%}a{color:inherit}p{max-width:80ch}#metric{font-variant-numeric:tabular-nums}
+@media(max-width:620px){#details{grid-template-columns:1fr}nav{align-items:stretch}#choices button{padding:7px}#fig{height:192px}}
+</style>
+<header><b>RectoBridge</b><span>Geometry inspector &nbsp; / &nbsp; offline</span></header>
+<h1>Follow a seam</h1>
+<p id="intro"></p>
+<nav><div><button id="turns">Across turns</button> <button id="patches">Overlapping patches</button></div>
+<select id="case" aria-label="Choose a surface"></select></nav>
+<p id="metric"></p>
+<figure id="fig"><canvas id="map" aria-label="Surface coverage by source"></canvas></figure>
+<div id="choices"></div>
+<p id="readout" aria-live="polite"></p>
+<section id="details"><div><canvas id="profile" width="530" height="184" aria-label="Two radii either side of this join"></canvas></div><div>
+<label>Inspect the cut at Z <strong id="z"></strong><input type="range" id="slider" min="0" value="0"></label>
+<div id="evidence"></div></div></section>
+<footer>Coordinates are in native scan voxels. Patches from Samir Lerognon, ATLAS-15k (MIT). Radial surfaces adapted from
+<a href="https://github.com/ScrollPrize/open-data">Vesuvius Challenge scans</a> of PHerc0139, Angelotti, Parsons, Johnson, Dal Prà, Rudolph, Tafforeau, Mirone et al. (2026), <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. The polygons show coverage and source ownership. For physical distances use the exported XYZ grids.</footer>
+<script>
+const data=__SURFACES__, $=id=>document.getElementById(id)
+let turns=true,item,active=0,raw,version=0
+const fmt=x=>Number(x).toLocaleString('en-US')
+function mode(rolls){
+ turns=rolls
+ $('turns').setAttribute('aria-pressed',turns)
+ $('patches').setAttribute('aria-pressed',!turns)
+ $('intro').textContent=turns?'The scan was cut along a ray. Pick a boundary to see how the radii meet across that cut. The highlighted pieces come from successive turns.':'Pick a source to locate the part it contributes. The first patch stays fixed. White gaps mark areas with no accepted geometry.'
+ const set=turns?data.rolls:data.groups
+ $('case').replaceChildren(...set.map((r,i)=>new Option(turns?'Strip '+i+' · '+r.area.toFixed(2)+' cm²':r.name+' · '+r.info.sources[0].split('-')[0],i)))
+ $('case').value=turns?'0':'14'
+ select()
+}
+function select(){
+ const stamp=++version
+ item=(turns?data.rolls:data.groups)[+$('case').value]
+ const labels=turns?item.seams.map(s=>s.note.left+' → '+s.note.right):item.info.sources.map((s,i)=>i?'Patch '+(i+1):'Reference')
+ $('choices').replaceChildren(...labels.map((label,i)=>{const a=document.createElement('button');a.textContent=label;a.onclick=()=>show(i);return a}))
+ $('details').hidden=!turns
+ if(turns){$('metric').textContent=item.ids.length+' input charts · '+item.area.toFixed(2)+' cm² of connected faces · '+item.seams.length+' joins'}
+ else{const m=item.info.checks;$('metric').textContent=m.used+' of '+m.nodes+' patches · '+fmt(m.vertices)+' vertices · '+fmt(m.seams)+' seam edges · '+(100*(m.vertices/m.largest-1)).toFixed(1)+'% above the largest input'}
+ const img=new Image()
+ img.onload=()=>{
+  if(stamp!==version)return
+  const c=$('map');c.width=img.width;c.height=img.height
+  const ctx=c.getContext('2d',{willReadFrequently:true})
+  ctx.drawImage(img,0,0)
+  raw=ctx.getImageData(0,0,c.width,c.height)
+  show(0)
+  c.dataset.ready=String(stamp)
+ }
+ img.src=item.mask
+}
+function show(i){
+ active=i
+ Array.from($('choices').children).forEach((a,k)=>a.setAttribute('aria-pressed',k===i))
+ const c=$('map'),ctx=c.getContext('2d'),out=ctx.createImageData(c.width,c.height)
+ let total=0
+ for(let j=0;j<raw.data.length;j+=4){
+  let v=raw.data[j],value=v===0?250:v===i+1?12:turns&&v===i+2?92:v%2?176:209
+  if(v===i+1)total++
+  out.data.fill(value,j,j+3)
+  out.data[j+3]=255
+ }
+ ctx.putImageData(out,0,0)
+ if(turns){
+  const s=item.seams[i],x=s.x
+  ctx.setLineDash([6,5]);ctx.lineWidth=Math.max(1,c.width/1200)
+  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,c.height);ctx.stroke()
+  $('readout').textContent='Chart '+s.note.left+' meets '+s.note.right+' at column '+x+'. '+s.probes.length+' joined rows.'
+  $('slider').max=s.probes.length-1
+  $('slider').value=Math.floor(s.probes.length/2)
+  profile()
+ }else{
+  $('readout').textContent=item.info.sources[i]+' · '+fmt(total)+' vertices shown in black. '+Object.keys(item.info.rejected).length+' unused inputs.'
+ }
+}
+function profile(){
+ const s=item.seams[active], [z,...v]=s.probes[+$('slider').value],m=s.note
+ $('z').textContent=z
+ $('evidence').textContent=m.center+' of '+m.probes+' available midpoint probes hit M7. Both ends were within 3 voxels of the same registered winding at '+m.same3+' of '+m.n+' tested rows.'
+ const ctx=$('profile').getContext('2d')
+ ctx.clearRect(0,0,530,184)
+ ctx.textAlign='center';ctx.font='18px system-ui'
+ let center=(Math.min(...v)+Math.max(...v))/2
+ const x=i=>60+136*i,y=i=>83-100*(v[i]-center)/Math.max(14,Math.max(...v)-Math.min(...v))
+ for(let i=0;i<4;i++){
+  if(i>0){ctx.setLineDash(i===2?[5,5]:[]);ctx.beginPath();ctx.moveTo(x(i-1),y(i-1));ctx.lineTo(x(i),y(i));ctx.lineWidth=2;ctx.stroke()}
+  ctx.beginPath();ctx.arc(x(i),y(i),5,0,2*Math.PI);ctx.fill()
+  ctx.fillText(v[i].toFixed(2),x(i),y(i)-13)
+ }
+ ctx.fillText('Radius along four adjacent rays',265,172)
+}
+$('slider').oninput=profile
+$('case').onchange=select
+$('turns').onclick=()=>mode(true)
+$('patches').onclick=()=>mode(false)
+mode(true)
+</script></html>

@@ -1,5 +1,9 @@
 # Data credits
 
+## Multi-patch and radial assemblies
+
+The assembly examples, source masks, contact fits and ATLAS section of the inspector use the MIT licensed [ATLAS-15k grids](https://huggingface.co/datasets/Qualzz20/ATLAS-15k/tree/fabd0c5496d5584a5f4c5783ee60d471198e182f), copyright © 2026 Samir Lerognon. The source IDs are in [assembly-audit.csv](results/assembly-audit.csv). The roll files and the radial section of the inspector use PHerc0139, scan 20250728140407, the M7 predictions, original scan authors and registrations credited under [Radial tracing](#radial-tracing), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Changes include matching and trimming contours, TIFXYZ export, occupancy profiles and distance checks.
+
 ## Overlapping patches
 
 Original geometry for the [join study](JOIN.md) comes from [ATLAS-15k](https://huggingface.co/datasets/Qualzz20/ATLAS-15k/tree/fabd0c5496d5584a5f4c5783ee60d471198e182f), copyright © 2026 Samir Lerognon, [MIT](LICENSE). The archive of contact points, example input and joined meshes, donor masks, benchmark and audit tables use those terms. The underlying patches are credited by their ATLAS IDs in the [pair list](results/seam-pairs.csv) and example manifests.

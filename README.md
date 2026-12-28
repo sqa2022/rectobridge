@@ -4,6 +4,12 @@ RectoBridge traces papyrus in CT, keeps neighbouring sheets apart and reads the 
 
 [Trace a patch](POINT.md) · [Join two patches](JOIN.md) · [Read eight turns](LEAVES.md) · [Repair a slip](STITCH.md) · [Trace without seeds](RADIAL.md) · [Choose a branch](FORK.md) · [Find a missing sheet](GAPS.md)
 
+## Follow a seam across turns or overlapping patches
+
+[**Offline inspector**](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/assembly.html) · [**A 156.57 cm² candidate in TIFXYZ**](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/roll-example.zip) · [Reproduce the joins](ASSEMBLY.md)
+
+Trace the cut where one winding meets the next. The longest of 65 connected strips joins ten charts from the PHerc0139 sweep. The inspector also shows 47 groups of overlapping ATLAS patches. Select a source to see which vertices it contributed. All 47 assembled grids exceed the size of their largest input. [Checks and limitations](ASSEMBLY.md#what-survives-in-3d).
+
 ## Start with one point
 
 **[Download the offline tracer](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/point-tracer.html)** · **[Open your own CT](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/point-local.html)** · [See all eight scrolls and replay the tests](POINT.md)

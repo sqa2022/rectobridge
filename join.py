@@ -117,11 +117,16 @@ def project(a, b, c, step):
     uv = np.zeros((*valid.shape, 2))
     uv[valid] = chart(np.argwhere(valid))
     q, values = unique(*raster(uv, b, np.sign(np.linalg.det(chart.rotation))))
+    return attach(a, b.shape[:2], q, values, step)
+
+
+def attach(a, shape, q, values, step, *, local=False):
+    """Admit a projected donor only after checking shared and new 3D edges."""
     if not len(q):
         raise ValueError("No regular donor cells")
     offset = -np.minimum(q.min(0), 0)
     size = np.maximum(q.max(0) + 1, a.shape[:2]) + offset
-    if np.prod(size) > 4 * (np.prod(a.shape[:2]) + np.prod(b.shape[:2])):
+    if np.prod(size) > 4 * (np.prod(a.shape[:2]) + np.prod(shape)):
         raise ValueError("Irregular footprint")
     out = np.full((*size, 3), -1, np.float32)
     start = tuple(map(slice, offset, offset + a.shape[:2]))
@@ -131,9 +136,19 @@ def project(a, b, c, step):
     dst = tuple((q + offset).T)
     overlap = base[dst]
     discrepancy = np.linalg.norm(out[dst][overlap] - values[overlap], axis=1)
-    if len(discrepancy) < 300 or np.percentile(discrepancy, 95) > 2:
+    if len(discrepancy) < 300:
         raise Mismatch("Disagreement on shared region")
     fresh = outer[dst]
+    if np.percentile(discrepancy, 95) > 2:
+        if not local or (discrepancy <= 2).sum() < max(300, 0.5 * len(discrepancy)):
+            raise Mismatch("Disagreement on shared region")
+        # A disagreement elsewhere on a large overlap must never become a
+        # bridge. Require directly verified support behind every new seam.
+        good = np.zeros_like(base)
+        good[tuple((q[overlap][discrepancy <= 2] + offset).T)] = True
+        support = ndi.minimum_filter(good | ~base, size=5)
+        near = ndi.maximum_filter(base, footprint=ndi.generate_binary_structure(2, 1))
+        fresh &= (~near | support)[dst]
     # Never paint the same physical position twice along a returning fold.
     near, _ = cKDTree(a[a[:, :, 2] > 0]).query(values[fresh], distance_upper_bound=0.99)
     fresh[fresh] = ~np.isfinite(near)
