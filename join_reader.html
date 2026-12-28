@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RectoBridge · CT seam review</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:18px 22px 50px;max-width:1280px;color:#151515;background:white;font:15px/1.46 system-ui,sans-serif}header,.bar,nav,section{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{border-bottom:2px solid;padding-bottom:12px;justify-content:space-between}h1,h2,p,figure{margin:0}h1{font:600 30px/1.15 Georgia,serif;letter-spacing:-1px}h2{font-size:17px}small,figcaption,.muted{font-size:13px;color:#444}nav{padding:15px 0}button,select{font:inherit;background:white;color:#111;border:1px solid #999;border-radius:5px;padding:6px 10px;max-width:100%}button:enabled{cursor:pointer}button:hover:enabled,button[aria-pressed=true],.primary{background:#181818;color:white;border-color:#181818}button:disabled{color:#777;background:#eee}input{accent-color:black}input[type=range]{width:min(310px,40vw)}output,.mono{font:14px/1.4 ui-monospace,monospace;font-variant-numeric:tabular-nums}#pos{min-width:80px}.bar{justify-content:space-between;border-block:1px solid #ccc;padding:10px 0}section{margin:12px 0}.view{display:grid;gap:14px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);align-items:start}.pair{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.65fr)}.pair #obliqueFig{display:none}figure canvas{display:block;width:100%;background:#eee;border:1px solid black}figcaption{padding:0 0 5px;color:#111;min-height:25px}.grow{flex:1}hr{border:0;border-top:1px solid #ccc;margin:18px 0}.notice{background:#f4f4f4;padding:10px 13px;border-left:3px solid #111;margin:9px 0}#faceList{display:flex;flex-wrap:wrap;gap:4px}#faceList button{font:13px ui-monospace,monospace;padding:5px 7px}#faceList .alert{border:2px solid;border-radius:0}#profile{width:min(100%,385px);image-rendering:pixelated}#trace{display:block;width:100%;image-rendering:auto}a{color:inherit}#location{overflow-wrap:anywhere}#loading{color:#711}#oblique,#xy{image-rendering:pixelated}footer{margin-top:20px}details{margin:15px 0}summary{cursor:pointer;font-weight:600}label{display:flex;gap:6px;align-items:center}button:focus-visible,select:focus-visible{outline:3px double black;outline-offset:2px}
+@media(max-width:810px){.view,.pair{grid-template-columns:1fr 1fr}.view:not(.pair) figure:first-child,.pair figure:nth-child(3){grid-column:1/-1}.pair figure:nth-child(3){max-width:420px}body{padding:12px}header{gap:5px}nav,section{gap:7px}h1{font-size:25px}#position{width:100%}#pos{min-width:0}.bar{gap:6px}figcaption{font-size:12px}#longRow{overflow-x:auto}#trace{min-width:760px}}
+</style>
+</head>
+<body>
+<header><h1>RectoBridge · CT seam review</h1><span id="summary"></span></header>
+<nav>
+<select aria-label="Scan" id="scan"><option value="">All scans</option></select>
+<select aria-label="Filter" id="filter"><option value="all">All seams</option><option value="large">Larger fields</option><option value="pair">Compare landings</option><option value="flag">With warnings</option><option value="missing">Missing CT scores</option></select>
+<select aria-label="Seam" id="seam"></select><span class="grow"></span>
+<button id="prev" aria-label="Previous seam">←</button><output id="pos"></output><button id="next" aria-label="Next seam">→</button>
+</nav>
+<p id="empty" role="status"></p>
+<main id="results">
+<div class="bar"><h2 id="heading"></h2><section style="margin:0"><button id="regular">Median face</button><button id="paired">Compare landings</button></section></div>
+<section><label>Depth <input id="depth" type="range" min="-12" max="12" value="0"></label><output id="position"></output><button id="zero">Reset</button><span class="grow"></span><label><input type="checkbox" id="overlay" checked> Show crossing</label></section>
+<div class="view" id="view">
+<figure><figcaption id="cap"></figcaption><canvas id="surface" width="528" height="528"></canvas></figure>
+<figure id="nearFig" hidden><figcaption>Closest eligible landing</figcaption><canvas id="near" width="528" height="528"></canvas></figure>
+<figure><figcaption>CT · XY at the bridge centre</figcaption><canvas id="xy" width="388" height="388"></canvas></figure>
+<figure id="obliqueFig"><figcaption>CT · section along the crossing</figcaption><canvas id="oblique" width="388" height="388"></canvas></figure>
+</div>
+<p class="notice" id="description"></p><p id="loading" role="alert"></p>
+<div id="traceBlock">
+<section><h2>Follow the row</h2><span class="muted" id="length"></span></section>
+<div id="longRow"><canvas id="trace" width="1040" height="73"></canvas></div>
+<small>The bridge sits at the centre. The row ends at the first missing face on each side. Black indicates no samples. One cell spans 16 columns. Depth spans ±36 voxels.</small>
+</div>
+<hr>
+<section><h2>Every crossing on this seam</h2><span class="grow"></span><span id="flagCount"></span><button id="risk">Highest angle</button></section>
+<div id="faceList"></div>
+<small>Each number selects a profile below. A bold outline indicates a warning. A question mark indicates insufficient CT support. The images above stay on the selected survey field.</small>
+<section><canvas id="profile" width="360" height="65"></canvas><div class="grow"><strong id="angles"></strong><p id="location" class="mono"></p><small>Left cell · bridge · right cell, each at equal display width. The horizontal axis runs along the path.</small></div></section>
+<section><button id="export">Export selection</button><span class="muted">Coordinates refer to the original scan at level 0.</span></section>
+<details><summary>How to read these views</summary><p>The marked section follows the edge midpoints. XY shows their projection onto the slice through the midpoint. The side view contains the actual crossing. Each landing comparison uses the same left cell and a different right cell on the same map. The dashed line on the XY view points to the closest landing. The two surfaces share one contrast scale. White markers show the bridge. Turn them off for unobstructed texture.</p>
+<p>Scores measure directional CT intensity change. A strong change along the bridge relative to the surface normal increases the angle. A warning invites a closer look. Folds, noisy scans and changing fibres all affect the score. To move between seams use the arrow buttons. Use [ and ] for depth.</p></details>
+<footer><small>VOLUTA registration by AndreasHad04. CT from the Vesuvius Challenge. Resampled sections and measurements under CC BY-NC 4.0. <a href="https://github.com/sqa2022/rectobridge/blob/main/NOTICE.md">Credits and changes</a></small></footer>
+</main>
+<script src="review.js"></script><script src="index.js"></script>
+</body></html>

@@ -1,5 +1,7 @@
 # RectoBridge Join
 
+**[CT follow-up](JOIN_CT.md)** · Follow the same seams on four scans, compare alternative landings and recheck the mesh after screening.
+
 [All 36 strips](results/join-strips.csv) · [318 seams](results/join-seams.csv) · [Controls](results/join-controls.csv) · [Mask and t2 checks](results/join-mask.csv) · [Build instructions](#reproduce) · [Credits](NOTICE.md#turn-refinement-and-scan-atlas)
 
 Select a seam in the local inspector to see the ink on either side, the two original faces, the bridge between them and its four native coordinates. The longest output follows **60 consecutive maps** on PHercParis4. Every point of the output mesh has an integer address on an original map.

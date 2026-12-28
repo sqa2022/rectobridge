@@ -1,5 +1,9 @@
 # RectoBridge
 
+**[Follow 274 seams in CT](JOIN_CT.md)** · [Review tools](JOIN_CT.md#replay) · [Paired controls](results/join-ct-order.csv) · [Screened meshes](results/join-ct-screen.csv)
+
+The CT review samples 12,657 bridges on four scans. It flags 901 of 944 distance-only pairs inconsistent with map order and 52 of 297 consecutive pairs. The optional screened export keeps 268 seams. Open the local reader to compare landings, follow the long sections and inspect individual crossings.
+
 **[Join a roll and inspect each bridge](JOIN_STACK.md)** · [Assembly](join_roll.py) · [Missing-map tests](results/join-drop.csv) · [Placement on 279 pairs](results/join-intervals.csv)
 
 Join reconnects 354 registered VOLUTA maps into 36 strips across five scans. Each bridge connects original vertices with traceable addresses. On the separate Winding Join interval test the median of pair medians falls from 0.07033 to 0.06352 mm.

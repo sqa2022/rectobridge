@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 380" width="1050" height="380" font-family="Arial,sans-serif" font-size="15">
+<title>CT warning rates by map order and artificial end displacement</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="22" y="30" font-size="21" text-anchor="start">CT warnings by registered order</text>
+<text x="548" y="30" font-size="21" text-anchor="start">Warnings after moving one endpoint</text>
+<circle cx="28" cy="61" r="5" stroke="black" stroke-width="2" fill="white"/>
+<text x="42" y="66" font-size="15" text-anchor="start">Adjacent</text>
+<circle cx="202" cy="61" r="5" stroke="black" stroke-width="2" fill="black"/>
+<text x="216" y="66" font-size="15" text-anchor="start">Other order</text>
+<circle cx="554" cy="61" r="5" stroke="black" stroke-width="2" fill="white"/>
+<text x="568" y="66" font-size="15" text-anchor="start">Bridge</text>
+<circle cx="720" cy="61" r="5" stroke="black" stroke-width="2" fill="black"/>
+<text x="734" y="66" font-size="15" text-anchor="start">Original cell</text>
+<path d="M520 14 L520 355" fill="none" stroke="black" stroke-width="1"/>
+<text x="22" y="119" font-size="15" text-anchor="start">PHerc0139</text>
+<path d="M155 114 L465 114" fill="none" stroke="black" stroke-width="1"/>
+<circle cx="175.8988764044944" cy="114" r="5" stroke="black" stroke-width="2" fill="white"/>
+<text x="175.8988764044944" y="103" font-size="14" text-anchor="middle">6.7%</text>
+<circle cx="431.57992565055764" cy="114" r="5" stroke="black" stroke-width="2" fill="black"/>
+<text x="431.57992565055764" y="103" font-size="14" text-anchor="middle">89.2%</text>
+<text x="22" y="175" font-size="15" text-anchor="start">PHerc1451</text>
+<path d="M155 170 L465 170" fill="none" stroke="black" stroke-width="1"/>
+<circle cx="227.65625" cy="170" r="5" stroke="black" stroke-width="2" fill="white"/>
+<text x="227.65625" y="159" font-size="14" text-anchor="middle">23.4%</text>
+<circle cx="465.0" cy="170" r="5" stroke="black" stroke-width="2" fill="black"/>
+<text x="465.0" y="159" font-size="14" text-anchor="middle">100.0%</text>
+<text x="22" y="231" font-size="15" text-anchor="start">PHerc0332</text>
+<path d="M155 226 L465 226" fill="none" stroke="black" stroke-width="1"/>
+<circle cx="203.94736842105263" cy="226" r="5" stroke="black" stroke-width="2" fill="white"/>
+<text x="203.94736842105263" y="215" font-size="14" text-anchor="middle">15.8%</text>
+<circle cx="458.64102564102564" cy="226" r="5" stroke="black" stroke-width="2" fill="black"/>
+<text x="458.64102564102564" y="215" font-size="14" text-anchor="middle">97.9%</text>
+<text x="22" y="287" font-size="15" text-anchor="start">PHercParis4</text>
+<path d="M155 282 L465 282" fill="none" stroke="black" stroke-width="1"/>
+<circle cx="233.39080459770116" cy="282" r="5" stroke="black" stroke-width="2" fill="white"/>
+<text x="233.39080459770116" y="271" font-size="14" text-anchor="middle">25.3%</text>
+<circle cx="453.3895131086142" cy="282" r="5" stroke="black" stroke-width="2" fill="black"/>
+<text x="453.3895131086142" y="271" font-size="14" text-anchor="middle">96.3%</text>
+<text x="155.0" y="320" font-size="14" text-anchor="middle">0%</text>
+<text x="232.5" y="320" font-size="14" text-anchor="middle">25%</text>
+<text x="310.0" y="320" font-size="14" text-anchor="middle">50%</text>
+<text x="387.5" y="320" font-size="14" text-anchor="middle">75%</text>
+<text x="465.0" y="320" font-size="14" text-anchor="middle">100%</text>
+<text x="22" y="354" font-size="15" text-anchor="start">One sampled departure per map pair</text>
+<text x="593" y="299" font-size="14" text-anchor="end">0%</text>
+<path d="M604 294 L1016 294" fill="none" stroke="black" stroke-width="0.6" stroke-dasharray="6 5"/>
+<text x="593" y="250" font-size="14" text-anchor="end">25%</text>
+<path d="M604 245 L1016 245" fill="none" stroke="black" stroke-width="0.6" stroke-dasharray="6 5"/>
+<text x="593" y="201" font-size="14" text-anchor="end">50%</text>
+<path d="M604 196 L1016 196" fill="none" stroke="black" stroke-width="0.6" stroke-dasharray="6 5"/>
+<text x="593" y="152" font-size="14" text-anchor="end">75%</text>
+<path d="M604 147 L1016 147" fill="none" stroke="black" stroke-width="0.6" stroke-dasharray="6 5"/>
+<text x="593" y="103" font-size="14" text-anchor="end">100%</text>
+<path d="M604 98 L1016 98" fill="none" stroke="black" stroke-width="0.6" stroke-dasharray="6 5"/>
+<circle cx="610.0" cy="262.043523" r="5" stroke="black" stroke-width="2" fill="black"/>
+<path d="M610.0 262.043523 L675.5 252.622587" fill="none" stroke="black" stroke-width="2"/>
+<circle cx="675.5" cy="252.622587" r="5" stroke="black" stroke-width="2" fill="black"/>
+<path d="M675.5 252.622587 L741.0 215.9893785" fill="none" stroke="black" stroke-width="2"/>
+<circle cx="741.0" cy="215.9893785" r="5" stroke="black" stroke-width="2" fill="black"/>
+<path d="M741.0 215.9893785 L872.0 111.71272350000001" fill="none" stroke="black" stroke-width="2"/>
+<circle cx="872.0" cy="111.71272350000001" r="5" stroke="black" stroke-width="2" fill="black"/>
+<path d="M872.0 111.71272350000001 L1003.0 98.35551949999999" fill="none" stroke="black" stroke-width="2"/>
+<circle cx="1003.0" cy="98.35551949999999" r="5" stroke="black" stroke-width="2" fill="black"/>
+<text x="610.0" y="320" font-size="14" text-anchor="middle">0</text>
+<circle cx="610.0" cy="259.73204599999997" r="5" stroke="black" stroke-width="2" fill="white"/>
+<path d="M610.0 259.73204599999997 L675.5 247.284429" fill="none" stroke="black" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="675.5" y="320" font-size="14" text-anchor="middle">25</text>
+<circle cx="675.5" cy="247.284429" r="5" stroke="black" stroke-width="2" fill="white"/>
+<path d="M675.5 247.284429 L741.0 203.925505" fill="none" stroke="black" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="741.0" y="320" font-size="14" text-anchor="middle">50</text>
+<circle cx="741.0" cy="203.925505" r="5" stroke="black" stroke-width="2" fill="white"/>
+<path d="M741.0 203.925505 L872.0 127.73266100000001" fill="none" stroke="black" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="872.0" y="320" font-size="14" text-anchor="middle">100</text>
+<circle cx="872.0" cy="127.73266100000001" r="5" stroke="black" stroke-width="2" fill="white"/>
+<path d="M872.0 127.73266100000001 L1003.0 102.68136200000001" fill="none" stroke="black" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="1003.0" y="320" font-size="14" text-anchor="middle">150</text>
+<circle cx="1003.0" cy="102.68136200000001" r="5" stroke="black" stroke-width="2" fill="white"/>
+<text x="548" y="354" font-size="15" text-anchor="start">Offset in µm · equal weight per scan and seam</text>
+</svg>

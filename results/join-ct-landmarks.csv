@@ -1,0 +1,7 @@
+scan,label,listed,measured,paired,higher,ties,location_deg,comparison_deg,delta_deg
+PHerc0139,jump,24,14,14,6,0,33.59258,32.69834,-1.55713
+PHerc0139,fold cut short,4,4,4,2,0,32.64765,28.48389,1.9957
+PHerc1451,jump,19,17,17,12,0,38.28085,32.70596,8.07803
+PHerc1451,fold cut short,14,11,11,8,0,36.37918,32.24649,3.45833
+PHerc0332,jump,37,32,32,18,0,33.48305,30.98032,1.95622
+PHerc0332,fold cut short,20,20,20,16,0,42.5074,33.7003,9.08077
