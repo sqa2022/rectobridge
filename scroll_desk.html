@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RectoBridge · Scroll desk</title>
+<link rel="stylesheet" href="scroll_desk.css">
+<header>
+  <div class="title"><strong>RectoBridge</strong> <span>Scroll desk</span></div>
+  <nav aria-label="Workspace">
+    <button id="turn" aria-pressed="true">Registered ink</button>
+    <button id="strip">Independent surfaces</button>
+    <button id="field">CT &amp; Reader V5</button>
+  </nav>
+</header>
+<main>
+<section class="bar">
+<label>Scan <select id="scan"></select></label>
+<button id="prev" aria-label="Previous">←</button>
+<select id="page" aria-label="Turn or field"></select>
+<button id="next" aria-label="Next">→</button>
+<label id="sheets">Layer <select id="layer"></select></label>
+<label>Display <select id="view"></select></label>
+<label id="depthLabel" hidden>Depth <input type="range" id="depth" min="-10" max="10" value="0"><output id="plane">0</output></label>
+</section>
+<div id="rail" aria-label="Navigate the scan"></div>
+<div id="layout">
+  <section>
+    <div class="controls">
+      <span id="position"></span>
+      <button id="out" aria-label="Zoom out">−</button>
+      <button id="fit">Fit</button>
+      <button id="one">1:1</button>
+      <button id="in" aria-label="Zoom in">+</button>
+    </div>
+    <div id="stage"><canvas id="scene" tabindex="0" aria-label="Scroll image. Click to inspect. Scroll to zoom. Drag to pan."></canvas></div>
+    <p id="status" role="status"></p>
+  </section>
+  <aside>
+    <div class="eyebrow">Selection</div>
+    <h1 id="name"></h1>
+    <p id="caption"></p>
+    <dl id="read"></dl>
+    <button id="save" disabled>Export point ↓</button>
+    <button id="locate" hidden>Find nearby layers</button>
+    <div id="neighbours"></div>
+    <hr>
+    <div class="eyebrow" id="about"></div>
+    <p id="help"></p>
+    <p id="key"></p>
+  </aside>
+</div>
+<footer>
+<span>Click for XYZ · wheel to zoom · drag to pan · ← → to browse</span>
+<details><summary>Data &amp; credits</summary>
+<p>Registered ink maps and starting surfaces by AndreasHad04, VOLUTA. Mesh extensions, geometry checks, independent surfaces and CT sampling by RectoBridge. CT volumes and M7 predictions from the Vesuvius Challenge open data team. Local predictions use Reader V5. Dark marks are model output. Scan coordinates are in native voxels. Data remain subject to their source licences.</p>
+</details>
+</footer>
+</main>
+<script src="catalog.js"></script>
+<script src="scroll_desk.js"></script>
+</html>

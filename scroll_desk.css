@@ -1,0 +1,30 @@
+*{box-sizing:border-box}body{margin:0;color:#151515;background:white;font:15px/1.45 system-ui,sans-serif}
+header,.bar,nav,.controls,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header{border-bottom:1px solid #bbb;justify-content:space-between;padding:15px 3vw}
+.title{font:24px Georgia,serif;letter-spacing:-.5px}.title span{font:14px system-ui;letter-spacing:0;margin-left:12px}
+button,select{font:inherit;border:1px solid #aaa;border-radius:5px;background:white;color:inherit;padding:6px 10px;cursor:pointer;min-height:34px}
+button[aria-pressed=true],button:hover:not(:disabled){background:#191919;color:white}button:disabled{opacity:.45;cursor:default}
+nav button{border:1px solid transparent}main{max-width:1900px;margin:0 auto;padding:0 3vw}
+.bar{padding:16px 0}.bar label{font-size:13px;margin-right:8px}.bar select{margin-left:4px;font-size:15px}
+input{vertical-align:middle;accent-color:black}output{display:inline-block;width:25px}
+#rail{height:97px;overflow-x:auto;overflow-y:hidden;display:flex;border-block:1px solid #ddd;gap:2px;padding:5px 0}
+#rail button{flex:none;position:relative;min-width:55px;width:72px;height:72px;border:1px solid transparent;padding:0;overflow:hidden}
+#rail img{width:100%;height:100%;object-fit:contain;display:block;background:#eee}
+#rail button span{position:absolute;right:0;bottom:0;background:white;color:black;font:12px monospace;padding:2px 4px}
+#rail button.current{border:2px solid black}#rail button.current span{background:black;color:white}
+#rail .density{width:100%;height:72px;object-fit:fill;cursor:crosshair}
+#layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(268px,23%);gap:24px;padding-top:16px}
+aside{border-left:1px solid #ddd;padding-left:20px;font-size:14px}
+h1{font:27px Georgia,serif;margin:4px 0;overflow-wrap:anywhere}
+p{margin:10px 0 14px}.eyebrow{text-transform:uppercase;font-size:11px;letter-spacing:1.5px;font-weight:650}
+.controls{margin-bottom:8px;gap:5px}.controls button{padding:3px 10px;font-size:14px}
+#position{flex:auto;font-variant-numeric:tabular-nums}
+#stage{height:clamp(400px,calc(100vh - 350px),1050px);background:#ececea;border:1px solid #ccc}
+canvas{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+#status{font-size:13px;min-height:20px}
+dl{margin:16px 0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;overflow-wrap:anywhere}
+dt{font-weight:500}dd{margin:0;text-align:right;font:13px/1.5 ui-monospace,monospace}
+aside button{font-size:13px;margin:4px 4px 2px 0}
+hr{border:0;border-top:1px solid #ccc;margin:18px 0}
+footer{border-top:1px solid #ccc;justify-content:space-between;font-size:13px;padding:12px 0 20px}summary{cursor:pointer}
+@media(max-width:860px){#layout{grid-template-columns:1fr;gap:5px}aside{padding:0;border:0}#stage{height:54vh}.bar,.bar label{margin-right:0;gap:4px}.bar button,.bar select,nav button{font-size:13px;padding:5px}nav{gap:0}.controls{font-size:13px}}

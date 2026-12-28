@@ -90,7 +90,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("inputs", type=Path, nargs="+")
-    parser.add_argument("--method", choices=["rim", "anchored"], default="rim")
+    parser.add_argument(
+        "--method", choices=["rim", "anchored", "contact", "smooth"], default="rim"
+    )
     parser.add_argument("--exclude", type=Path, nargs="+", default=[])
     a = parser.parse_args()
     data = read(a.inputs)
@@ -99,7 +101,7 @@ if __name__ == "__main__":
         exclude.update(k for k, _ in counts(read([file])["VOLUTA"])[0])
     rows = []
     for name, result in data.items():
-        if name in ("rim", "anchored"):
+        if name == a.method or name in ("rim", "anchored"):
             continue
         for row in compare(result, data[a.method], exclude=exclude):
             rows.append(dict(method=a.method, baseline=name, **row))

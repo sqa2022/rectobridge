@@ -1,5 +1,9 @@
 # RectoBridge
 
+**[Open the scroll desk](SCROLL_DESK.md)** · [Build one scan](DESK_REPLAY.md#one-independent-scan) · [Registered surfaces](results/desk-layers.csv) · [Folds](results/desk-defects.csv) · [CT profiles](results/desk-fields.csv)
+
+Follow a point from one of 1,362 registered ink maps into its scan, inspect adjacent layers and export the coordinates. On PHerc0139, local mask fitting with spatial smoothing increases three-voxel coverage on all 37 reference windings. The independent M7 path now repairs narrow interruptions across 11 scans and provides 55 native CT fields with Reader V5 predictions.
+
 **[Preserve 500 turns and extend their margins](RIM.md)** · [Rebuild](RIM_REPLAY.md) · [Fibre tests](results/rim-paired.csv) · [Face checks](results/rim-faces.csv) · [11-scan atlas](results/atlas-scans.csv)
 
 RectoBridge now offers two refinements of five VOLUTA releases. **Anchored** preserves 360,738,916 original triangles and adds 21,633 hits within three voxels on PHerc0139. **Rim** improves quarter-winding consistency from 48.34% to 50.79% on PHerc0139 and from 41.39% to 45.13% on 85 held-out PHerc1451 fibres. [Which one should I use?](RIM.md#choose-a-surface)

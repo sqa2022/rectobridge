@@ -42,7 +42,7 @@ def read_mesh(folder, *, native=True):
     return grid, meta
 
 
-def write_mesh(folder, grid, parent=None, *, scale=0.5):
+def write_mesh(folder, grid, parent=None, *, scale=0.5, compression=None):
     """Export a fresh geometry-only segment. Never copy stale derived channels."""
     valid = grid[grid[..., 2] > 0]
     if not len(valid) or not np.isfinite(grid).all():
@@ -60,7 +60,12 @@ def write_mesh(folder, grid, parent=None, *, scale=0.5):
                 meta[field] = parent[field]
     folder.mkdir(parents=True, exist_ok=False)
     for k, axis in enumerate("xyz"):
-        tifffile.imwrite(folder / f"{axis}.tif", grid[..., k].astype(np.float32), metadata=None)
+        tifffile.imwrite(
+            folder / f"{axis}.tif",
+            grid[..., k].astype(np.float32),
+            metadata=None,
+            compression=compression,
+        )
     (folder / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
 
 
