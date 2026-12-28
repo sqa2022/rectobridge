@@ -1,5 +1,7 @@
 # Which patch continues across a tear?
 
+For the later distance rule, twelve candidate panels and a check on the 0.7.0 piece reports, see [selecting a continuation](CONTINUATIONS.md). The fixed-scale results below record the original experiment.
+
 [Four tear panels](results/tear-study.csv) · [Three PHerc0139 branch tests](results/fork-witness.csv) · [Try the local CT tracer](FORK.md) · [Join partial grids](STAGGER.md)
 
 ## Triage from a candidate list

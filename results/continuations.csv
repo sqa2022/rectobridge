@@ -1,0 +1,13 @@
+group,panel,fiberjoin_confirmed_right,fiberjoin_absent_called,fixed_first,fixed_called,fixed_right,fixed_absent_called,cases,fiberjoin_first,fiberjoin_match,first,gained,lost,called,right,absent_called
+tear,held_out_tears_PHerc0139,13,0,44,15,15,0,66,41,13,43,6,4,14,14,0
+tear,held_out_tears_PHerc0172,2,0,10,2,2,0,20,8,2,10,2,0,2,2,0
+tear,held_out_tears_PHerc1667,2,0,33,8,8,0,51,29,2,34,6,1,6,6,0
+tear,new_scroll_tears_PHerc0009B,3,0,16,0,0,0,21,17,3,18,2,1,0,0,0
+gap,fresh_PHerc0139_2mm,43,1,61,46,45,1,64,59,44,60,3,2,34,34,0
+gap,fresh_PHerc0139_5mm,15,2,38,16,15,3,48,36,15,38,3,1,13,13,0
+gap,fresh_PHerc0172_2mm,19,0,54,18,18,1,66,49,19,54,8,3,13,13,0
+gap,fresh_PHerc0172_5mm,3,0,33,8,8,0,58,29,3,31,6,4,7,7,0
+gap,fresh_PHerc1667_2mm,12,0,33,13,13,0,41,33,12,35,4,2,10,10,0
+gap,fresh_PHerc1667_5mm,0,0,17,3,3,0,34,17,0,16,1,2,3,3,0
+paris,hidden_gaps_w028-w045,27,1,44,33,31,4,58,41,28,44,4,1,31,30,1
+paris,hidden_gaps_w046-w058,14,1,41,17,17,3,61,36,14,42,8,2,12,12,1

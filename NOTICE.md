@@ -1,5 +1,9 @@
 # Data credits
 
+## Continuations and cut review
+
+The [twelve-panel comparison and cut review](CONTINUATIONS.md) use the published [FiberJoin trial reports](https://github.com/rotem4997/fiberjoin/tree/cc6408bce26a665351f5901b6f67e05751db65be/results). The new measurements change the candidate ranking, match conditions and handling of provisional links. The tables contain counts by panel or scan. Candidate measurements and source volumes remain with their providers.
+
 ## Local surface tracing
 
 The [local grid measurements](MARCH.md) use the same Vesuvius Challenge M7 masks and ATLAS strips credited below. Changes include local tangent fitting, grid refinement, surface selection and normal-line scoring. The scan data terms are [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The comparative counts use our measurements on [First-pass Sheets v1.0.0](https://github.com/ArcheyChen/herculaneum-first-pass-sheets/releases/tag/v1.0.0).

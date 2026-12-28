@@ -15,12 +15,12 @@ FILES = [
 ]
 
 
-def check(trials):
+def check(trials, *, adaptive=False):
     first = accepted = correct = missing = gains = losses = 0
     for r in trials:
         # Only two measurements per candidate go to the ranker.
         x, y = r["strength"], r["from_extension_um"]
-        i, match = rank(x, y)
+        i, match = rank(x, y, adaptive=adaptive)
         a = r["right"]
         if len(x) != len(a) or not any(a):
             raise ValueError("Unscorable trial")
@@ -31,7 +31,7 @@ def check(trials):
         gains += int(hit and not r["both_right"])
         losses += int(not hit and r["both_right"])
         ids = [j for j, good in enumerate(a) if not good]
-        _, guess = rank([x[j] for j in ids], [y[j] for j in ids])
+        _, guess = rank([x[j] for j in ids], [y[j] for j in ids], adaptive=adaptive)
         missing += int(guess is not None)
     return {
         "cases": len(trials),

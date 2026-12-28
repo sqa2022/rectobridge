@@ -4,6 +4,12 @@ RectoBridge traces papyrus in CT, keeps neighbouring sheets apart and reads the 
 
 [Trace a patch](POINT.md) · [Join two patches](JOIN.md) · [Read eight turns](LEAVES.md) · [Repair a slip](STITCH.md) · [Trace without seeds](RADIAL.md) · [Choose a branch](FORK.md) · [Find a missing sheet](GAPS.md)
 
+## Choose a continuation at a tear
+
+[**Rank the candidates**](CONTINUATIONS.md) · [Twelve panels](results/continuations.csv) · [Review provisional links](results/cut-review.csv)
+
+Rerank a FiberJoin candidate list or check a report for cuts where two sheets touch. Across 588 trials the adaptive rule picks 425 correct continuations first, compared with 395 for the recorded decisions. It recommends 145 matches, 144 correct. The [comparison](CONTINUATIONS.md#when-should-a-link-go-to-review) includes cases with the correct candidate removed.
+
 ## Inspect the paper around a point
 
 [**Local tracing**](MARCH.md) · [Eight scans](results/march.csv) · [Point-guided choices](results/march-picks.csv)
