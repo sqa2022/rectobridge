@@ -9,7 +9,7 @@ from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 
 from mates import correspond
-from registration import Chart, supported
+from registration import Chart, OffsetChart, supported
 from repair import read_mesh, write_mesh
 
 
@@ -96,8 +96,16 @@ class Mismatch(ValueError):
     """Dense agreement can fail even when the sparse control points agree."""
 
 
-def extend(a, b, c):
+def extend(a, b, c, *, offset_grid=False, collar=False):
     """Return the candidate, a donor mask and the location of the old top-left corner."""
+    if collar:
+        return project(a, b, c, 6, collar=True)
+    if offset_grid:
+        try:
+            return project(a, b, c, 6)
+        except Mismatch:
+            # Both the offset map and its fallback must pass the same 3D checks.
+            pass
     try:
         return project(a, b, c, 12)
     except Mismatch:
@@ -105,11 +113,13 @@ def extend(a, b, c):
         return project(a, b, c, 4)
 
 
-def project(a, b, c, step):
+def project(a, b, c, step, *, collar=False):
     x, y = c[:, :2].astype(float), c[:, 2:4].astype(float)
     if not supported(x):
         raise ValueError("Need a wider overlap")
-    chart = Chart(x, y, b.shape[:2], step)
+    chart = (
+        OffsetChart(x, y, b.shape[:2]) if step == 6 else Chart(x, y, b.shape[:2], step)
+    )
     error = np.linalg.norm(chart(x) - y, axis=1)
     if np.percentile(error, 95) > 0.75:
         raise Mismatch("Ambiguous registration")
@@ -117,10 +127,10 @@ def project(a, b, c, step):
     uv = np.zeros((*valid.shape, 2))
     uv[valid] = chart(np.argwhere(valid))
     q, values = unique(*raster(uv, b, np.sign(np.linalg.det(chart.rotation))))
-    return attach(a, b.shape[:2], q, values, step)
+    return attach(a, b.shape[:2], q, values, step, collar=collar)
 
 
-def attach(a, shape, q, values, step, *, local=False):
+def attach(a, shape, q, values, step, *, local=False, collar=False):
     """Admit a projected donor only after checking shared and new 3D edges."""
     if not len(q):
         raise ValueError("No regular donor cells")
@@ -140,13 +150,20 @@ def attach(a, shape, q, values, step, *, local=False):
         raise Mismatch("Disagreement on shared region")
     fresh = outer[dst]
     if np.percentile(discrepancy, 95) > 2:
-        if not local or (discrepancy <= 2).sum() < max(300, 0.5 * len(discrepancy)):
+        if not (local or collar) or (discrepancy <= 2).sum() < max(
+            300, 0.5 * len(discrepancy)
+        ):
             raise Mismatch("Disagreement on shared region")
         # A disagreement elsewhere on a large overlap must never become a
         # bridge. Require directly verified support behind every new seam.
         good = np.zeros_like(base)
         good[tuple((q[overlap][discrepancy <= 2] + offset).T)] = True
         support = ndi.minimum_filter(good | ~base, size=5)
+        if collar:
+            hits = ndi.convolve(
+                good.astype("u1"), np.ones((5, 5), "u1"), mode="constant"
+            )
+            support &= hits >= 8
         near = ndi.maximum_filter(base, footprint=ndi.generate_binary_structure(2, 1))
         fresh &= (~near | support)[dst]
     # Never paint the same physical position twice along a returning fold.
@@ -165,7 +182,7 @@ def attach(a, shape, q, values, step, *, local=False):
     return out[clip].copy(), keep[clip].copy(), offset - lo, step
 
 
-def write(folder, xyz, added, offset, step, meta, ids):
+def write(folder, xyz, added, offset, step, meta, ids, *, collar=False):
     from PIL import Image
 
     write_mesh(folder, xyz, meta)
@@ -177,11 +194,14 @@ def write(folder, xyz, added, offset, step, meta, ids):
         "donor_vertices": int(added.sum()),
         "control_step": step,
     }
+    if step == 6:
+        info["registration"] = "staggered"
+        info["overlap_policy"] = "allow_local_collar" if collar else "global"
     (folder / "join.json").write_text(json.dumps(info, indent=2) + "\n", "utf-8")
     print(info)
 
 
-def join(first, second, out):
+def join(first, second, out, *, offset_grid=False, collar=False):
     a, ma = read_mesh(first)
     b, mb = read_mesh(second)
     for k in ("volume", "volume_id", "volpkg", "voxel_size"):
@@ -190,12 +210,18 @@ def join(first, second, out):
     if max(*a.shape, *b.shape) > 1024:
         raise ValueError("Use patches up to 1024 nodes per side")
     c = correspond(a, b)
-    write(out, *extend(a, b, c), ma, [first.name, second.name])
+    joined = extend(a, b, c, offset_grid=offset_grid, collar=collar)
+    write(out, *joined, ma, [first.name, second.name], collar=collar)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("base", "donor", "out"):
         p.add_argument(name, type=Path)
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--offset", action="store_true", help="Try staggered grids first")
+    mode.add_argument(
+        "--collar", action="store_true", help="Allow locally verified seams"
+    )
     args = p.parse_args()
-    join(args.base, args.donor, args.out)
+    join(args.base, args.donor, args.out, offset_grid=args.offset, collar=args.collar)

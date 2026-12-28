@@ -62,6 +62,22 @@ python -m unittest test_seam_audit
 
 Open `seams.html` offline to inspect the eight crossings. The central view cuts through the extension edge and the local radial direction. The two parallel sections sit eight native voxels to either side. The lines intersect the two nearest t2 meshes with the section through complete triangles of valid quads. Toggle each trace or the M7 prediction and click any plane to recover native XYZ coordinates. Keep the generated page and coordinate list with the local scan data.
 
+## Check the path between endpoints
+
+Run [edge_guard.py](edge_guard.py) after the mixed sweep for a more conservative archive. At each old-to-new edge, sample eleven evenly spaced positions including both ends. Repeat twelve voxels radially inward and outward. Require all 33 original-resolution M7 probes, at least nine hits on the edge, and fewer than nine hits on each displaced path. These are correlated probes of the same prediction used for tracing.
+
+Of 42,304 edges, 27,473 have all probes and 15,341 pass. A new vertex must pass every incident crossing. After keeping only complete faces connected to the original surface, 13,411 crossings remain. The [65 strips](results/guard-strips.csv) retain all 11,983,513 original vertices and 361,983 of the 642,537 additions. Area falls from 1,189.74 to 1,166.64 cm². 61 strips still grow. The largest covers 160.48 cm².
+
+Only after closing and reading back the archive do we check [the 37 references](results/guard-windings.csv). Of 7,024 retained edges eligible for that comparison, 6,580 agree on the nearest ID. Two of the eight priority cases above survive, on strips 55 and 23. The other six were excluded. This filter sacrifices coverage, including where the native cache lacks a block. Use the original review page for both surviving cases.
+
+```sh
+python edge_guard.py full/joined.zip native guarded --refs windings/meshes --library ./libdistance.so
+python radial.py export guarded/guarded.zip guarded-tifxyz
+python -m unittest test_edge_guard
+```
+
+Omit both optional arguments to build the same surfaces without references. The archive uses `radial-strips-u16-v1` so the angular pitch stays constant across multiple turns. Use `sheets(path, allow_strips=True)` to read it in Python.
+
 ## Reproduce
 
 Use Python 3.11+ and a C++17 compiler. Run from the repository root with fresh output directories. Omit `--fetch` for existing caches. The two input manifests contain SHA-256 digests. [Attribution and terms](NOTICE.md#radial-tracing)

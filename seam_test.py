@@ -9,7 +9,7 @@ import numpy as np
 from scipy.interpolate import RBFInterpolator
 
 from mates import table
-from registration import Chart, anchor, supported
+from registration import Chart, OffsetChart, anchor, supported
 
 ROOT = Path(__file__).parent / "results"
 
@@ -42,7 +42,11 @@ def thin_plate(x, y, q, step):
     return RBFInterpolator(pool(x), pool(y), kernel="thin_plate_spline", smoothing=0)(q)
 
 
-def methods(x, y, q, shape):
+def methods(x, y, q, shape, offset=False):
+    if offset:
+        yield "lattice", Chart(x, y, shape)(q)
+        yield "offset", OffsetChart(x, y, shape)(q)
+        return
     rot, t = anchor(x, y)
     yield "rigid", q @ rot + t
     affine = np.linalg.lstsq(np.column_stack([x, np.ones(len(x))]), y, rcond=None)[0]
@@ -76,7 +80,7 @@ def inputs(source, archive):
             yield i, row, c, pack[f"d{i}"]
 
 
-def evaluate(source, archive, out):
+def evaluate(source, archive, out, offset=False):
     rows = []
     for i, r, c, d in inputs(source, archive):
         for split in ["forward", "reverse"]:
@@ -86,7 +90,7 @@ def evaluate(source, archive, out):
             else:
                 x, y, shape = c[:, 2:4], c[:, :2], d[0]
                 train = tail(x, r["a"] + " " + r["b"])
-            for name, pred in methods(x[train], y[train], x[~train], shape):
+            for name, pred in methods(x[train], y[train], x[~train], shape, offset):
                 err = np.linalg.norm(pred - y[~train], axis=1)
                 rows.append(
                     {
@@ -112,7 +116,7 @@ def summary(path):
     with path.open() as f:
         rows = list(csv.DictReader(f))
     for split in ("forward", "reverse"):
-        for model in ("rigid", "affine", "spline12", "spline8", "lattice"):
+        for model in dict.fromkeys(row["method"] for row in rows):
             group = [r for r in rows if r["split"] == split and r["method"] == model]
             print(
                 split,
@@ -132,8 +136,9 @@ if __name__ == "__main__":
     p.add_argument("--pairs", type=Path, default=ROOT / "seam-pairs.csv")
     p.add_argument("--archive", type=Path, default=ROOT / "seam-contacts.npz")
     p.add_argument("--collect", type=Path)
+    p.add_argument("--offset", action="store_true", help="Compare both lattices")
     args = p.parse_args()
     if args.collect:
         collect(args.collect, args.pairs, args.archive)
-    evaluate(args.pairs, args.archive, args.output)
+    evaluate(args.pairs, args.archive, args.output, args.offset)
     summary(args.output)

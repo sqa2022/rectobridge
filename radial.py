@@ -221,7 +221,7 @@ def patches(groups, grid, min_cm2=0.3):
                 yield patch, area
 
 
-def save(path, grid, items, source):
+def save(path, grid, items, source, *, multi_turn=False):
     records = []
     with ZipFile(path, "x", compression=ZIP_DEFLATED, compresslevel=5) as z:
         for i, (patch, area) in enumerate(items):
@@ -241,7 +241,7 @@ def save(path, grid, items, source):
                 }
             )
         meta = {
-            "format": "radial-u16-v1",
+            "format": "radial-strips-u16-v1" if multi_turn else "radial-u16-v1",
             "grid": asdict(grid),
             "source": source,
             "sheets": records,
@@ -251,10 +251,11 @@ def save(path, grid, items, source):
     return meta
 
 
-def sheets(path):
+def sheets(path, *, allow_strips=False):
     with ZipFile(path) as z:
         meta = json.loads(z.read("index.json"))
-        if meta["format"] != "radial-u16-v1":
+        strips = allow_strips and meta["format"] == "radial-strips-u16-v1"
+        if not strips and meta["format"] != "radial-u16-v1":
             raise ValueError("Unknown chart format")
         grid = Grid(**meta["grid"])
         for i, item in enumerate(meta["sheets"]):
@@ -264,8 +265,8 @@ def sheets(path):
                 or item["row"] < 0
                 or item["column"] < 0
                 or min(h, w) < 2
-                or item["column"] + w > grid.angles
-                or h * w > 4_000_000
+                or item["column"] + w > grid.angles * (128 if strips else 1)
+                or h * w > (16_000_000 if strips else 4_000_000)
             ):
                 raise ValueError("Invalid chart extent")
             entry = z.getinfo(item["name"] + ".bin")
@@ -281,7 +282,7 @@ def sheets(path):
 
 def export(path, dest):
     dest.mkdir(parents=True, exist_ok=False)
-    for grid, item, patch in sheets(path):
+    for grid, item, patch in sheets(path, allow_strips=True):
         xyz = patch.xyz(grid)
         write_mesh(dest / (item["name"] + ".tifxyz"), xyz, scale=1 / grid.dz)
 

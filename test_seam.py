@@ -10,9 +10,9 @@ from zipfile import ZipFile
 import numpy as np
 from PIL import Image
 
-from join import extend, join, unique
+from join import Mismatch, attach, extend, join, unique
 from mates import correspond, samples, shortlist
-from registration import Chart, supported
+from registration import Chart, OffsetChart, supported
 from repair import read_mesh, write_mesh
 from seam_samples import SITES
 from seam_test import ROOT, inputs, tail, visible
@@ -49,6 +49,44 @@ class Seam(unittest.TestCase):
             np.testing.assert_array_equal(offset, [0, 0])
             np.testing.assert_allclose(out, grid, atol=1e-4)
         np.testing.assert_array_equal(grid[:, :130], a)
+
+    def test_staggered_maps_accept_reflections_and_reject_invalid_points(self):
+        grid = sheet()
+        a, b = grid[:, :130], grid[:, 56:][:, ::-1]
+        c = correspond(a, b)
+        fit = OffsetChart(c[:, :2].astype(float), c[:, 2:4].astype(float), b.shape[:2])
+        self.assertLess(np.linalg.det(fit.rotation), 0)
+        self.assertRaises(ValueError, fit, np.array([[1, -1]]))
+        for mode in ({"offset_grid": True}, {"collar": True}):
+            out, added, offset, step = extend(a, b, c, **mode)
+            self.assertEqual(step, 6)
+            self.assertEqual(added.sum(), 50 * 96)
+            np.testing.assert_array_equal(offset, [0, 0])
+            np.testing.assert_array_equal(out[:, :130], a)
+            np.testing.assert_allclose(out, grid, atol=1e-4)
+
+    def test_collar_requires_directly_measured_contact(self):
+        grid = sheet()
+        a = grid[:, :130]
+        coords = np.argwhere(grid[:, :, 2] > 0)
+        values = grid.copy()
+        values[:, 20:45, 2] += 4
+
+        def attempt(**options):
+            return attach(
+                a, grid.shape[:2], coords, values[tuple(coords.T)], 6, **options
+            )
+
+        self.assertRaises(Mismatch, attempt)
+        _, extra, _, _ = attempt(collar=True)
+        # Corner pixels have only six supporting hits in the 5 by 5 window.
+        self.assertFalse(extra[[0, -1], 130].any())
+        self.assertEqual(extra.sum(), 96 * 50 - 2)
+        # No support two cells behind the new seam, though the edge still fits.
+        values[:, 128, 2] += 3
+        self.assertRaisesRegex(ValueError, "No connected", attempt, collar=True)
+        values[:, :100, 2] += 5
+        self.assertRaises(Mismatch, attempt, collar=True)
 
     def test_preserve_hole(self):
         grid = sheet()
@@ -115,6 +153,48 @@ class Seam(unittest.TestCase):
                     m, np.array(Image.open(target / "donor.png")) > 0
                 )
                 self.assertEqual(int(m.sum()), data["donor_vertices"])
+
+    def test_held_collar_distance_in_original_frame(self):
+        from collar_test import reserve
+
+        grid = sheet()
+        added = np.zeros(grid.shape[:2], bool)
+        added[:, 130:] = True
+        coords = np.array([[15, 110], [15, 113], [15, 119]])
+        hold = reserve(grid, added, np.array([10, 10]), coords)
+        np.testing.assert_array_equal(hold, [False, True, True])
+
+    def test_offset_reports_and_fixed_masks(self):
+        def rows(label):
+            with (ROOT / f"seam-{label}.csv").open() as f:
+                return list(csv.DictReader(f))
+
+        strict = rows("offset-audit")
+        collar = rows("collar-audit")
+        self.assertEqual(len(strict), 434)
+        self.assertEqual(len(collar), 434)
+        self.assertEqual(sum(a["result"] == "candidate" for a in strict), 295)
+        for a, b in zip(strict, collar, strict=True):
+            self.assertEqual(a["pair"], b["pair"])
+            if a["result"] == "candidate":
+                self.assertEqual(a, b)
+            if b["result"] == "candidate":
+                self.assertTrue(1 <= float(b["low"]) <= float(b["high"]) <= 3)
+        tested = rows("collar-test")
+        self.assertEqual(len(tested), 2 * 404)
+        self.assertEqual(sum(bool(a["mean"]) for a in tested), 2 * 396)
+        for a, b in zip(tested[::2], tested[1::2], strict=True):
+            for k in ("pair", "seen", "hidden"):
+                self.assertEqual(a[k], b[k])
+        fixed = {
+            (a["pair"], a["split"]): a["hidden"]
+            for a in rows("scores")
+            if a["method"] == "lattice"
+        }
+        changed = rows("offset")
+        self.assertEqual(len(changed), len(fixed) * 2)
+        for a in changed:
+            self.assertEqual(fixed[a["pair"], a["split"]], a["hidden"])
 
     def test_completeness(self):
         study = list(inputs(ROOT / "seam-pairs.csv", ROOT / "seam-contacts.npz"))

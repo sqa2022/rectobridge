@@ -8,6 +8,39 @@ Two people trace the same fibres and stop at different places. A single translat
 
 The left panel shows the base in black and the addition in grey. The square marks the middle two views. Their black margins are missing geometry. Both use the same CT and contrast limits. The white trace in the XY cut intersects the joined mesh at the indicated Z. These four examples had continuous CT coverage around a seam in our local cache. Each texture spans 72 grid steps, nominally 144 voxels. Try pair 327 to follow a fibre across the old top edge.
 
+## Align the actual edge
+
+For a first attempt use `python join.py base.tifxyz donor.tifxyz out.tifxyz --offset`. This keeps the global agreement requirements below. If the overlap disagrees away from the seam, try `--collar` on a fresh output path and inspect the join. The output records which policy was allowed. The original command without a flag still reproduces the four examples.
+
+The new fit uses two six-cell lattices. Shift the second origin three cells along both axes, fit both to the same targets and average the two predictions. The tension and curvature weights are 0.000005 and 0.005. Offset mode retries the original fits on a registration mismatch. All 295 accepted offset results here used the six-cell fit.
+
+| Geometry check | Pairs | Scrolls | Fixed base vertices | Added vertices | Seam edges | Median gain over larger input |
+|---|---:|---:|---:|---:|---:|---:|
+| [Original](results/seam-audit.csv) | 282 | 13 | 14,561,577 | 7,464,274 | 70,316 | 30.9% |
+| [Offset, same checks](results/seam-offset-audit.csv) | 295 | 13 | 15,304,809 | 7,886,960 | 73,183 | 31.5% |
+| [Offset, also allow local support](results/seam-collar-audit.csv) | 404 | 15 | 21,046,266 | 11,561,979 | 87,210 | 38.4% |
+
+The offset run retained all 282 original pairs. The local policy left all 295 offset successes unchanged. **109 additional joins need local review.** These failed global 3D agreement. We require at least half the overlapping nodes and at least 300 to agree within two voxels. For every new vertex touching the base, the 5 × 5 window must have at least eight verified base nodes and every base node in it must agree. All three runs check every new crossing edge for a length between one and three voxels.
+
+### Predicting the seam from farther inside
+
+We selected each candidate seam with all matches, then [removed](collar_test.py) every match whose target was within six cells of a base vertex on that seam. We refit each map to the interior only. Of 404 pairs, 396 have hidden points and sufficient remaining support. This checks extrapolation at a selected seam. It cannot verify the identity of the paper beyond that seam.
+
+| [Withheld edge](results/seam-collar-test.csv) | Pairs | Points | Mean error in cells, original → offset | Within one cell | Lower mean error |
+|---|---:|---:|---:|---:|---:|
+| Global | 288 | 43,499 | 0.217 → 0.151 | 97.58% → 98.50% | 248 |
+| Local additions | 108 | 8,698 | 0.327 → 0.236 | 94.80% → 96.85% | 89 |
+| Both | 396 | 52,197 | 0.247 → 0.174 | 96.82% → 98.05% | 337 |
+
+On the [larger masks](results/seam-offset.csv) below, mean error falls from 0.806 to 0.773 forward and 0.992 to 0.953 in reverse. Errors over five cells increase from 1.78% to 1.85% and 2.77% to 2.94% respectively. We chose the offset settings on every fourth qualifying pair in the forward test. Across the other 325 pairs, forward error falls from 0.813 to 0.797 and reverse error from 1.021 to 0.983. All averages give each pair equal weight.
+
+```sh
+python seam_test.py offset.csv --offset
+python seam_build.py atlas/data global.csv --offset
+python seam_build.py atlas/data local.csv --collar
+python collar_test.py atlas/data held-edge.csv
+```
+
 ## Try the four examples
 
 Download the ZIP and extract it into `examples`. From the repository root, with Python 3.12, run

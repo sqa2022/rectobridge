@@ -2,7 +2,7 @@
 
 ## Continuations and cut review
 
-The [twelve-panel comparison and cut review](CONTINUATIONS.md) use the published [FiberJoin trial reports](https://github.com/rotem4997/fiberjoin/tree/cc6408bce26a665351f5901b6f67e05751db65be/results). The new measurements change the candidate ranking, match conditions and handling of provisional links. The tables contain counts by panel or scan. Candidate measurements and source volumes remain with their providers.
+The [tear and hidden-gap comparisons and cut review](CONTINUATIONS.md) use the published [FiberJoin trial reports](https://github.com/rotem4997/fiberjoin/tree/cc6408bce26a665351f5901b6f67e05751db65be/results). The new measurements change the candidate ranking, match conditions and handling of provisional links. The tables contain counts by panel or scan. Candidate measurements and source volumes remain with their providers.
 
 ## Local surface tracing
 

@@ -35,7 +35,7 @@ def weights(x, shape, step):
 
 
 @lru_cache(maxsize=32)
-def penalty(shape):
+def penalty(shape, tension=0.0001, curvature=0.02):
     """Penalise changes in the local map. Allow a gentle affine trend."""
     h, w = shape
 
@@ -52,13 +52,15 @@ def penalty(shape):
             2**0.5 * kron(dy, dx),
         ]
     )
-    return (0.0001 * (slope.T @ slope) + 0.02 * (bend.T @ bend)).tocsc()
+    return (tension * (slope.T @ slope) + curvature * (bend.T @ bend)).tocsc()
 
 
 class Chart:
     """Transform points from the second grid into the first. No 3D mesh deformation."""
 
-    def __init__(self, source, target, shape, step=12):
+    def __init__(
+        self, source, target, shape, step=12, *, tension=0.0001, curvature=0.02
+    ):
         self.step = step
         self.shape = np.asarray(shape, int)
         if np.any(self.shape < 3) or np.any((source < 0) | (source > self.shape - 1)):
@@ -67,7 +69,7 @@ class Chart:
         self.rotation, self.offset = anchor(source, target)
         matrix = weights(source, self.knots, self.step)
         residual = target - source @ self.rotation - self.offset
-        lhs = (matrix.T @ matrix + penalty(self.knots)).tocsc()
+        lhs = (matrix.T @ matrix + penalty(self.knots, tension, curvature)).tocsc()
         self.values = spsolve(lhs, matrix.T @ residual)
 
     def __call__(self, points):
@@ -75,3 +77,16 @@ class Chart:
             raise ValueError("Coordinates outside donor grid")
         correction = weights(points, self.knots, self.step) @ self.values
         return points @ self.rotation + self.offset + correction
+
+
+class OffsetChart:
+    """Average two maps half a cell apart to reduce dependence on knot placement."""
+
+    def __init__(self, source, target, shape):
+        settings = {"step": 6, "tension": 0.000005, "curvature": 0.005}
+        self.base = Chart(source, target, shape, **settings)
+        self.shifted = Chart(source + 3, target, np.asarray(shape) + 3, **settings)
+        self.rotation = self.base.rotation
+
+    def __call__(self, points):
+        return (self.base(points) + self.shifted(points + 3)) * 0.5

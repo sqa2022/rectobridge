@@ -7,8 +7,10 @@ from pathlib import Path
 from statistics import median
 
 
-def rank(strength, distance_um, *, adaptive=False):
+def rank(strength, distance_um, *, adaptive=False, selective=False):
     """Return a top index for review and an optional high-evidence match."""
+    if adaptive and selective:
+        raise ValueError("Choose a single ranking rule")
     distances = []
     for fibre, distance in zip(strength, distance_um, strict=True):
         if not (isfinite(fibre) and isfinite(distance) and distance >= 0):
@@ -26,9 +28,20 @@ def rank(strength, distance_um, *, adaptive=False):
         ]
         i, j = sorted(range(len(values)), key=values.__getitem__, reverse=True)[:2]
         lead = values[i] - values[j]
-        return (i if lead > 1e-9 else None), lead
+        return (i if lead > 1e-9 else None), lead, values[i]
 
-    first, gap = top(2.5)
+    if selective:
+        pick, lead, evidence = top(3)
+        if pick is None:
+            return None, None
+        fibre = strength[pick]
+        # Strong fibre continuity still needs geometric support. A weaker
+        # signal needs a close landing and a clear lead over the runner-up.
+        strong = fibre >= 4.5 and evidence >= 0
+        close = fibre >= 1 and evidence >= 6 and lead >= 3
+        return pick, pick if strong or close else None
+
+    first, gap, _ = top(2.5)
     match = None
     if first is not None:
         near = distance_um[first] <= 250 and strength[first] >= 3 and gap >= 2
@@ -39,16 +52,16 @@ def rank(strength, distance_um, *, adaptive=False):
 
     # Give geometry more weight when the nearest continuation stands out
     # from the typical candidate. A changed first choice goes to review.
-    pick, _ = top(max(2.5, median(distances) / min(distances)))
+    pick, _, _ = top(max(2.5, median(distances) / min(distances)))
     if match is not None and (match != pick or strength[match] < 4):
         match = None
     return pick, match
 
 
-def choose(candidates, *, adaptive=False):
+def choose(candidates, *, adaptive=False, selective=False):
     strengths = [r["strength"] for r in candidates]
     distances = [r["from_extension_um"] for r in candidates]
-    i, j = rank(strengths, distances, adaptive=adaptive)
+    i, j = rank(strengths, distances, adaptive=adaptive, selective=selective)
     return {
         "review": candidates[i]["name"] if i is not None else None,
         "match": candidates[j]["name"] if j is not None else None,
@@ -60,7 +73,11 @@ if __name__ == "__main__":
     cli.add_argument(
         "result", type=Path, help="A FiberJoin result with CT extension distances"
     )
-    cli.add_argument("--adaptive", action="store_true")
+    rules = cli.add_mutually_exclusive_group()
+    rules.add_argument("--adaptive", action="store_true")
+    rules.add_argument("--selective", action="store_true")
     args = cli.parse_args()
     candidates = json.loads(args.result.read_bytes())["candidates"]
-    print(json.dumps(choose(candidates, adaptive=args.adaptive)))
+    print(
+        json.dumps(choose(candidates, adaptive=args.adaptive, selective=args.selective))
+    )

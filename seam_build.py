@@ -10,8 +10,8 @@ from mates import grids, table
 from seam_test import ROOT, inputs
 
 
-def measure(a, b, c):
-    xyz, added, offset, step = extend(a, b, c)
+def measure(a, b, c, *, offset_grid=False, collar=False):
+    xyz, added, offset, step = extend(a, b, c, offset_grid=offset_grid, collar=collar)
     old = xyz[tuple(map(slice, offset, offset + a.shape[:2]))]
     valid = a[:, :, 2] > 0
     if not np.array_equal(old[valid], a[valid]):
@@ -32,7 +32,17 @@ def measure(a, b, c):
     }
 
 
-def build(source, pairs, archive, out, export=None, select=None):
+def build(
+    source,
+    pairs,
+    archive,
+    out,
+    export=None,
+    select=None,
+    *,
+    offset_grid=False,
+    collar=False,
+):
     rows = []
     study = [
         (i, r, c)
@@ -59,13 +69,19 @@ def build(source, pairs, archive, out, export=None, select=None):
             "result": "",
         }
         try:
-            raw, metrics = measure(a, b, c)
+            raw, metrics = measure(a, b, c, offset_grid=offset_grid, collar=collar)
         except ValueError as error:
             summary["result"] = str(error)
         else:
             summary.update(metrics, result="candidate")
             if export is not None:
-                write(export / f"RB-{i:04}.tifxyz", *raw, {}, [r["a"], r["b"]])
+                write(
+                    export / f"RB-{i:04}.tifxyz",
+                    *raw,
+                    {},
+                    [r["a"], r["b"]],
+                    collar=collar,
+                )
         rows.append(summary)
         if len(rows) % 50 == 0:
             print(len(rows), flush=True)
@@ -80,5 +96,19 @@ if __name__ == "__main__":
     p.add_argument("--archive", type=Path, default=ROOT / "seam-contacts.npz")
     p.add_argument("--export", type=Path)
     p.add_argument("--select", type=int, nargs="+")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--offset", action="store_true", help="Try staggered grids first")
+    mode.add_argument(
+        "--collar", action="store_true", help="Allow locally verified seams"
+    )
     a = p.parse_args()
-    build(a.source, a.pairs, a.archive, a.out, a.export, a.select)
+    build(
+        a.source,
+        a.pairs,
+        a.archive,
+        a.out,
+        a.export,
+        a.select,
+        offset_grid=a.offset,
+        collar=a.collar,
+    )

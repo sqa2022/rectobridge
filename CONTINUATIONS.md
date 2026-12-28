@@ -1,5 +1,23 @@
 # Selecting a continuation across a gap
 
+## When a shorter candidate list should still work
+
+Use `python tear.py result.json --selective` on a FiberJoin result containing CT extension distances. The first choice is for review. An empty match leaves the pieces separate. A unique winner must have strong fibre continuity and enough geometric support, or a close landing with a clear lead over the next candidate. Adding a distant sheet no longer changes the weight of every other distance.
+
+| FiberJoin trials | Cases | First, recorded → selective | Recorded correct / called | Selective correct / called | Calls after removing all valid candidates, recorded → selective |
+|---|---:|---:|---:|---:|---:|
+| Original twelve panels | 588 | 395 → 429 | 153 / 155 | 164 / 164 | 5 → 2 |
+| Four additional fit panels | 204 | 158 → 164 | 74 / 75 | 78 / 79 | 1 → 1 |
+| Combined | 792 | 553 → 593 | 227 / 230 | 242 / 243 | 6 → 3 |
+
+On the original panels, the first choice improves in ten panels and ties in two, including PHerc1667 at 5 mm. We selected the thresholds on those 588 cases. With that rule fixed, we checked the upstream fit panels, which reuse two scrolls but have different cut locations. The first choice there gains eleven cases and loses five. One high-confidence match on PHerc0139 at 5 mm is wrong. Candidate measurements come from [FiberJoin](https://github.com/rotem4997/fiberjoin/tree/cc6408bce26a665351f5901b6f67e05751db65be).
+
+The early `real_tears.json` supplies a separate check. We scored 127 measured locations against the supplied trace distances (under 47 µm), omitting 32 with insufficient surface. The fixed, adaptive and selective rankings give 68, 64 and 65 correct first choices. Selective calls 11 matches, all correct, and makes one call when the true candidates are removed. The upstream file has no recorded combined decision for these rows. Its counts are left blank in [the full table](results/selective.csv).
+
+The score is the positive part of fibre strength minus three times the natural log of distance divided by 180 µm, flooring distance at 20 µm. A match requires strength ≥4.5 and score ≥0, or strength ≥1, score ≥6 and a margin ≥3. A tie or a single remaining candidate never gives a match. Run `python selective_score.py ../fiberjoin/results scores.csv` to check all 17 panels.
+
+## Earlier adaptive rule
+
 [All twelve panels](results/continuations.csv) · [Piece decisions](results/cut-review.csv) · [Earlier fixed scale](FIBRES.md) · [Join two measured surfaces](JOIN.md)
 
 A trace through a tear can end much closer to one candidate than to the others. In that case the distance deserves more weight. When several continuations lie equally close, the fibre measurement helps separate them.

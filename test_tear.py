@@ -5,6 +5,43 @@ from tear_score import check
 
 
 class TestTear(unittest.TestCase):
+    def test_supplement_without_original_verdict(self):
+        from selective_score import compare, supplement
+
+        sample = {
+            "strength": {"b": 0, "a": 5, "c": 4},
+            "from_extension_um": {"a": 100, "b": 600, "c": 170},
+            "from_truth_um": {"c": 42, "b": 800, "a": 0},
+        }
+        rows = list(supplement([{"skipped": "missing"}, sample]))
+        result = compare("early", "tears.json", rows)
+        self.assertEqual(result["cases"], 1)
+        self.assertEqual(result["selective_right"], 1)
+        self.assertEqual(result["selective_absent_called"], 0)
+        self.assertEqual(result["fiberjoin_first"], "")
+        self.assertIsNone(check(rows)["fiberjoin_match"])
+
+    def test_selective_distinguishes_close_neighbour_and_strong_signal(self):
+        self.assertEqual(rank([2, 0], [36, 400], selective=True), (0, 0))
+        self.assertEqual(rank([2, 1.5], [36, 42], selective=True), (0, None))
+        self.assertEqual(rank([0, 0], [20, 500], selective=True), (0, None))
+        self.assertEqual(rank([5, 0], [300, 500], selective=True), (0, 0))
+        self.assertEqual(rank([5, 0], [1800, 2200], selective=True), (0, None))
+        self.assertEqual(rank([5, 5], [90, 90], selective=True), (None, None))
+        with self.assertRaises(ValueError):
+            rank([5, 0], [90, 90], selective=True, adaptive=True)
+
+    def test_selective_invariant_to_unrelated_distant_sheets(self):
+        cases = [("near", 2, 36), ("other", 0, 400), ("far", 3, 2500)]
+        for scenario in (cases[:2], cases, cases[::-1]):
+            rows = [
+                {"name": n, "strength": s, "from_extension_um": d}
+                for n, s, d in scenario
+            ]
+            self.assertEqual(
+                choose(rows, selective=True), {"review": "near", "match": "near"}
+            )
+
     def test_order_and_identity_are_irrelevant(self):
         items = [
             {"name": "A", "strength": 3.3, "from_extension_um": 91},
@@ -41,6 +78,8 @@ class TestTear(unittest.TestCase):
             "both_sure": False,
         }
         r = check([trial])
+        selective = check([trial], selective=True)
+        self.assertEqual((selective["right"], selective["absent_called"]), (1, 0))
         self.assertEqual((r["gained"], r["right"], r["absent_called"]), (1, 1, 0))
         trial["right"] = [False, True, False, False]
         self.assertEqual(check([trial])["absent_called"], 1)

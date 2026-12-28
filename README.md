@@ -10,9 +10,9 @@ RectoBridge traces papyrus in CT, keeps neighbouring sheets apart and reads the 
 
 ## Choose a continuation at a tear
 
-[**Rank the candidates**](CONTINUATIONS.md) · [Twelve panels](results/continuations.csv) · [Review provisional links](results/cut-review.csv)
+[**Rank the candidates**](CONTINUATIONS.md) · [Panel results](results/selective.csv) · [Review provisional links](results/cut-review.csv)
 
-Rerank a FiberJoin candidate list or check a report for cuts where two sheets touch. Across 588 trials the adaptive rule picks 425 correct continuations first, compared with 395 for the recorded decisions. It recommends 145 matches, 144 correct. The [comparison](CONTINUATIONS.md#when-should-a-link-go-to-review) includes cases with the correct candidate removed.
+Rerank a FiberJoin candidate list or check a report for cuts where two sheets touch. Across 792 trials the [selective rule](CONTINUATIONS.md) ranks 593 correct continuations first, compared with 553 recorded decisions. It recommends 243 matches, 242 correct. With every correct candidate removed, calls fall from six to three.
 
 ## Inspect the paper around a point
 
@@ -60,7 +60,7 @@ Across 80 seeds on eight scrolls, **84.56%** of nearby ATLAS reference vertices 
 
 **[Download four pairs and their joined meshes](https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/seam-examples.zip)** · [Compare the seams on four scrolls](JOIN.md) · [Replay 434 pairs](JOIN.md#replay)
 
-Choose the segment whose coordinates you want to keep. RectoBridge maps the second segment onto it and extends the edges. Of 434 overlapping pairs, **282** passed the geometry checks. The median candidate has **31% more vertices** than the larger of its two inputs. All original base positions stay fixed. The [contact dataset](results/seam-contacts.npz) also lets you test a new alignment method without downloading the CT.
+Choose the segment whose coordinates you want to keep. The [staggered fit](JOIN.md#align-the-actual-edge) extends **295 of 434 pairs** with global agreement and offers another **109** for local review. At 52,197 withheld positions near the seams, mean error falls from 0.247 to 0.174 cells. Try the [contact dataset](results/seam-contacts.npz) without downloading CT.
 
 ## Where two sheets trade places
 
