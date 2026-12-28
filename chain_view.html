@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PHerc0139 · Winding joins</title>
+<style>
+*{box-sizing:border-box}
+body{margin:3% auto;padding:0 16px;max-width:1120px;color:#161616;background:white;font:16px/1.45 system-ui}
+h1{font:normal clamp(29px,5vw,46px)/1.12 Georgia,serif;margin:.3em 0 .6em}
+label,small{font-size:.88rem}
+nav{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+button,select{display:block;border:1px solid black;font:inherit;padding:9px 10px;background:white;color:inherit;border-radius:5px;cursor:pointer;max-width:100%}
+button:hover,button:focus-visible{color:white;background:black}
+label{max-width:100%}
+canvas{display:block;width:100%;height:auto;cursor:crosshair;margin:12px 0;border:1px solid #181818;touch-action:manipulation}
+section{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:start}
+h2{font-size:1rem;margin:12px 0 4px}
+p{margin:.45em 0}
+output{font:14px/1.5 ui-monospace,monospace;display:block;white-space:pre-line}
+aside{border-top:1px solid #111;padding-top:12px;margin-top:20px;font-size:.85rem}
+@media(max-width:740px){section{grid-template-columns:1fr;gap:2px}}
+</style>
+<small>RECTOBRIDGE &nbsp; / &nbsp; PHerc0139 &nbsp; / &nbsp; 9.362 µm</small>
+<h1>Where the windings meet</h1>
+<nav>
+<label>Strip<select id="strip"></select></label>
+<label>Seam<select id="pair"></select></label>
+<button id="prev">Previous edge</button><button id="next">Next edge</button>
+<button id="flag">Next chart change</button>
+</nav>
+<canvas id="map" aria-label="All joined windings in this strip"></canvas>
+<p id="summary"></p>
+<section>
+<div>
+<canvas id="detail" width="600" height="390" aria-label="Magnified join and the selected edge"></canvas>
+<small>Grey tones distinguish adjacent maps. White shows holes. Select a point on either map to inspect the nearest crossing.</small>
+</div>
+<div aria-live="polite">
+<h2 id="position"></h2>
+<output id="addresses"></output>
+<h2>Mask at the midpoint</h2>
+<p id="mask"></p>
+<h2>Nearest automatic trace</h2>
+<p id="trace"></p>
+</div>
+</section>
+<aside>CT coordinates are XYZ in native voxels. Original TIFF addresses are zero-based and rounded for display. A change of nearest chart deserves inspection. A chart can end at a cut even if the papyrus continues. See source.json in each strip for data credits and terms.</aside>
+<script>
+const panels=__CHAINS__;
+const get=id=>document.getElementById(id);
+const map=get('map'),detail=get('detail'),strip=get('strip'),pair=get('pair');
+let i=0,j=0,k=0,img,view;
+const flagged=[];
+panels.forEach((panel,a)=>{
+  strip.add(new Option(panel.name+' · '+(panel.seams.length+1)+' maps',a));
+  panel.seams.forEach((seam,b)=>seam.points.forEach((p,c)=>{
+    if(p[17]===2) flagged.push([a,b,c]);
+  }));
+});
+get('flag').disabled=!flagged.length;
+function show(a,b,c) {
+  const reload=!img || a!==i;
+  i=a;j=b;
+  const panel=panels[i],seam=panel.seams[j],n=seam.points.length;
+  k=(c+n)%n;
+  if(reload) {
+    strip.value=i;
+    pair.replaceChildren();
+    panel.seams.forEach((s,t)=>pair.add(new Option(s.names.join(' → '),t)));
+    const next=new Image();
+    img=next;
+    next.onload=()=>{if(img===next) draw()};
+    next.src='data:image/png;base64,'+panel.image;
+  }
+  pair.value=j;
+  if(img.complete && img.naturalWidth) draw();
+}
+function draw() {
+  const panel=panels[i], seam=panel.seams[j],p=seam.points[k];
+  const [r,c,y,x]=p;
+  map.width=img.width; map.height=img.height;
+  const ctx=map.getContext('2d');
+  ctx.drawImage(img,0,0);
+  ctx.lineWidth=5;
+  ctx.strokeRect(c-46,r-30,92,60);
+  const d=detail.getContext('2d'),scale=6;
+  const sx=Math.round((c+x)/2)-50,sy=Math.round((r+y)/2)-32;
+  view={sx,sy,scale};
+  d.imageSmoothingEnabled=false;
+  d.fillStyle='white';d.fillRect(0,0,600,390);
+  d.drawImage(img,-sx*scale,-sy*scale,img.width*scale,img.height*scale);
+  d.fillStyle='black';
+  for(const [u,v] of seam.points) d.fillRect((v-sx)*scale+2,(u-sy)*scale+2,2,2);
+  d.lineWidth=2;d.strokeRect((c-sx)*scale-2,(r-sy)*scale-2,10,10);
+  d.beginPath();d.arc((x-sx+.5)*scale,(y-sy+.5)*scale,5,0,2*Math.PI);d.stroke();
+  get('summary').textContent=panel.name+' · '+img.width+' × '+img.height+' nodes · '+panel.seams.length+' seams. The rectangle marks the selected crossing.';
+  get('position').textContent='Edge '+(k+1)+' of '+seam.points.length;
+  get('addresses').textContent=seam.names.map((name,t)=>[
+    (t?'○ ':'□ ')+name+' · row '+p[2*t]+', column '+p[2*t+1],
+    'TIFF  '+p.slice(4+2*t,6+2*t).join(', '),
+    'XYZ   '+p.slice(8+3*t,11+3*t).join(', ')].join('\n')).join('\n\n');
+  get('mask').textContent=['Centre','12 voxels inward','12 outward'].map((s,t)=>s+' '+['unknown','clear','hit'][p[14+t]+1]).join(' · ');
+  get('trace').textContent=['One or both endpoints have no automatic chart within three voxels.','Both endpoints are within three voxels of the same nearest chart.','The nearest chart changes between the two endpoints.'][p[17]];
+  document.body.dataset.ready=[i,j,k].join('-');
+}
+function inspect(event) {
+  const target=event.currentTarget, rect=target.getBoundingClientRect();
+  const u=(event.clientX-rect.left)*target.width/rect.width;
+  const v=(event.clientY-rect.top)*target.height/rect.height;
+  const local=target===detail;
+  const x=local?view.sx+u/view.scale:u,y=local?view.sy+v/view.scale:v;
+  let min=Infinity, choice;
+  panels[i].seams.forEach((seam,b)=>{
+    if(local && b!==j)return;
+    seam.points.forEach(([r,c],a)=>{
+      const d=(r+.5-y)**2+(c+.5-x)**2;
+      if(d<min){min=d;choice=[i,b,a]}
+    });
+  });
+  show(...choice);
+}
+map.onclick=detail.onclick=inspect;
+strip.onchange=()=>show(+strip.value,0,0);
+pair.onchange=()=>show(i,+pair.value,0);
+get('prev').onclick=()=>show(i,j,k-1);
+get('next').onclick=()=>show(i,j,k+1);
+get('flag').onclick=()=>show(...(flagged.find(([a,b,c])=>a>i || (a===i && (b>j || (b===j && c>k))))||flagged[0]));
+show(0,0,0);
+</script>
+</html>

@@ -1,5 +1,9 @@
 # RectoBridge
 
+**[Assemble a stack of winding maps](CHAIN.md)** · [Run the join](chain_run.py) · [Inspect the seams](chain_view.py) · [Missing-turn tests](results/chain-skip.csv)
+
+Starting with 37 existing PHerc0139 registrations in shuffled order, RectoBridge connects 35 into four TIFXYZ strips. The largest spans 12 maps and 570.72 cm². Every one of the 3,690,990 output vertices can be traced back to its original TIFF address. The local viewer follows 7,863 crossings across 31 seams.
+
 **[Trace a block on 25 more scans](TRANSFER.md)** · [Export patches](incline_region.py) · [Pick a surface](incline_pick.py) · [Trace from one click](incline_mark.py)
 
 The automatic tracer covered 73.39% of 197,568 reference points across 25 dense blocks within three voxels and 15°, up from 59.16% for the earlier survey sheets. In a separate comparison with First-pass Sheets on seven shared scans, the denser local and long sheets together reached 91.37% versus 68.37% under the original survey tolerance. [See the two tests](TRANSFER.md#seven-scans-in-common-with-first-pass-sheets) for the angles and single-grid scores.
