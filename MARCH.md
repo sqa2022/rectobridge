@@ -1,5 +1,7 @@
 # Follow a sheet from many short starts
 
+See [following the inner face](SKIN.md) for the newer regional coverage and point-guided options. Both build on the ridge tracer below.
+
 [Eight scans](results/march.csv) · [Best grids by strip](results/march-strips.csv) · [Automatic choices](results/march-picks.csv) · [Mask checks](results/march-probes.csv)
 
 The local tracer follows papyrus for up to 200 native voxels on either side of each start. You can trace a whole region without a seed, or give one XYZ location to inspect the sheet passing through it. A regional run retains many overlapping alternatives. If you need one sheet to work with, the second mode ranks those alternatives using agreement across starts.

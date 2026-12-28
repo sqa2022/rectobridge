@@ -9,7 +9,7 @@ import numpy as np
 from numcodecs import blosc
 from scipy.spatial import cKDTree
 
-from march_local import March, batches, configuration, launches, supported
+from march_local import March, batches, configuration, launches, stacks, supported
 from mates import table
 from prepare import index
 from ray_check import LINKS, Rays
@@ -61,7 +61,9 @@ def measure(kernel, grids, indices, positions, unit, ray):
         ray.single = np.maximum(ray.single, count.reshape(-1, stride).max(0))
 
 
-def evaluate(kernel, mask, refs, offsets=(8,), stride=10, radius=25):
+def evaluate(
+    kernel, mask, refs, offsets=(8,), stride=10, radius=25, *, inner_center=None
+):
     ray = Rays(refs)
     stats = []
     for axis in (0, 1):
@@ -73,13 +75,10 @@ def evaluate(kernel, mask, refs, offsets=(8,), stride=10, radius=25):
         for offset in offsets:
             sites = launches(v, stride, offset)
             totals = np.zeros(5, dtype=np.int64)
-            seen = accepted = 0
+            seen = accepted = adjusted = 0
             # Only skip an entire column of launches if its projected square
             # cannot meet any six-voxel normal, regardless of the seed depth.
-            begin = np.flatnonzero(np.any(np.diff(sites[:, :2], axis=0), axis=1)) + 1
-            for stack in np.split(sites, begin):
-                if not len(stack):
-                    continue
+            for stack in stacks(sites):
                 center = stack[0, :2] * 4
                 ids = np.array(
                     tree.query_ball_point(center, 8 * radius + 6.001, p=np.inf), int
@@ -95,7 +94,13 @@ def evaluate(kernel, mask, refs, offsets=(8,), stride=10, radius=25):
                         continue
                     totals += counts[ok].sum(0)
                     accepted += int(ok.sum())
-                    measure(kernel, raw[ok], ids, probe, unit[ids], ray)
+                    charts = raw[ok]
+                    if inner_center is not None:
+                        charts, changed = kernel.skin(
+                            v, seeds[ok], charts, inner_center[axis]
+                        )
+                        adjusted += int(changed.sum())
+                    measure(kernel, charts, ids, probe, unit[ids], ray)
             record = dict(
                 axis=axis,
                 offset=offset,
@@ -110,17 +115,27 @@ def evaluate(kernel, mask, refs, offsets=(8,), stride=10, radius=25):
                     )
                 ),
             )
+            if inner_center is not None:
+                record["broad"] = adjusted
             print(record, flush=True)
             stats.append(record)
     return list(ray.results()), stats
 
 
-def run(kernel, folder, cache, reg, out, alternate=False):
+def run(kernel, folder, cache, reg, out, alternate=False, *, inner_center=None):
     refs = list(references(folder, index(folder), reg))
     mask = volume(reg, cache, checksums(ROOT / "survey-blocks.csv"))
     mask, shift_voxels, first = configuration(mask, alternate)
     refs = [(uid, p - shift_voxels, unit) for uid, p, unit in refs]
-    rows, stats = evaluate(kernel, mask, refs, offsets=(first,))
+    if inner_center is not None:
+        inner_center = (
+            np.asarray(inner_center)
+            - np.array(reg["zyx"])[::-1][:2] * 768
+            - shift_voxels
+        )
+    rows, stats = evaluate(
+        kernel, mask, refs, offsets=(first,), inner_center=inner_center
+    )
     key = reg["scroll"]
     table(out / (key + ".csv"), rows)
     table(out / (key + "-stats.csv"), stats)
@@ -137,6 +152,7 @@ if __name__ == "__main__":
         cli.add_argument(name, type=Path)
     cli.add_argument("--library", type=Path, required=True)
     cli.add_argument("--alternate", action="store_true")
+    cli.add_argument("--inner-center", nargs=2, type=float, metavar=("X", "Y"))
     cli.add_argument("--scroll", nargs="+", choices=sorted(LINKS), default=list(LINKS))
     args = cli.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -146,4 +162,12 @@ if __name__ == "__main__":
     blosc.set_nthreads(1)
     kernel = March(args.library)
     for key in args.scroll:
-        run(kernel, args.strips, args.cache, regions[key], args.out, args.alternate)
+        run(
+            kernel,
+            args.strips,
+            args.cache,
+            regions[key],
+            args.out,
+            args.alternate,
+            inner_center=args.inner_center,
+        )

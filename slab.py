@@ -172,6 +172,10 @@ def save(path, origin, items, source):
     method = "grid tracking, overlap removal"
     if source.get("march"):
         method = "local tangent propagation from mask peaks, opposing sweeps and midpoint checks"
+        if source.get("inner_center") is not None:
+            method += ", inward shift at broad launches"
+        if source.get("anchor"):
+            method += ", depth correction near the mark"
     if "phase" in source:
         method = "staggered grid tracking and rim extension with overlapping views"
         if source.get("joined"):

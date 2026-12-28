@@ -80,6 +80,37 @@ class March:
             raise ValueError("Invalid launch or allocation failure")
         return grids, counts
 
+    def skin(self, v, seeds, grids, center):
+        """Adjust broad launches on a private copy. Return one grid per launch."""
+        f = self.lib.inner_skin
+        num, ptr = ct.c_int, ct.c_void_p
+        f.argtypes = [ptr, num, num, num, num, num, ct.c_float, num, num, ptr, ptr]
+        f.restype = num
+        if v.ndim != 3 or v.dtype != np.uint8 or not v.flags.c_contiguous:
+            raise ValueError("Expected a contiguous uint8 mask")
+        if (
+            grids.ndim != 3
+            or grids.shape[1] != grids.shape[2]
+            or seeds.shape != (len(grids), 3)
+            or not len(seeds)
+            or np.any(seeds[:, :2] != seeds[0, :2])
+        ):
+            raise ValueError("Expected one launch stack")
+        out = np.array(grids, dtype="f4", order="C", copy=True)
+        moved = np.zeros(len(out), "u1")
+        if not f(
+            v.ctypes.data,
+            *v.shape,
+            *map(int, seeds[0, :2]),
+            float(center),
+            out.shape[1],
+            len(out),
+            out.ctypes.data,
+            moved.ctypes.data,
+        ):
+            raise ValueError("Invalid mask, launch, centre or depths")
+        return out, moved.astype(bool)
+
 
 def crop(axis, site, d):
     r = len(d) // 2
@@ -119,17 +150,29 @@ def configuration(mask, alternate):
     return mask, 0, 8
 
 
-def charts(kernel, mask, pitch, axes=(0, 1), offsets=(8,), stride=10, radius=25):
+def stacks(sites):
+    splits = np.flatnonzero(np.any(np.diff(sites[:, :2], axis=0), axis=1)) + 1
+    for stack in np.split(sites, splits):
+        if len(stack):
+            yield stack
+
+
+def charts(
+    kernel, mask, pitch, axes=(0, 1), offsets=(8,), stride=10, radius=25, *, center=None
+):
     for axis in axes:
         v = np.ascontiguousarray(mask.swapaxes(1, 2) if axis else mask)
         for offset in offsets:
-            for seeds, grids, scores in batches(
-                kernel, v, launches(v, stride, offset), radius
-            ):
-                for i in np.flatnonzero(supported(scores)):
-                    s = crop(axis, seeds[i], grids[i])
-                    s.area = area_cm2(s.xyz((8, 0, 0)), pitch)
-                    yield s
+            for stack in stacks(launches(v, stride, offset)):
+                for seeds, grids, scores in batches(kernel, v, stack, radius):
+                    ok = supported(scores)
+                    seeds, grids = seeds[ok], grids[ok]
+                    if center is not None and len(seeds):
+                        grids, _ = kernel.skin(v, seeds, grids, center[axis])
+                    for seed, grid in zip(seeds, grids, strict=True):
+                        s = crop(axis, seed, grid)
+                        s.area = area_cm2(s.xyz((8, 0, 0)), pitch)
+                        yield s
 
 
 def sample_at(grids, y, x):
@@ -201,11 +244,8 @@ def crossing_sites(kernel, mask, points, offset=8, radius=25):
         v = np.ascontiguousarray(mask.swapaxes(1, 2) if axis else mask)
         positions = points[:, [2, 1 - axis]]
         sites = launches(v, offset=offset)
-        shifts = np.flatnonzero(np.any(np.diff(sites[:, :2], axis=0), axis=1)) + 1
         candidates = [[] for _ in points]
-        for stack in np.split(sites, shifts):
-            if not len(stack):
-                continue
+        for stack in stacks(sites):
             xy = positions / 8 - stack[0, :2] / 2 + radius
             ids = np.flatnonzero(((xy >= 0) & (xy < 2 * radius)).all(1))
             if not len(ids):
@@ -247,12 +287,14 @@ def nearby(kernel, mask, point, offset=8, radius=25):
     return crossing_sites(kernel, mask, [point], offset, radius)[0]
 
 
-def extract(kernel, mask, reg, origin, point, first, dest, *, focused=False):
+def extract(
+    kernel, mask, reg, origin, point, first, dest, *, focused=False, anchor=False
+):
     local = np.array(point) - origin[::-1]
-    if focused:
+    if focused or anchor:
         from march_focus import focus
 
-        found = focus(kernel, mask, local)
+        found = focus(kernel, mask, local, anchor=anchor)
     else:
         found = nearby(kernel, mask, local, first)
     if not found:
@@ -261,8 +303,9 @@ def extract(kernel, mask, reg, origin, point, first, dest, *, focused=False):
     source = dict(
         reg, level=2, march=True, alternate=first != 8, query=list(map(float, point))
     )
-    if focused:
+    if focused or anchor:
         source["focused"] = True
+        source["anchor"] = anchor
     saved = []
     for s, info in found:
         xyz = s.xyz(origin)
@@ -271,10 +314,10 @@ def extract(kernel, mask, reg, origin, point, first, dest, *, focused=False):
         write_mesh(folder, xyz, scale=1 / 8)
         provenance = credit()
         provenance.update(source)
-        provenance.update(
-            changes="Local M7 surface tracking, alternating refinement and grid export.",
-            choice=info,
-        )
+        changes = "Local M7 surface tracking, alternating refinement"
+        if anchor:
+            changes += ", depth correction near the mark"
+        provenance.update(changes=changes + " and grid export.", choice=info)
         (folder / "source.json").write_text(json.dumps(provenance, indent=2) + "\n")
         saved.append(info)
     save(
@@ -291,6 +334,14 @@ if __name__ == "__main__":
     cli.add_argument("out", type=Path)
     cli.add_argument("--library", type=Path, required=True)
     cli.add_argument("--alternate", action="store_true")
+    cli.add_argument("--anchor", action="store_true", help="Refine around the mark")
+    cli.add_argument(
+        "--inner-center",
+        nargs=2,
+        type=float,
+        metavar=("X", "Y"),
+        help="Use the inward edge at broad launches. Native scan coordinates.",
+    )
     cli.add_argument(
         "--focus", action="store_true", help="Place a new launch grid around --near"
     )
@@ -302,8 +353,10 @@ if __name__ == "__main__":
         help="Export at most one chart per axis at a native point",
     )
     args = cli.parse_args()
-    if args.focus and not args.near:
-        cli.error("--focus requires --near X Y Z")
+    if args.inner_center and args.near:
+        cli.error("--inner-center is for unseeded regional tracing")
+    if (args.focus or args.anchor) and not args.near:
+        cli.error("--focus and --anchor require --near X Y Z")
     blosc.set_nthreads(1)
     regions = {
         r["scroll"]: r for r in json.loads((ROOT / "survey-boxes.json").read_bytes())
@@ -321,12 +374,32 @@ if __name__ == "__main__":
             first,
             args.out,
             focused=args.focus,
+            anchor=args.anchor,
         )
         raise SystemExit
+    local_center = None
+    if args.inner_center:
+        local_center = (
+            np.asarray(args.inner_center)
+            - np.array(reg["zyx"])[::-1][:2] * 768
+            - shift_voxels
+        )
     data = save(
         args.out,
         np.asarray(reg["zyx"]) * 768 + shift_voxels,
-        charts(March(args.library), mask, reg["pitch"], offsets=(first,)),
-        dict(reg, level=2, march=True, alternate=args.alternate),
+        charts(
+            March(args.library),
+            mask,
+            reg["pitch"],
+            offsets=(first,),
+            center=local_center,
+        ),
+        dict(
+            reg,
+            level=2,
+            march=True,
+            alternate=args.alternate,
+            inner_center=args.inner_center,
+        ),
     )
     print(len(data["sheets"]))

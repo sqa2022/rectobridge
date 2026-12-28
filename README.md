@@ -16,9 +16,9 @@ Rerank a FiberJoin candidate list or check a report for cuts where two sheets to
 
 ## Inspect the paper around a point
 
-[**Local tracing**](MARCH.md) · [Eight scans](results/march.csv) · [Point-guided choices](results/march-picks.csv)
+[**Local tracing**](MARCH.md) · [Follow the inner face](SKIN.md) · [Eight scans](results/skin.csv) · [Point-guided choices](results/march-anchor.csv)
 
-Trace short overlapping sheets automatically or enter one XYZ location and export a continuous patch. On eight scans, coverage within three voxels rises from 82.07% to 91.75% when any patch can supply each point. For one grid per marked centre, [recentering the search](MARCH.md#recenter-the-search-on-the-mark) raises coverage from 55.27% to 68.24%, counting missing choices as zero. Both comparisons weight scans equally.
+Trace overlapping patches automatically or enter one XYZ location and export a continuous grid. Following the inward edge of broad peaks increases regional coverage within three voxels from 91.75% to 94.31% across eight scans. Each point can hit a different patch. When the program must return one grid per mark, moving the search to the mark and adjusting nearby depths raises coverage from 55.27% to 69.97%, counting missing choices as zero. Both comparisons weight scans equally.
 
 ## Trace PHerc0139 from top to bottom
 

@@ -6,6 +6,8 @@ The [tear and hidden-gap comparisons and cut review](CONTINUATIONS.md) use the p
 
 ## Local surface tracing
 
+The [inner face experiments](SKIN.md) use the same scans, M7 predictions, First-pass grids and ATLAS strips as the local tracing measurements. Added operations include inward edge estimation, depth correction around a marked point and repeated measurements with a shifted origin.
+
 The [local grid measurements](MARCH.md) use the same Vesuvius Challenge M7 masks and ATLAS strips credited below. Changes include local tangent fitting, grid refinement, surface selection and normal-line scoring. The scan data terms are [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The comparative counts use our measurements on [First-pass Sheets v1.0.0](https://github.com/ArcheyChen/herculaneum-first-pass-sheets/releases/tag/v1.0.0).
 
 ## Regional survey and direct CT tracing
