@@ -1,5 +1,9 @@
 # RectoBridge
 
+**[Trace paper at a bend](INCLINE.md)** · [Run automatically](incline_blocks.py) · [Start from a point](incline.py) · [115 local comparisons](results/incline-blocks.csv)
+
+Trace in a plane that turns with the sheet. In five dense blocks on two scrolls, automatic traces reach 83.41% of reference points within three voxels and 15°. Requiring one grid per strip gives 71.55%, compared with 45.33% for winding-scan v1. These are local patches and the single grid is chosen after scoring. With one marked point and a single returned sheet, coverage on all 815 PHerc0175A strips rises from 55.11% to 74.34%.
+
 **[Choose a continuation at several breaks](BATCH.md)** · [All 17 panels](results/batch.csv) · [Broken-track tests](results/track-switches.csv)
 
 If several cuts on one side of a fragment share target surfaces, the clearest measurements can resolve a close choice elsewhere. Across the 792 trials with a recorded FiberJoin decision, this ranks 707 continuations correctly, up from 593 using a single cut. Of 295 recommendations, 199 also pass the stricter check for a possible sheet switch. The replays use FiberJoin's measurements and stable identities across cuts.
