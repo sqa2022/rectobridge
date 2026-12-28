@@ -40,6 +40,28 @@ The whole-donor control asks for 94% agreement within three voxels and no error 
 
 All 11,983,513 original vertices survive exactly. In the default run, the largest strip retains 2,369,222 original coordinates and adds 91,805. Across all strips, 412,788 of the 426,702 new points with complete native probes hit M7 at the centre, versus 89,541 inward and 87,394 outward. Of 42,304 old-to-new edges, 13,015 have both endpoints within three voxels of t2. Their 961 winding disagreements are candidates for inspection. The table reports different eligible subsets for each rule. None of these measurements establishes a reading of new text.
 
+## Which of the 961 edges need attention first?
+
+A change of nearest winding can occur even when the same registered surface is close to both endpoints. We [measured each winding separately](seam_audit.py) for every crossing. For each winding take the larger of the two endpoint distances, then take the minimum across all 37 windings. This gives the smallest radius that lets a single winding explain both ends.
+
+| Radius where a shared reference first appears | Edges with different nearest IDs |
+|---|---:|
+| At most 3 voxels | 761 |
+| Over 3 and at most 6 | 192 |
+| Over 6 | 8 |
+
+The [per-slab counts](results/reach-ambiguity.csv) reproduce the original nearest-ID counts. Among the 961 changes, 774 have at least two references within three voxels of one or both endpoints. All 961 remain in the review file. The eight highest-priority crossings span seven strips. They have a common-reference radius of 6.07 to 6.95 voxels. These ranges order the inspection queue. They cannot prove continuity or establish that any given join is wrong. The other 29,289 edges outside the original two-endpoint test have no such assessment.
+
+After the full-height run, use the same archive, native M7 cache and t2 registrations as below.
+
+```sh
+python seam_audit.py full/joined.zip windings/meshes reach-ambiguity.csv --library ./libdistance.so --review winding-review.csv
+python seam_view.py winding-review.csv native windings/meshes seams.html
+python -m unittest test_seam_audit
+```
+
+Open `seams.html` offline to inspect the eight crossings. The central view cuts through the extension edge and the local radial direction. The two parallel sections sit eight native voxels to either side. The lines intersect the two nearest t2 meshes with the section through complete triangles of valid quads. Toggle each trace or the M7 prediction and click any plane to recover native XYZ coordinates. Keep the generated page and coordinate list with the local scan data.
+
 ## Reproduce
 
 Use Python 3.11+ and a C++17 compiler. Run from the repository root with fresh output directories. Omit `--fetch` for existing caches. The two input manifests contain SHA-256 digests. [Attribution and terms](NOTICE.md#radial-tracing)

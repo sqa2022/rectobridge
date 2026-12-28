@@ -18,7 +18,7 @@ Trace short overlapping sheets automatically or enter one XYZ location and expor
 
 ## Trace PHerc0139 from top to bottom
 
-[**Full-height reconstruction**](HEIGHT.md) · [37 windings](results/height-refined.csv) · [25 cuts](results/height-refined-seams.csv) · [65 long strips](results/reach.csv)
+[**Full-height reconstruction**](HEIGHT.md) · [37 windings](results/height-refined.csv) · [25 cuts](results/height-refined-seams.csv) · [65 long strips](results/reach.csv) · [Inspect changes of winding](HEIGHT.md#which-of-the-961-edges-need-attention-first)
 
 Scan the height of PHerc0139 in 28 overlapping windows and follow a surface across their boundaries. The mixed-resolution run recovers 66.73% of the registered vertices within three voxels, up from 64.72% in the original region. Extending the older long strips from this run preserves all 11,983,513 original samples. The largest connected strip grows from 156.57 to 162.37 cm² with the bend check enabled.
 
