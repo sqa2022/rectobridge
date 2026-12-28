@@ -22,6 +22,7 @@ __pycache__/
 !edge.npz
 !point.npz
 !/results/point-grids.npz
+!/results/seam-contacts.npz
 !step.npz
 !recenter.npz
 !transport.npz

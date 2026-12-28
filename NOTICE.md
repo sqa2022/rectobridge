@@ -1,5 +1,11 @@
 # Data credits
 
+## Overlapping patches
+
+Original geometry for the [join study](JOIN.md) comes from [ATLAS-15k](https://huggingface.co/datasets/Qualzz20/ATLAS-15k/tree/fabd0c5496d5584a5f4c5783ee60d471198e182f), copyright © 2026 Samir Lerognon, [MIT](LICENSE). The archive of contact points, example input and joined meshes, donor masks, benchmark and audit tables use those terms. The underlying patches are credited by their ATLAS IDs in the [pair list](results/seam-pairs.csv) and example manifests.
+
+The textures and axial sections in `results/seam-views.jpg` use the [Vesuvius Challenge open data](https://github.com/ScrollPrize/open-data), CT scans of Herculaneum Papyri by Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al. (2026), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). PHerc0009B 20250521125136, PHerc0358 20250821151737, PHerc0800 20250521135224 and PHerc1545 20250821151648. Changes include resampling on the joined meshes, masking, contrast adjustment and cross-section overlays.
+
 ## Point tracer
 
 The two HTML files under `results/point-*`, the illustrations, `point.npz` and the CT-based predictions use the [Vesuvius Challenge open data](https://github.com/ScrollPrize/open-data), CT scans of Herculaneum Papyri by Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al. (2026). [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Changes include cropping, resampling, fitting and contrast adjustment. The [case list](results/point-cases.csv) identifies the eight source volumes. The local-only build includes the learned weights without CT examples.
