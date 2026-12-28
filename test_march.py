@@ -3,6 +3,7 @@ import unittest
 
 import numpy as np
 
+from march_focus import SIDE, align, focus, rank
 from march_local import (
     March,
     configuration,
@@ -26,6 +27,29 @@ def planes():
 
 
 class Placement(unittest.TestCase):
+    def test_align_without_wrap(self):
+        g = np.zeros((SIDE, SIDE), "f")
+        g[1, 1] = 20
+        g[-2, -2] = 35
+        h = align(g, (3, 4))
+        self.assertEqual(h[4, 5], 20)
+        self.assertEqual(h.sum(), 20)
+        h = align(g, (-3, -4))
+        self.assertEqual(h[-5, -6], 35)
+        self.assertEqual(h.sum(), 35)
+
+    def test_trace_cannot_vote_for_itself(self):
+        g = np.full((SIDE, SIDE), 30.0)
+        choice = (0, g, [1600, 1000, 900, 50, 60])
+        _, single = rank([choice])
+        self.assertEqual(single["common"], 0)
+        self.assertEqual(single["status"], "review")
+        other = (0, g + 12, choice[2])
+        best, many = rank([other, choice, choice, choice])
+        self.assertEqual(many["agreement"], 2 * g.size)
+        self.assertEqual(many["common"], 3 * g.size)
+        np.testing.assert_array_equal(best, g)
+
     def test_complete_face_only(self):
         p = np.array([[[2, 4], [7, 10]], [[0, 4], [7, 10]]], dtype="f")
         np.testing.assert_allclose(sample_at(p, 0.5, 0.25), [5.25, np.nan])
@@ -165,3 +189,29 @@ class Marching(unittest.TestCase):
         for bad in ([256, 1, 1], [1, np.nan, 1], [-1, 1, 1], [0, 0]):
             with self.assertRaises(ValueError):
                 crossing_sites(self.lib, planes(), [bad])
+
+    def test_focus_keeps_layers_separate(self):
+        for x in (80, 104):
+            [(chart, info)] = focus(self.lib, planes(), [x, 176, 176])
+            self.assertEqual(info["starts"], 25)
+            self.assertEqual(info["status"], "supported")
+            self.assertTrue((chart.depth == x).all())
+        self.assertFalse(focus(self.lib, planes(), [92, 176, 176]))
+
+    def test_focus_origin_and_boundary(self):
+        v = np.zeros((240, 240, 240), dtype="u1")
+        v[:, 130, :] = 255
+        [(chart, info)] = focus(self.lib, v, [532, 520, 574])
+        self.assertEqual(info["axis"], 1)
+        xyz = chart.xyz()
+        self.assertTrue((xyz[..., 1] == 520).all())
+        np.testing.assert_array_equal(xyz[SIDE // 2, SIDE // 2], [528, 520, 576])
+        [(chart, _)] = focus(self.lib, planes(), [80, 8, 8])
+        self.assertEqual((chart.row, chart.column), (0, 0))
+        self.assertTrue((chart.depth == 80).all())
+
+    def test_focus_rejects_invalid_locations(self):
+        for p in ([4, 3], [4, 2, -1], [256, 4, 8], [1, 2, np.inf]):
+            with self.assertRaises(ValueError):
+                focus(self.lib, planes(), p)
+        self.assertFalse(focus(self.lib, np.zeros_like(planes()), [80, 176, 176]))

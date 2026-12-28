@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 from numcodecs import blosc
 
+from march_focus import focus
 from march_local import March, crossing_sites
 from mates import table
 from prepare import index
@@ -15,12 +16,16 @@ from slab_score import references
 from survey import ROOT, checksums, volume
 
 
-def check(kernel, folder, cache, r):
+def check(kernel, folder, cache, r, *, focused=False):
     lo = 768 * np.asarray(r["zyx"])
     refs = list(references(folder, index(folder), r))
     centers = np.array([np.load(folder / (uid + ".npy"))[24, 56] for uid, _, _ in refs])
     mask = volume(r, cache, checksums(ROOT / "survey-blocks.csv"))
-    picks = crossing_sites(kernel, mask, centers - lo[::-1])
+    local = centers - lo[::-1]
+    if focused:
+        picks = [focus(kernel, mask, point) for point in local]
+    else:
+        picks = crossing_sites(kernel, mask, local)
     for rank, (ref, choices) in enumerate(
         sorted(zip(refs, picks, strict=True), key=lambda it: it[0][0])
     ):
@@ -48,6 +53,7 @@ if __name__ == "__main__":
     for name in ("strips", "cache", "out"):
         cli.add_argument(name, type=Path)
     cli.add_argument("--library", type=Path, required=True)
+    cli.add_argument("--focus", action="store_true")
     args = cli.parse_args()
     kernel = March(args.library)
     regions = {
@@ -59,7 +65,9 @@ if __name__ == "__main__":
         LINKS,
         key=lambda key: key in {"PHerc0175A", "PHerc0306B", "PHerc0846A", "PHerc0846B"},
     ):
-        data = list(check(kernel, args.strips, args.cache, regions[name]))
+        data = list(
+            check(kernel, args.strips, args.cache, regions[name], focused=args.focus)
+        )
         print(
             name,
             len(data),

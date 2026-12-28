@@ -247,14 +247,22 @@ def nearby(kernel, mask, point, offset=8, radius=25):
     return crossing_sites(kernel, mask, [point], offset, radius)[0]
 
 
-def extract(kernel, mask, reg, origin, point, first, dest):
-    found = list(nearby(kernel, mask, np.array(point) - origin[::-1], first))
+def extract(kernel, mask, reg, origin, point, first, dest, *, focused=False):
+    local = np.array(point) - origin[::-1]
+    if focused:
+        from march_focus import focus
+
+        found = focus(kernel, mask, local)
+    else:
+        found = nearby(kernel, mask, local, first)
     if not found:
-        raise ValueError("No supported surface within four depth voxels")
+        raise ValueError("No qualifying surface near this point")
     dest.mkdir(exist_ok=False, parents=True)
     source = dict(
         reg, level=2, march=True, alternate=first != 8, query=list(map(float, point))
     )
+    if focused:
+        source["focused"] = True
     saved = []
     for s, info in found:
         xyz = s.xyz(origin)
@@ -284,6 +292,9 @@ if __name__ == "__main__":
     cli.add_argument("--library", type=Path, required=True)
     cli.add_argument("--alternate", action="store_true")
     cli.add_argument(
+        "--focus", action="store_true", help="Place a new launch grid around --near"
+    )
+    cli.add_argument(
         "--near",
         nargs=3,
         type=float,
@@ -291,6 +302,8 @@ if __name__ == "__main__":
         help="Export at most one chart per axis at a native point",
     )
     args = cli.parse_args()
+    if args.focus and not args.near:
+        cli.error("--focus requires --near X Y Z")
     blosc.set_nthreads(1)
     regions = {
         r["scroll"]: r for r in json.loads((ROOT / "survey-boxes.json").read_bytes())
@@ -307,6 +320,7 @@ if __name__ == "__main__":
             args.near,
             first,
             args.out,
+            focused=args.focus,
         )
         raise SystemExit
     data = save(

@@ -62,6 +62,36 @@ With equal weight per scan the result is 55.27%. The gap to 73.26% on the best s
 
 For each in-plane launch position and axis we take the nearest qualifying chart within four depth voxels of the mark. On all overlaps with other starts we count vertex pairs whose depths differ by at most three. Rank by the count divided by the number compared plus 500, using distance to the mark to break ties. Retain one result per axis. Prefer a result with at least three starts, 200 comparisons and 65% agreement, then apply the same ranking between axes.
 
+## Recenter the search on the mark
+
+The fixed launch lattice often puts the mark near the edge of a trace. For a known point, the [focused tracer](march_focus.py) centres a new five-by-five lattice on it. This needs only a local crop of the survey mask. The full regional run and the point-guided run answer different questions. The focused run receives the exact XYZ mark and can generate a grid absent from the regional collection.
+
+```sh
+python march_local.py PHerc0483B masks focused --library ./libmarch.so --near 3864 5997 4366 --focus
+python march_pick.py strips masks counts/march-focus.csv --library ./libmarch.so --focus
+```
+
+For each axis we use 24 native voxels between launch positions. At the central site try nine depths in two-voxel steps around the mark. At other sites start on bounded peaks up to six mask voxels thick. Keep the closest crossing per site within five depth voxels of the mark. Clip all traces to a common square, 320 native voxels across. Compare shared vertices from different sites. Each pair within three voxels contributes a vote. We exclude self-votes.
+
+The score adds two terms. Divide the votes by the overlap count plus 1,600. Then add 0.6 times the local quality, computed as `(centre hits − 0.4 × sum of side hits) / (probe count + 200) − 0.04 × depth error`. Select the highest score across both axes. Keep the component of complete faces containing the mark and keep its measured depths unchanged. The agreement flag uses the same thresholds as above.
+
+| Scan | Strips | Fixed grid | Focused grid | Missing after focus |
+|---|---:|---:|---:|---:|
+| PHerc0175A | 196 | 59.26 | 73.31 | 3 |
+| PHerc0175B | 24 | 51.96 | 71.25 | 0 |
+| PHerc0306B | 128 | 58.54 | 73.92 | 3 |
+| PHerc0483A | 13 | 63.97 | 74.52 | 0 |
+| PHerc0483B | 7 | 51.36 | 62.97 | 1 |
+| PHerc0490A | 4 | 54.84 | 60.86 | 0 |
+| PHerc0846A | 167 | 53.32 | 67.12 | 2 |
+| PHerc0846B | 189 | 48.95 | 61.96 | 9 |
+| Equal weight per scan | | 55.27 | **68.24** | |
+| All points | 728 | 54.84 | **68.84** | 18 |
+
+[Paired results](results/march-focus.csv) use the same marks and the same 336 test points per strip. Of 728 strips, 516 gain hits, 139 lose hits and 73 tie. The total rises by 34,247 to 168,384. The 554 supported choices cover 77.82% of their points, the 156 review choices cover 44.89%, and the 18 missing results count as zero. The fixed grid had 15 missing results.
+
+We developed the focused search on the first 32 sorted strips each of PHerc0175A, PHerc0306B and PHerc0846A. Coverage on the other 632 strips goes from 54.70% to 68.77% with equal weight per point. On the five scans outside that pilot, the equal-scan result rises from 54.21% to 66.31%. Those scans were already used to measure the regional tracer. These are paired checks of the change to the search.
+
 ## What the tracer checks
 
 1. In the level-two M7 mask, sample every 20 indices in each projected direction. For both depth axes, start at each bounded positive run up to five indices thick. Score 49 local slopes in a five-by-five neighbourhood.
