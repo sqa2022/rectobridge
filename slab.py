@@ -170,6 +170,8 @@ def save(path, origin, items, source):
         raise ValueError("Identify the source scan")
     field = "CT ridge predictions" if source.get("model") == "tissue" else "M7 sections"
     method = "grid tracking, overlap removal"
+    if source.get("march"):
+        method = "local tangent propagation from mask peaks, opposing sweeps and midpoint checks"
     if "phase" in source:
         method = "staggered grid tracking and rim extension with overlapping views"
         if source.get("joined"):

@@ -1,5 +1,9 @@
 # Data credits
 
+## Local surface tracing
+
+The [local grid measurements](MARCH.md) use the same Vesuvius Challenge M7 masks and ATLAS strips credited below. Changes include local tangent fitting, grid refinement, surface selection and normal-line scoring. The scan data terms are [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The comparative counts use our measurements on [First-pass Sheets v1.0.0](https://github.com/ArcheyChen/herculaneum-first-pass-sheets/releases/tag/v1.0.0).
+
 ## Regional survey and direct CT tracing
 
 Source scans, masks, learned detector parameters, meshes, example textures, prediction maps and numerical results for [the survey](SURVEY.md) use Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone et al., [Vesuvius Challenge – CT Scans of Herculaneum Papyri](https://github.com/ScrollPrize/open-data) (2026), and the team's [M7 prediction](https://huggingface.co/scrollprize/surface_m7_nnunet). [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The [regions](results/survey-boxes.json), [benchmark windows](results/box-locations.json), [raw CT volumes](results/direct-cases.csv) and [training locations](results/cube-location.csv) identify the scans. Changes include cropping, fitting a local detector, tracing, trimming, orthogonal surface matching, resampling and scoring. The reference grids use [ATLAS-15k](https://huggingface.co/datasets/Qualzz20/ATLAS-15k/tree/fabd0c5496d5584a5f4c5783ee60d471198e182f), copyright © 2026 Samir Lerognon, [MIT](LICENSE). The separate Reader V5 dependency and its weights are credited below.

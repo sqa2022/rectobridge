@@ -4,6 +4,12 @@ RectoBridge traces papyrus in CT, keeps neighbouring sheets apart and reads the 
 
 [Trace a patch](POINT.md) · [Join two patches](JOIN.md) · [Read eight turns](LEAVES.md) · [Repair a slip](STITCH.md) · [Trace without seeds](RADIAL.md) · [Choose a branch](FORK.md) · [Find a missing sheet](GAPS.md)
 
+## Inspect the paper around a point
+
+[**Local tracing**](MARCH.md) · [Eight scans](results/march.csv) · [Point-guided choices](results/march-picks.csv)
+
+Trace short overlapping sheets automatically or enter one XYZ location and export the closest supported patches. On eight scans, coverage within three voxels rises from 82.07% to 91.75% when any patch can supply each point. Choosing one local grid from a marked centre gives 55.27%, including 15 missing choices. Both figures weight scans equally.
+
 ## Trace PHerc0139 from top to bottom
 
 [**Full-height reconstruction**](HEIGHT.md) · [37 windings](results/height-refined.csv) · [25 cuts](results/height-refined-seams.csv) · [65 long strips](results/reach.csv)
