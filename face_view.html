@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PHerc1667 · The writing face</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.45 system-ui,sans-serif;color:#181818;margin:3.2vw auto;width:92%;max-width:1460px}
+header,nav,section{display:flex;align-items:center;flex-wrap:wrap;gap:1rem}
+header{justify-content:space-between;border-bottom:1px solid;padding-bottom:1.1rem}
+h1{font:clamp(2rem,4vw,3.6rem) Georgia,serif;margin:.1em 0}small{font-size:.82rem;letter-spacing:.08em}
+nav{margin:1.3rem 0;gap:.55em}
+button,select{font:inherit;border:1px solid;padding:.42em .75em;background:white;color:inherit;border-radius:.3em}
+button:hover,button:focus-visible{background:#171717;color:white}
+label{white-space:nowrap}input{accent-color:black}
+figure{flex:1;margin:0;min-width:min(295px,100%)}figcaption{display:flex;justify-content:space-between;margin-bottom:.5em}
+canvas{display:block;width:100%;background:#101010;aspect-ratio:1}
+p{max-width:86ch}#site{font:1em ui-monospace,monospace}footer{font-size:.87em;color:#484848;border-top:1px solid #ddd;padding-top:.75rem}
+</style>
+<header><div><small>PHERC1667 &nbsp; / &nbsp; GAP 7A &nbsp; / &nbsp; 7.91 µm</small><h1>The writing face</h1></div><div id="site"></div></header>
+<nav><button id="prev" aria-label="Previous block">←</button>
+<select id="pick" aria-label="CT block"></select><button id="next" aria-label="Next block">→</button>
+<select id="filter" aria-label="Filter blocks"><option value="all">All blocks</option><option value="loss">Regressions</option><option value="tie">Ties</option><option value="win">Improvements</option></select>
+<label><input id="line" type="checkbox" checked>Sheet traces</label>
+<label><input id="mark" type="checkbox" checked>Reference points</label></nav>
+<section><figure><figcaption>Recovered CT <span id="z"></span></figcaption><canvas></canvas></figure>
+<figure><figcaption>Original ridge <b id="a"></b></figcaption><canvas></canvas></figure>
+<figure><figcaption>Inner writing face <b id="b"></b></figcaption><canvas></canvas></figure></section>
+<p>All three panels show the same 1.01 mm field. The lines follow automatically traced sheets. A filled circle marks ink and a hollow circle marks blank papyrus. Marks lie within 1.5 voxels of this slice.</p>
+<p>Counts cover the entire cube and show how many reference points fall within three voxels of a traced sheet. Each view uses the slice with the most nearby reference points. Use the arrow keys to move between blocks.</p>
+<footer>RectoBridge · PHerc1667 Rescue, reach preview · CT and grids from the Vesuvius Challenge · Traces from nerln, 2026, based on Angelotti et al. · For local inspection</footer>
+<script>
+const data=__PANELS__;
+const el=id=>document.getElementById(id), pick=el('pick'), filter=el('filter');
+function populate(){
+ pick.replaceChildren();
+ data.forEach((p,i)=>{
+  const d=p.hits[1]-p.hits[0],tag=d>0?'win':d<0?'loss':'tie';
+  if(filter.value==='all'||filter.value===tag)
+   pick.add(new Option('Block '+(i+1)+' · '+p.key.join(' / '),i));
+ });
+ render();
+}
+function render(){
+ const p=data[pick.value];
+ if(!p)return;
+ const image=document.createElement('canvas');image.width=image.height=128;
+ const g=image.getContext('2d'), buf=g.createImageData(128,128), raw=atob(p.pixels);
+ for(let i=0;i<raw.length;i++){const k=4*i;buf.data[k]=buf.data[k+1]=buf.data[k+2]=raw.charCodeAt(i);buf.data[k+3]=255}
+ g.putImageData(buf,0,0);
+ el('site').textContent=(pick.selectedIndex+1)+' of '+pick.length+' blocks';
+ el('z').textContent='Z '+(p.key[0]*128+p.z);
+ for(let j=0;j<2;j++)el(j?'b':'a').textContent=p.hits[j]+' / '+p.n;
+ document.querySelectorAll('figure canvas').forEach((c,j)=>{
+  c.width=c.height=768;
+  const ctx=c.getContext('2d');
+  ctx.drawImage(image,0,0,768,768);
+  ctx.setTransform(6,0,0,6,3,3);
+  if(j&&el('line').checked){
+   ctx.beginPath();
+   for(const [a,b] of p.lines[j-1]){ctx.moveTo(...a);ctx.lineTo(...b)}
+   ctx.lineWidth=.64;ctx.strokeStyle='#101010';ctx.stroke();
+   ctx.lineWidth=.29;ctx.strokeStyle='white';ctx.stroke();
+   if(el('mark').checked)for(const [x,y,ink] of p.marks){
+    ctx.beginPath();ctx.arc(x,y,1.14,0,2*Math.PI);
+    ctx.lineWidth=.91;ctx.strokeStyle='#111';ctx.stroke();
+    ctx.lineWidth=.43;ctx.strokeStyle=ctx.fillStyle='#ffd840';ctx.stroke();
+    if(ink)ctx.fill();
+   }
+  }
+ });
+}
+function step(n){if(pick.length){pick.selectedIndex=(pick.selectedIndex+n+pick.length)%pick.length;render()}}
+el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
+filter.onchange=populate;pick.onchange=el('mark').onchange=el('line').onchange=render;
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='SELECT')return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')step(e.key==='ArrowLeft'?-1:1);
+});
+populate();
+</script></html>

@@ -1,5 +1,9 @@
 # RectoBridge
 
+**[Find the writing face](FACE.md)** · [Review the 140 cubes locally](face_book.py) · [Measure the changes](results/face-reach.csv)
+
+In a missing band of PHerc1667, shifting the CT ridge towards the writing face puts 6,190 of 8,061 registered ink and blank points within three voxels of a traced sheet, up from 3,613. The same four-view detector improves from 55.22% to 62.49% local ink concordance.
+
 RectoBridge traces papyrus in CT, keeps neighbouring sheets apart and reads the resulting surfaces. The tools run on a CPU and export TIFXYZ for Volume Cartographer.
 
 [Trace a patch](POINT.md) · [Join two patches](JOIN.md) · [Read eight turns](LEAVES.md) · [Repair a slip](STITCH.md) · [Trace without seeds](RADIAL.md) · [Choose a branch](FORK.md) · [Find a missing sheet](GAPS.md)

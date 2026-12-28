@@ -70,7 +70,7 @@ def example(row, cache, fetch):
     return vol, start * 128, meta
 
 
-def run(v, start, meta, model, kernel, folder, reader=None):
+def run(v, start, meta, model, kernel, folder, reader=None, center=None):
     if (
         v.dtype != np.uint8
         or v.ndim != 3
@@ -85,11 +85,20 @@ def run(v, start, meta, model, kernel, folder, reader=None):
     folder.mkdir(exist_ok=False, parents=True)
     p = likelihood(model, v)
     items = charts(p, v[::2, ::2, ::2] > 0, meta["pitch"], kernel)
+    if center is not None:
+        from face import for_archive, inner_face
+
+        local_xy = np.asarray(center) - np.asarray(start)[[2, 1]]
+        meta = dict(meta, inner_center_xy=list(center))
+        items = [inner_face(s, v, meta["pitch"], local_xy) for s in items]
     items.sort(key=lambda s: -s.area)
+    archive = items
+    if center is not None:
+        archive = (for_archive(s, meta["pitch"]) for s in items)
     save(
         folder / "surfaces.zip",
         start,
-        items,
+        archive,
         dict(meta, model="tissue", threshold=0.14),
     )
     result = dict(
@@ -158,6 +167,13 @@ def main():
     p.add_argument("--library", type=Path, required=True)
     p.add_argument("--pitch", type=float, help="Voxel size in microns for a local TIFF")
     p.add_argument("--origin", type=int, nargs=3, metavar=("Z", "Y", "X"))
+    p.add_argument(
+        "--inner-center",
+        type=float,
+        nargs=2,
+        metavar=("X", "Y"),
+        help="Follow the inner writing face around this scan center in global voxels",
+    )
     p.add_argument("--cache", type=Path, default=Path("chunks"))
     p.add_argument("--fetch", action="store_true")
     p.add_argument("--reader", type=Path, help="Optional Reader V5 weights")
@@ -185,7 +201,16 @@ def main():
             p.error("Give --pitch and --origin Z Y X with positive Z")
         region = tifffile.imread(args.tiff)
         info = {"scroll": "local", "scan": "local", "pitch": args.pitch}
-        run(region, np.asarray(args.origin), info, model, kernel, args.out, reader)
+        run(
+            region,
+            np.asarray(args.origin),
+            info,
+            model,
+            kernel,
+            args.out,
+            reader,
+            args.inner_center,
+        )
         return
     with (ROOT / "direct-cases.csv").open() as f:
         rows = [r for r in csv.DictReader(f) if args.example in ("all", r["scroll"])]
@@ -198,6 +223,7 @@ def main():
             kernel,
             args.out / r["scroll"],
             reader,
+            args.inner_center,
         )
 
 
