@@ -21,6 +21,37 @@ At each of 336 points per strip, intersect a ray along the reference normal with
 
 The earlier grids are the [combined PHerc0175A reconstruction](TOWER.md) and [extended PHerc0800 tiles](DIRECTIONS.md). At three voxels automatic patches hit 32,231 of 38,640 points. Tightening the limit to two gives 29,114 hits and widening it to six gives 34,447. One inclined grid wins 96 strips and loses 19 against the release. The many local grids overlap. Coverage rewards redundancy and says little about false sheets elsewhere. Winding-scan follows long turns. The block experiment measures local detail only.
 
+## Grow through an overlap
+
+Starting with those same 8,328 grids, [project neighbouring faces](extend_faces.py) onto each grid's tangent plane. This adds support without moving the original vertices. The [matched scores](results/face-growth.csv) count all 115 strips in the same five blocks.
+
+| Region | Grids extended | Any, extended | One, extended |
+|---|---:|---:|---:|
+| 175A low | 1,174 | 83.92% | 72.40% |
+| 175A middle | 1,422 | 86.14% | 78.55% |
+| 175A high | 737 | 88.80% | 80.02% |
+| 800 east | 430 | 89.26% | 69.83% |
+| 800 west | 454 | 56.17% | 43.37% |
+| Total | 4,217 | **84.06%** | **73.59%** |
+
+One extended grid covers 28,436 of 38,640 points, up by 791. It improves on 48 strips, ties on 67 and loses none relative to the inclined grids. Against winding-scan v1, it wins 99 and loses 16. Allowing more than one grid gives 32,479 hits, up by 248. In the table file, `before` refers to inclined grids, `auto` to the extended grids and `previous` to the earlier full-width reconstructions. The corresponding `_one` columns take the best single grid per strip.
+
+Recover a grid's plane from its native node spacing and the depth residual after fitting an affine map. Sample every third node on both axes. Require seven near pairs within 15 voxels with absolute depth-axis cosine above 0.76. [Rasterise](project_faces.cpp) full quads as two triangles. Discard near-degenerate triangles and ambiguous depths. A neighbour needs 50 shared nodes, with at least 50%, 90% and 99% of differences within 1.5, 3.5 and 6 native voxels respectively. Average supported additions only where their depth range is at most four voxels. Reject depth jumps over eight voxels and retain the face-connected patch containing the original.
+
+The [geometry check](face_audit.py) found every original vertex unchanged and one connected component of faces per extension. Across 314,642 edges between old and new support, lengths ranged from 7.999 to 11.314 voxels (median 8.124). The output adds 7,588,034 nodes to 11,476,319 original nodes. Neighbouring grids can represent the same material, so the node count includes repeated surface.
+
+After the block commands below, run:
+
+```sh
+g++ -O3 -std=c++17 -fPIC -shared project_faces.cpp -o libproject.so
+python extend_faces.py high.npz high-grown.npz high-growth.csv ./libproject.so --sample largest --scroll PHerc0175A
+python face_audit.py high.npz high-grown.npz
+python incline_compare.py strips high high-grown.npz high-grown.csv
+PROJECT_LIB=./libproject.so python -m unittest test_extend_faces
+```
+
+Use fresh destinations. The optional sample writes the grid with the most added nodes to a TIFXYZ folder, then checks its coordinates on disk. Repeat for the remaining four regions, using PHerc0800 for east and west. The audit accepts multiple pairs of archive paths.
+
 ## Starting from one point
 
 Give each method the same mark at row 24, column 56. The old [click test](TOWER.md#from-a-mark-to-a-sheet) selects the nearest triangle in an existing collection within eight voxels. Here we spend additional computation to retrace from the mark. No target angle, neighbours or choice among scored grids enters the prediction. A missed strip receives zero.

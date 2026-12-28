@@ -1,8 +1,12 @@
 # RectoBridge
 
-**[Trace paper at a bend](INCLINE.md)** · [Run automatically](incline_blocks.py) · [Start from a point](incline.py) · [115 local comparisons](results/incline-blocks.csv)
+**[Join two windings](FLANKS.md)** · [Make a crossing](join_window.py) · [279 eligible pairs](results/flanks.csv) · [837 windows](results/joined-windows.csv)
 
-Trace in a plane that turns with the sheet. In five dense blocks on two scrolls, automatic traces reach 83.41% of reference points within three voxels and 15°. Requiring one grid per strip gives 71.55%, compared with 45.33% for winding-scan v1. These are local patches and the single grid is chosen after scoring. With one marked point and a single returned sheet, coverage on all 815 PHerc0175A strips rises from 55.11% to 74.34%.
+Export a connected TIFXYZ patch with a map to the two original paper surfaces. On three Sheetwalk scrolls, 779 of 837 requested windows pass the geometry and source checks, compared with 750 in Winding Join's quadratic release. In a separate hidden-strip test, median placement error falls from 0.09971 to 0.07033 mm.
+
+**[Trace paper at a bend](INCLINE.md)** · [Run automatically](incline_blocks.py) · [Start from a point](incline.py) · [Extend through an overlap](INCLINE.md#grow-through-an-overlap) · [115 local comparisons](results/face-growth.csv)
+
+Trace in a plane that turns with the sheet, then extend the patch where neighbouring surfaces agree. In five dense blocks on two scrolls, automatic traces reach 84.06% of reference points within three voxels and 15°. Requiring one grid per strip gives 73.59%, compared with 45.33% for winding-scan v1. These are local patches and the single grid is chosen after scoring. With one marked point and a single returned sheet, coverage on all 815 PHerc0175A strips rises from 55.11% to 74.34%.
 
 **[Choose a continuation at several breaks](BATCH.md)** · [All 17 panels](results/batch.csv) · [Broken-track tests](results/track-switches.csv)
 

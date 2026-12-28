@@ -1,5 +1,35 @@
 # Data credits
 
+## Winding comparisons
+
+The [overlap study](FLANKS.md) uses PHerc0139, PHerc0211 and PHerc1447 winding grids from [musicowololo-source, Sheetwalk scrolls-1.1.0](https://github.com/musicowololo-source/sheetwalk/releases/tag/scrolls-1.1.0) and [Vesuvius Challenge](https://scrollprize.org/data) scans by Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone, Paul Henderson, Hendrik Schilling, Forrest McDonald, David Josey, Youssef Nader, C. Seth Parker and W. Brent Seales. We fit maps across withheld sections, resample connected pieces, check their source locations and report aggregate errors and counts. Respect the source credits and [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) terms for resulting data.
+
+The benchmark design, baseline measurements, anchor extraction, crossing and quality checks use [Winding Join](https://github.com/phantom755/winding-join/tree/d208c7cd668093dc4c8eb13bebce879b6faca512) via a separate checkout. The window construction adapts the geometry and acceptance protocol in its patch module. See [their source notes](https://github.com/phantom755/winding-join/blob/d208c7cd668093dc4c8eb13bebce879b6faca512/SOURCES.md) and license below.
+
+```
+MIT License
+
+Copyright (c) 2026 Winding Join contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Full-width bands
 
 The [inclined patches](INCLINE.md) use these same bands, M7 (CC BY-NC 4.0) and ATLAS-15k (© 2026 Samir Lerognon, MIT) credited below. The correction learns from the PHerc0175A references. Changes include local rotation, masked tracing, profile resampling, a learned depth update and ray scoring. The comparison tables report counts against the winding-scan v1 releases listed here. Generated surfaces and measurements retain the data attribution and CC BY-NC 4.0 terms.

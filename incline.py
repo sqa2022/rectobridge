@@ -188,7 +188,7 @@ def trace(kernel, model, mask, point, offset):
     return grid(point, r, result, images[:, :, 25] > 0)
 
 
-def export(path, g, scroll):
+def export(path, g, scroll, *, grown=False):
     if g is None:
         raise ValueError("No connected sheet near mark")
     write_mesh(path, g, scale=1 / 8)
@@ -199,6 +199,8 @@ def export(path, g, scroll):
         training_reference="ATLAS-15k, Samir Lerognon, 2026 (MIT)",
         reference_url="https://huggingface.co/datasets/Qualzz20/ATLAS-15k",
     )
+    if grown:
+        source["changes"] += " Extended by overlapping projected triangle faces."
     (path / "source.json").write_text(json.dumps(source, indent=2) + "\n")
 
 
