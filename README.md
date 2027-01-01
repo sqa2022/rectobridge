@@ -40,6 +40,8 @@ Starting with one winding, the model searches the M7 surface prediction for the 
 
 ## Join a roll
 
+[Follow a fibre across a seam](STRIPS.md) takes separate winding grids from Sheetwalk or TurnLinks and writes an editable VC3D surface. On five scrolls, all 523 selected pairs followed the published winding order. [Choose a layer across a tear](CROSSINGS.md) uses the neighbouring sheets to rank possible continuations.
+
 [RectoBridge Join](JOIN_STACK.md) matches edges of registered surfaces. Given 500 shuffled VOLUTA maps from five scans, it linked **354 maps into 36 strips**. All 318 links followed the published order. The longest strip connects 60 maps on PHercParis4.
 
 [Inspect 274 seams in CT](JOIN_CT.md) to see how the sheet runs through a proposed join. For overlapping segments, [fit two patches](JOIN.md) or [assemble a group](ASSEMBLY.md).

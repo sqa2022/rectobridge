@@ -45,7 +45,12 @@ def predict(visible, queries, center, pitch):
     """Return grid locations. Both fits see the same visible correspondences."""
     a = np.asarray(visible, float)
     a = a[np.abs(a[:, 0] - center) * pitch <= 15, :4]
-    base = transfer(a, center, pitch)(queries)
+    return correct(a, queries, center, pitch, transfer(a, center, pitch))
+
+
+def correct(a, queries, center, pitch, fit):
+    """Apply a short-range correction to an existing shoulder fit."""
+    base = fit(queries)
     q = np.asarray(queries, float) * pitch
     x, delta, n = supports(a, center, pitch)
     if len(x) > 512:

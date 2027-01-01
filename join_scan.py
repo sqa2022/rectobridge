@@ -48,7 +48,7 @@ def check_meta(meta):
         meta.get("zarr_format") != 2
         or meta["chunks"] != [SIDE] * 3
         or meta["dtype"] != "|u1"
-        or meta["compressor"]
+        or (meta["compressor"] is not None and meta["compressor"]["id"] != "blosc")
         or meta["filters"]
         or meta["order"] != "C"
         or meta["dimension_separator"] != "/"
@@ -58,11 +58,15 @@ def check_meta(meta):
 
 
 def fetch(cache, scan, needed, workers, limit):
-    directory = cache / scan
-    directory.mkdir(parents=True, exist_ok=True)
     origin = url(scan)
     meta = json.loads(get(origin + "/.zarray"))
+    fetch_blocks(cache, scan, origin, meta, needed, workers, limit)
+
+
+def fetch_blocks(cache, scan, origin, meta, needed, workers, limit):
     check_meta(meta)
+    directory = cache / scan
+    directory.mkdir(parents=True, exist_ok=True)
     receipt = directory / "origin.txt"
     if receipt.exists():
         if receipt.read_text().strip() != origin:
@@ -90,6 +94,8 @@ def fetch(cache, scan, needed, workers, limit):
         except FileNotFoundError:
             dest.with_suffix(".fill").touch()
             return
+        if meta["compressor"] is not None:
+            raw = CODEC.decode(raw)
         if len(raw) != SIDE**3:
             raise ValueError("Short CT block")
         tmp = dest.with_suffix(".part")

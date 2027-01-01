@@ -39,7 +39,7 @@ def basis(offset, radius):
     )
 
 
-def transfer(anchors, center, pitch):
+def transfer(anchors, center, pitch, *, mode="balanced"):
     """Predict left-grid coordinates from visible matches on either side.
 
     Use [right row, right col, left row, left col] in nodes, pitch in mm.
@@ -68,22 +68,32 @@ def transfer(anchors, center, pitch):
     # Emphasise the closest rows while reducing the leverage of very wide rows.
     dist = np.abs(y - center) * pitch
     dist -= dist.min()
-    mass = np.exp(-dist / 0.2) / np.sqrt(count[group])
+    mass = np.exp(-dist / 0.2)
+    if mode != "dense":
+        mass /= np.sqrt(count[group])
     lateral = (x - np.average(x, weights=mass)) * pitch
     mass *= np.exp(np.maximum(-50.0, -0.5 * (lateral / 5) ** 2))
     for side in (above, ~above):
-        mass[side] /= np.sqrt(mass[side].sum())
+        scale = np.sqrt(mass[side].sum())
+        if mode == "dense":
+            mass[side] *= scale
+        else:
+            mass[side] /= scale
     mass /= mass.sum()
 
     radius = 4 / pitch
     pivot = np.array([center, mass @ x])
     terms = basis(src - pivot, radius)
-    penalty = np.diag(np.square([0.0, 0.6, 0.6] + [0.05 * radius] * 7))
+    if mode not in ("balanced", "flexible", "dense"):
+        raise ValueError("Unknown weighting rule")
+    slope, curvature = (0.1, 0.04) if mode == "flexible" else (0.6, 0.05)
+    penalty = np.diag(np.square([0.0, slope, slope] + [curvature * radius] * 7))
     weights = mass
-    for i in range(3):
+    rounds = 2 if mode == "balanced" else 6
+    for i in range(rounds + 1):
         gram = terms.T * weights
         coefficients = np.linalg.solve(gram @ terms + penalty, gram @ delta)
-        if i < 2:
+        if i < rounds:
             residual = np.linalg.norm(terms @ coefficients - delta, axis=1)
             cap = max(0.25, 1.3 * np.median(residual[dist < 0.6]))
             weights = mass * np.minimum(1, cap / np.maximum(residual, 0.0001))

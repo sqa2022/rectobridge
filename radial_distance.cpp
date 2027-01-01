@@ -137,3 +137,17 @@ RB_PUBLIC void update_index(void* p, const float* mesh, int h, int w, double lim
                 idx->face(a, b, c, d, limit, id, best, nearest);
         }
 }
+
+// The nearest cell, rather than just a mesh number, locates a fibre crossing.
+RB_PUBLIC void update_cells(void* p, const float* mesh, const uint8_t* valid,
+                            int h, int w, double limit, double* best, int32_t* nearest) {
+    auto idx = static_cast<const Index*>(p);
+    for (int y = 0; y+1 < h; ++y)
+        for (int x = 0; x+1 < w; ++x) {
+            int id = y*(w-1)+x;
+            if (!valid[id]) continue;
+            auto a = mesh + (int64_t(y)*w+x)*3;
+            auto c = a + 3LL*w;
+            idx->face(a, a+3, c, c+3, limit, id, best, nearest);
+        }
+}

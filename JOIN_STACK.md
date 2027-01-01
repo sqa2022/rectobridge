@@ -1,5 +1,9 @@
 # RectoBridge Join
 
+**Using Sheetwalk or TurnLinks?** [Build an editable strip](STRIPS.md), inspect the joins against the CT and keep or remove individual seams. For separated fragments, [compare the layers across a tear](CROSSINGS.md).
+
+## VOLUTA maps
+
 Join connected **354 of 500 registered VOLUTA maps** into **36 strips** across five scans. All 318 selected boundaries followed the published order. The [CT study](JOIN_CT.md) follows 274 seams through four of the scans.
 
 [All 36 strips](results/join-strips.csv) · [318 seams](results/join-seams.csv) · [Controls](results/join-controls.csv) · [Mask and t2 checks](results/join-mask.csv) · [Build instructions](#reproduce) · [Credits](NOTICE.md#turn-refinement-and-scan-atlas)

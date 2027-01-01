@@ -83,6 +83,32 @@ class Distances:
             self.nearest.ctypes.data,
         )
 
+    def cells(self, mesh, valid):
+        """Identify the nearest valid cell independently for each query."""
+        g = xyz(mesh, 3)
+        mask = np.ascontiguousarray(valid, dtype=np.uint8)
+        if (
+            not self.index
+            or self.owner is not None
+            or mask.shape != (g.shape[0] - 1, g.shape[1] - 1)
+        ):
+            raise ValueError("Invalid grid, face mask or index")
+        ptr, num = ct.c_void_p, ct.c_int
+        apply = self.lib.update_cells
+        apply.argtypes = [ptr, ptr, ptr, num, num, ct.c_double, ptr, ptr]
+        apply.restype = None
+        self.d2.fill(np.inf)
+        self.nearest.fill(-1)
+        apply(
+            self.index,
+            g.ctypes.data,
+            mask.ctypes.data,
+            *g.shape[:2],
+            self.limit,
+            self.d2.ctypes.data,
+            self.nearest.ctypes.data,
+        )
+
     def __enter__(self):
         return self
 

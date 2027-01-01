@@ -1,5 +1,13 @@
 # Data credits
 
+## Joined strips
+
+The [seam views](STRIPS.md) use the level-2 masked scans of PHerc0332 and PHerc1451, sampled on new cuts through the [Sheetwalk](https://github.com/musicowololo-source/sheetwalk/releases/tag/scrolls-1.1.0) winding grids by musicowololo-source. The two images, the rendered surface textures and the underlying scan data carry [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). We added a view of each cut, a projection onto the CT slice and coloured traces.
+
+Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone, Paul Henderson, Hendrik Schilling, Forrest McDonald, David Josey, Youssef Nader, C. Seth Parker and W. Brent Seales. [Vesuvius Challenge – CT Scans of Herculaneum Papyri](https://scrollprize.org/data). Vesuvius Challenge.
+
+[Trace comparisons](STRIP_TESTS.md) also use [TurnLinks](https://github.com/marttibot/turnlinks-data/tree/b5dad31f7175f40059235f3c7653aedede4c151e), [hand-traced fibres](https://dl.ash2txt.org/other/annotators/fibers_db/), [Stos](https://huggingface.co/scrollprize/stos) and the Winding Join checkout credited below. [Layer comparisons](CROSSINGS.md) use [FiberJoin's panels](https://github.com/rotem4997/fiberjoin/tree/4d9455b7547828dcace62ec214911b9a3ad19a1a/results) and cite the [plymatch results](https://github.com/CarlQLange/vesuvius-plymatch/blob/8c2031e029a9bea10990c86c0a844c59fa3df974/docs/results.md).
+
 ## Turn refinement and scan atlas
 
 The [scroll desk](SCROLL_DESK.md) also uses all 862 secondary pieces, 1,362 Studio ink maps and the available defect coordinates from these five releases. The reader adds nearest-node lookup, new edge estimates, geometry-based warnings, local M7 refitting on PHerc0139 and independent CT fields. Source data, registered views, profiles and model files remain local. The derived data retain their source terms. The published tables contain aggregate counts and measurements.

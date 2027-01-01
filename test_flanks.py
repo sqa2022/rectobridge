@@ -2,7 +2,9 @@ import unittest
 from unittest.mock import patch
 
 import numpy as np
+
 from flank_check import audit
+from flank_probe import predict
 from flanks import predict_intervals, transfer
 from overlap_inputs import neighbours
 
@@ -13,6 +15,27 @@ def samples():
 
 
 class TransferTest(unittest.TestCase):
+    def test_probe_translation_and_batching(self):
+        a = samples()
+        a = a[abs(a[:, 0] - 100) > 20]
+        q = np.array([[98, 1], [110, 3]], float)
+        pred = predict(a, q, 100, 0.2)
+        np.testing.assert_allclose(pred, q + [12, -3], atol=1e-8)
+        np.testing.assert_allclose(predict(a[::-1], q[:1], 100, 0.2), pred[:1])
+        with self.assertRaises(ValueError):
+            transfer(a, 100, 0.2, mode="unknown")
+
+    def test_probe_hides_every_fourth_band(self):
+        a = samples()
+        a[:, 3] += np.sin(a[:, 0] / 6)
+        valid = a[:, 0] // 40 == 1
+        before = predict_intervals(a, 0.2, valid, predictor=predict)
+        a[(a[:, 0] // 40) % 4 == 1, 2:] = np.nan
+        after = predict_intervals(a, 0.2, valid, predictor=predict)
+        np.testing.assert_allclose(before, after)
+        self.assertTrue(np.isfinite(before[valid]).all())
+        self.assertTrue(np.isnan(before[~valid]).all())
+
     def test_known_translation(self):
         a = samples()
         fit = transfer(a, 100, 0.2)
