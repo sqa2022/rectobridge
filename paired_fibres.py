@@ -91,7 +91,9 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("inputs", type=Path, nargs="+")
     parser.add_argument(
-        "--method", choices=["rim", "anchored", "contact", "smooth"], default="rim"
+        "--method",
+        choices=["rim", "anchored", "contact", "smooth", "fused", "pooled"],
+        default="rim",
     )
     parser.add_argument("--exclude", type=Path, nargs="+", default=[])
     a = parser.parse_args()

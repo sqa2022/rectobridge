@@ -1,5 +1,7 @@
 # RectoBridge Unwrapping
 
+[Fill a gap with a second trace](WINDING_FUSION.md) · [Explore 22 scans and download editable panels](PANELS.md)
+
 [Rebuild the desk](DESK_REPLAY.md) · [Layer inventory](results/desk-layers.csv) · [Point distances](results/desk-smooth.csv) · [Alert audit](results/desk-defects.csv) · [Independent surfaces](results/desk-strips.csv) · [CT fields](results/desk-fields.csv)
 
 The local reader follows a point from an ink map to a sheet in a scan. The **Registered ink** tab covers 500 primary turns and all 862 secondary pieces across the [five VOLUTA releases](NOTICE.md#turn-refinement-and-scan-atlas). Use **Find nearby layers** to compare the nearest grid nodes on the same and adjacent turns. **Export point** writes the native coordinates and support flags. A file on disk is sufficient to run the reader offline.

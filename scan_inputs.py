@@ -21,6 +21,71 @@ TURNS = {
     "PHercParis4": ("voluta-paris4", "e253afbde5f20b1b3d7671ce8dfc0b8a8daa9324"),
 }
 INVENTORIES = {
+    "0125": (
+        "PHerc0125",
+        2,
+        "bbb1b6314584dc898e51fdc905da8ec49219a57db9cd674a58087bfa8f913713",
+    ),
+    "0191": (
+        "PHerc0191",
+        2,
+        "113d31f0c64bc98aeedb4101a27d4a37407a11e5132f78458f5aca549831619c",
+    ),
+    "0257": (
+        "PHerc0257",
+        2,
+        "f6215024f82a8b8a8019dda7a095985a07dcc120b1bcfaa6ce0e1bc4ef6e2405",
+    ),
+    "0268": (
+        "PHerc0268",
+        2,
+        "fe43d4f25c446caa3c1b54c97a97a8d4aceb8e1e0744f230ff2f528d54b870bb",
+    ),
+    "0306B": (
+        "PHerc0306B",
+        2,
+        "35476c62ff86ca973aec6091dd56cb29aa4472f6cb2ba4532e153ba1e52fba42",
+    ),
+    "0343": (
+        "PHerc0343",
+        2,
+        "57f9ccf807e6b47520e0ec7f8174245c7574e74a6d3184d8e8ce8367a059e129",
+    ),
+    "0800": (
+        "PHerc0800",
+        2,
+        "52eec7f34a48d4f9d50710510b9bb1f054972401c46443c28a95699b24b65903",
+    ),
+    "0813": (
+        "PHerc0813",
+        2,
+        "7ea4cf3d6a889ae675cb8ce651c7ca3e621b5060df8b0eef0c2c581f6cbc9e92",
+    ),
+    "0826": (
+        "PHerc0826",
+        2,
+        "b40bbc88ae720f05e8a7708281e4e571965e82777a9f3c2342a154c494dff795",
+    ),
+    "1218": (
+        "PHerc1218",
+        2,
+        "f92d86f261153843a858b04498be9572f4dfcff461eee6d0e099a76809438dbd",
+    ),
+    "1447": (
+        "PHerc1447",
+        2,
+        "d91c0f9dc072b0f07dbac76c448019c1084e5ad29d824a102f1e761e162d95d4",
+    ),
+    "1451-1": (
+        "PHerc1451",
+        1,
+        "7af8a980bd8305dd531425475dd4c3dfcf7c76220aaab827edc089cf2824c3d3",
+    ),
+    "0332-1": (
+        "PHerc0332",
+        1,
+        "c05df1136ca5abd3f9658757bd6861b4eb9577afe61dd1f55aebe70e4ebc613f",
+    ),
     "0846A": (
         "PHerc0846A",
         2,
@@ -117,8 +182,11 @@ def inventory(prefix):
 
 def index(label, path, fetch):
     scroll, level, expected = INVENTORIES[label]
-    scan = REGIONS[scroll]["scan"]
-    prefix = f"{scroll}/representations/predictions/surfaces/{scan}-surface-20260413222639-surface-m7-L0-th0.2.zarr/{level}/"
+    if scroll in ("PHerc1451", "PHerc0332"):
+        scan, source = SCROLLS[scroll][0], 2
+    else:
+        scan, source = REGIONS[scroll]["scan"], 0
+    prefix = f"{scroll}/representations/predictions/surfaces/{scan}-surface-20260413222639-surface-m7-L{source}-th0.2.zarr/{level}/"
     if path.is_file():
         records = json.loads(path.read_bytes())
     elif fetch:

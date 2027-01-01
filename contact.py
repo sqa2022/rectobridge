@@ -17,11 +17,11 @@ SHAPE = (10487, 3311, 3311)
 STRIDE = BLOCK**3 // 8
 
 
-def pack(cache, index, folder):
+def pack(cache, index, folder, shape=SHAPE):
     """One bit per predicted voxel. Missing bricks have a separate address."""
     blosc.set_nthreads(1)
-    records = inputs(cache, index, SHAPE)
-    lookup = np.full(tuple((v + BLOCK - 1) // BLOCK for v in SHAPE), -1, "<i4")
+    records = inputs(cache, index, shape)
+    lookup = np.full(tuple((v + BLOCK - 1) // BLOCK for v in shape), -1, "<i4")
     folder.mkdir(parents=True, exist_ok=False)
     with (folder / "paper.bin").open("xb") as out:
         for z in sorted(records):
@@ -32,14 +32,14 @@ def pack(cache, index, folder):
 
 
 class Contact:
-    def __init__(self, folder, library):
+    def __init__(self, folder, library, shape=SHAPE):
         self.fn = ct.CDLL(str(library.resolve(strict=True))).contact
         p, i = ct.c_void_p, ct.c_int
         self.fn.argtypes = [p, p, i, i, i, i, p, i, i, p]
         self.bits = np.memmap(folder / "paper.bin", mode="r", dtype="u1")
         self.keys = np.ascontiguousarray(np.load(folder / "lookup.npy"), dtype="i4")
         if (
-            self.keys.shape != tuple((v + BLOCK - 1) // BLOCK for v in SHAPE)
+            self.keys.shape != tuple((v + BLOCK - 1) // BLOCK for v in shape)
             or self.keys.min() < -1
             or (1 + int(self.keys.max())) * STRIDE != len(self.bits)
         ):

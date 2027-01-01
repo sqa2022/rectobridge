@@ -1,5 +1,7 @@
 # Follow a sheet from the flat view back to the scan
 
+[Compare winding fits on two scrolls](WINDING_FUSION.md) · [Open the panel gallery](PANELS.md)
+
 [Build the reading room](UNROLL_REPLAY.md) · [Data credits](NOTICE.md#whole-scans-and-the-reading-room) · [Surface scores](results/unroll-variants.csv) · [Fibre scores](results/unroll-fibres.csv)
 
 Open **Fibres**, pick a long view and drag the divider between the native CT texture and Reader V5. Each marker A, B or C selects a 129 × 129 pixel XY section. The four panels put the raw scan beside the independent strip, VOLUTA and the selected refinement at precisely the same height. The eight views have 24 such comparisons. Clicking a point pins its approximate XYZ. Use the edition selector to keep the location while changing the surface.

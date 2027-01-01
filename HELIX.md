@@ -1,5 +1,7 @@
 # Two long surfaces from a mask
 
+[Download the largest panels from 22 scans](PANELS.md)
+
 [Strips](results/helix-strips.csv) · [Before revisiting the mask](results/helix-initial.csv) · [Reference coverage](results/helix-alignment.csv) · [Planar maps](results/helix-flat.csv) · [Source credits](NOTICE.md#radial-tracing)
 
 The longest strip in PHerc0139 spans 26.01 turns. The largest by area spans 22.94 turns. Both come from the same M7 predictions. Neither needs a starting point on the sheet or the t2 registrations. The survey uses a fixed scroll centre and covers native Z from 1344 to 8640 exclusive.

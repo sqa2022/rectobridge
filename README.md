@@ -48,6 +48,10 @@ Starting with one winding, the model searches the M7 surface prediction for the 
 
 ## Unwrap a scan
 
+[Explore 22 scans](PANELS.md) or [download the offline viewer](https://raw.githubusercontent.com/sqa2022/rectobridge/main/results/winding-index.html). Point to a spot on the flat page to find it in the roll. Each scan has an editable panel for VC3D.
+
+[Following a winding through a gap](WINDING_FUSION.md) compares two surfaces at the same cut through a scan. Fitting one to the other raises the share of fibre samples within a quarter turn from 41.39% to 46.84% on PHerc1451 and from 50.13% to 56.12% on PHerc0332.
+
 Start with an [M7 prediction](RIM.md#trace-directly-from-m7) to trace an ordered set of surfaces. The [largest connected strip on PHerc0139](HELIX.md) spans **22.94 turns** and covers **830.37 cm²**.
 
 The [atlas](RIM.md#trace-directly-from-m7) contains 528 sections from 11 scans. The [scroll desk](SCROLL_DESK.md) links 1,362 registered VOLUTA maps to their underlying scans. [Build a reader for one scan](DESK_REPLAY.md#one-independent-scan) or [trace from a single click](POINT.md).

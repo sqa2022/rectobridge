@@ -1,0 +1,17 @@
+{
+  "turn": "PHerc1451_t048",
+  "row": 17,
+  "column": 9,
+  "xyz_l2": [
+    2965,
+    2841,
+    14521
+  ],
+  "blocks": 195,
+  "empty_background_blocks": 8,
+  "coverage": [
+    0.85400390625,
+    0.908935546875
+  ],
+  "source": "https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc1451/volumes/20260319101107-2.399um-0.2m-78keV-masked.zarr/2"
+}

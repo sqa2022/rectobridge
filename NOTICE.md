@@ -1,5 +1,11 @@
 # Data credits
 
+## Winding details
+
+The [route collection](https://github.com/sqa2022/rectobridge/blob/main/WINDING_FUSION.md) contains seam coordinates derived from [TurnLinks](https://github.com/marttibot/turnlinks-data/tree/b5dad31f7175f40059235f3c7653aedede4c151e) by marttibot and [Sheetwalk](https://github.com/musicowololo-source/sheetwalk/releases/tag/scrolls-1.1.0) by musicowololo-source. The panel archives and the interactive gallery use surfaces traced from EduceLab and Vesuvius Challenge M7 predictions with fitted UV control points. The source volume, sampling and original panel are recorded in each archive. These derived data carry the [CC BY-NC 4.0 licence](https://creativecommons.org/licenses/by-nc/4.0/). The comparison on PHerc0332 also uses [AxWraps](https://github.com/axquiles/AxWraps/releases/tag/v1.2.0) by axquiles and [scrollturns](https://github.com/NikhilGogu/scrollturns) by NikhilGogu through the corresponding TurnLinks releases. See the CT credit below.
+
+The CT views, support maps and 21 × 21 grids in `results/winding` use the scan authorship and [CC BY-NC 4.0 terms](https://creativecommons.org/licenses/by-nc/4.0/) below. The samples come from PHerc1451 (20260319101107) and PHerc0332 (20251211183505). RectoBridge registers [Sheetwalk](https://github.com/musicowololo-source/sheetwalk/releases/tag/scrolls-1.1.0) grids to [AndreasHad04's winding maps](https://github.com/AndreasHad04), resamples the surface and fits it to the M7 prediction. The views use contrast-adjusted CT sections and a projection through the paper. The comparison tables use [TurnLinks](https://github.com/marttibot/turnlinks-data) and the fibre scorer by [Abd-Elilah Tauil](https://github.com/TAUIL-Abd-Elilah/spiral-fit-repair).
+
 ## Joined strips
 
 The [seam views](STRIPS.md) use the level-2 masked scans of PHerc0332 and PHerc1451, sampled on new cuts through the [Sheetwalk](https://github.com/musicowololo-source/sheetwalk/releases/tag/scrolls-1.1.0) winding grids by musicowololo-source. The two images, the rendered surface textures and the underlying scan data carry [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). We added a view of each cut, a projection onto the CT slice and coloured traces.

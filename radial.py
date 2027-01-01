@@ -16,6 +16,7 @@ from scipy.ndimage import find_objects, gaussian_filter, label
 from repair import write_mesh
 
 SIDE = 192
+MAX_RADII = 12288
 SCAN = "20250728140407"
 MICRONS = 9.362
 
@@ -96,7 +97,7 @@ class Kernels:
             volume.ndim != 3
             or volume.dtype != np.uint8
             or not 0 < angles <= 32768
-            or not 0 < radii <= 8192
+            or not 0 < radii <= MAX_RADII
             or radii % 8
             or scale not in (1, 2, 4)
         ):
@@ -116,7 +117,7 @@ class Kernels:
             or packed.dtype != np.uint8
             or len(packed) % 2
             or packed.shape[1] != 2 * grid.angles
-            or not 1 <= packed.shape[2] <= 1024
+            or not 1 <= packed.shape[2] <= MAX_RADII // 8
             or not 1 <= minimum <= 2**30
             or not 0 <= cost_limit <= 255
             or not 1 <= capacity <= 256
@@ -215,7 +216,10 @@ def patches(groups, grid, min_cm2=0.3):
         r = np.full((y.max() - row + 1, x.max() - col + 1), np.nan, "f4")
         r[y - row, x - col] = points[:, 1] * 0.5
         for dr, dc, radii in connected(regularize(r)):
-            patch = Patch(row + dr, col + dc, np.rint(radii * 8).astype("<u2"))
+            fixed = np.rint(radii * 8)
+            if fixed.max() > np.iinfo(np.uint16).max:
+                raise ValueError("Surface exceeds the 16-bit chart radius")
+            patch = Patch(row + dr, col + dc, fixed.astype("<u2"))
             area = area_cm2(patch.xyz(grid), grid.voxel_um)
             if area >= min_cm2:
                 yield patch, area

@@ -15,6 +15,7 @@ from numcodecs import blosc
 
 from bands import REGIONS
 from radial import (
+    MAX_RADII,
     Grid,
     Kernels,
     Patch,
@@ -28,6 +29,17 @@ from radial import (
 
 BLOCK = 192
 REGIONS_USED = {
+    "PHerc0125": (5210, 2097, 2097),
+    "PHerc0191": (4745, 2097, 2097),
+    "PHerc0257": (4718, 2097, 2097),
+    "PHerc0268": (3709, 3037, 3037),
+    "PHerc0306B": (3975, 2213, 2213),
+    "PHerc0343": (4500, 2149, 2149),
+    "PHerc0800": (6075, 2467, 2467),
+    "PHerc0813": (4249, 1987, 1987),
+    "PHerc0826": (4230, 2043, 2043),
+    "PHerc1218": (5812, 1899, 1899),
+    "PHerc1447": (6075, 2086, 2086),
     "PHerc0139": (5244, 1656, 1656),
     "PHerc0175A": (3187, 2341, 2341),
     "PHerc0175B": (3975, 2404, 2404),
@@ -223,7 +235,7 @@ def main():
         )
         * 64
     )
-    if radii > 8192:
+    if radii > MAX_RADII:
         raise ValueError("XY extent too large")
     lib = Kernels(a.library)
     work = a.out / "sectors"

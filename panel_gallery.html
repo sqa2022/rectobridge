@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RectoBridge · From roll to page</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f1e9;color:#1d2b30;font:16px/1.55 system-ui, sans-serif}
+main{max-width:1260px;padding:clamp(14px,3vw,50px);margin:auto}
+header,nav,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+h1,h2{font:normal clamp(32px,4vw,52px)/1.18 Georgia,serif;margin:7px 0}
+h2{font-size:23px}
+small,footer{font-size:13px;color:#506260}
+strong{font-weight:620}
+a{color:inherit}
+select,button,nav a{font:inherit;border:1px solid #afb9b3;border-radius:6px;padding:7px 12px;color:inherit;background:transparent;cursor:pointer}
+nav a{background:#174847;color:white;text-decoration:none;border-color:#174847}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article{min-width:0;color:#f7f6ec;background:#142227;border-radius:6px;padding:12px 20px 10px}
+article small{color:#b8c8c7}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1.22;cursor:crosshair}
+#space{cursor:grab;touch-action:none}
+#space:active{cursor:grabbing}
+.legend{padding:10px 0;align-items:center;min-height:60px}
+#ramp{display:inline-block;margin:0 10px;width:105px;height:8px;border-radius:5px;background:linear-gradient(90deg,#56d4da,#cec2ae,#fc9f48)}
+#position{font:14px/1.5 ui-monospace,monospace}
+#angle{accent-color:#f8bb69;max-width:100px;vertical-align:middle}
+#summary{font-variant-numeric:tabular-nums}
+footer{border-top:1px solid #c8ccc4;padding:16px 0}
+@media(max-width:780px){.views{grid-template-columns:1fr}article{padding:9px 13px}button,select,nav a{padding:6px}main{padding:14px}}
+</style>
+<main>
+<header>
+<div><small>RectoBridge &nbsp; / &nbsp; Herculaneum papyri</small><h1>From roll to page</h1></div>
+<nav><select aria-label="Scan" id="scan"></select><button id="next">Next →</button><a id="link">Get panel ↓</a></nav>
+</header>
+<p id="summary"></p>
+<div class="views">
+<article><header><h2>Inside the roll</h2><label><small>Rotate </small><input type="range" min="-180" max="180" id="angle" value="-32"></label></header>
+<canvas width="880" height="720" id="space" aria-label="3D view of the traced panel"></canvas></article>
+<article><header><h2>Flattened surface</h2><small id="size"></small></header>
+<canvas width="880" height="720" id="page" aria-label="Planar UV position of the same vertices"></canvas></article>
+</div>
+<div class="legend"><small>Low Z<span id="ramp"></span>High Z</small><output id="position"></output></div>
+<p>Drag the roll to rotate. Point to either view to locate a vertex on the other side. The selection shows scan coordinates in level-zero voxels and page coordinates in millimetres.</p>
+<footer>Each view samples up to 16,000 vertices on the largest panel of a scan. Colour follows scan height. The download includes all vertices and UV controls. <a href="https://github.com/sqa2022/rectobridge/blob/main/PANELS.md">Open in VC3D</a>.
+<p>Panels traced and flattened from M7 surface predictions. Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone, Paul Henderson, Hendrik Schilling, Forrest McDonald, David Josey, Youssef Nader, C. Seth Parker and W. Brent Seales. <a href="https://scrollprize.org/data">Vesuvius Challenge – CT Scans of Herculaneum Papyri</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</p></footer>
+</main>
+<script>
+const panels=/*PANELS*/
+const el = id => document.getElementById(id)
+const select=el('scan'), angle=el('angle'), left=el('space'), right=el('page')
+const layers=[left,right].map(c=>{
+  const image=document.createElement('canvas')
+  image.width=c.width
+  image.height=c.height
+  return {c,image,ctx:c.getContext('2d')}
+})
+const palette=Array.from({length:256},(_,i)=>{
+  const colors=[[86,212,218],[206,194,174],[252,159,72]]
+  const k=i<128?0:1, f=(i%128)/127
+  return 'rgb('+colors[k].map((a,j)=>Math.round((1-f)*a+f*colors[k+1][j])).join(',')+')'
+})
+let row,pts,current=0,drag=null
+function render(layer,plane) {
+  const {image}=layer, ctx=image.getContext('2d')
+  const t=angle.value*Math.PI/180, cs=Math.cos(t), sn=Math.sin(t)
+  const pos=pts.map(([x,y,z,u,v])=>{
+    if (plane) return [u,v,0]
+    const depth=x*sn+y*cs
+    return [x*cs-y*sn,z*.82-depth*.572,depth*.82+z*.572]
+  })
+  const limits=[0,1].map(k=>{
+    const v=pos.map(p=>p[k])
+    return [Math.min(...v),Math.max(...v)]
+  })
+  const [w,h]=limits.map(a=>a[1]-a[0])
+  const scale=Math.min((image.width-45)/Math.max(w,1),(image.height-45)/Math.max(h,1))
+  if(plane) el('size').textContent=[w,h].map(s=>(s*row.um/1000).toFixed(1)).join(' × ')+' mm'
+  layer.xy=pos.map(([x,y])=>[(x-limits[0][0]-w/2)*scale+440,(y-limits[1][0]-h/2)*scale+360])
+  ctx.clearRect(0,0,880,720)
+  const order=pos.map((_,i)=>i)
+  if (!plane) order.sort((a,b)=>pos[a][2]-pos[b][2])
+  for(const i of order) {
+    const [x,y]=layer.xy[i]
+    ctx.fillStyle=palette[pts[i][5]]
+    ctx.fillRect(x-1.85,y-1.85,3.7,3.7)
+  }
+}
+function focusPoint(i) {
+  current=i
+  for (const {ctx,xy,image} of layers) {
+    const [x,y]=xy[i]
+    ctx.clearRect(0,0,880,720)
+    ctx.drawImage(image,0,0)
+    ctx.beginPath()
+    ctx.arc(x,y,12,0,2*Math.PI)
+    ctx.strokeStyle='#11212a'
+    ctx.lineWidth=7
+    ctx.stroke()
+    ctx.strokeStyle='white'
+    ctx.lineWidth=3
+    ctx.stroke()
+  }
+  const p=pts[i]
+  el('position').textContent='XYZ  '+p.slice(0,3).map(Math.round).join('  ')+'    |    UV  '+p.slice(3,5).map(x=>(x*row.um/1000).toFixed(2)).join('  ')+' mm'
+}
+function load() {
+  row=panels[select.selectedIndex]
+  const data=Uint8Array.from(atob(row.points),c=>c.charCodeAt(0))
+  const view=new DataView(data.buffer)
+  pts=Array.from({length:data.length/10},(_,i)=>{
+    const read=k=>view.getUint16(10*i+2*k,true)
+    return [...row.origin.map((a,k)=>a+row.scale[k]*read(k)),read(2)>>8]
+  })
+  el('summary').textContent=row.name+'  ·  Volume '+row.id+'  ·  '+row.area.toFixed(2)+' cm²  ·  '+row.count.toLocaleString('en-US')+' vertices'
+  el('link').href='https://github.com/sqa2022/rectobridge/raw/refs/heads/main/results/panels/'+row.name+'.zip'
+  angle.value=-32
+  render(layers[0],false)
+  render(layers[1],true)
+  focusPoint(0)
+}
+function pick(e,layer) {
+  const box=layer.c.getBoundingClientRect()
+  const x=(e.clientX-box.left)*880/box.width, y=(e.clientY-box.top)*720/box.height
+  let best=Infinity,id=0
+  for(let i=0;i<layer.xy.length;i++) {
+    const pt=layer.xy[i], d=(pt[0]-x)**2+(pt[1]-y)**2
+    if(d<best){best=d;id=i}
+  }
+  focusPoint(id)
+}
+function rotate(){render(layers[0],false);focusPoint(current)}
+angle.oninput=rotate
+for (const layer of layers) {
+  layer.c.onpointermove=e=>{
+    if(drag && layer.c===left) {
+      angle.value=((drag.angle+e.clientX-drag.x+900)%360)-180
+      rotate()
+    } else pick(e,layer)
+  }
+  layer.c.onpointerdown=e=>{
+    pick(e,layer)
+    if(layer.c===left){drag={angle:+angle.value,x:e.clientX};left.setPointerCapture(e.pointerId)}
+  }
+}
+left.onlostpointercapture=()=>{drag=null}
+for (const p of panels) select.add(new Option(p.name,p.name))
+select.onchange=load
+el('next').onclick=()=>{select.selectedIndex=(select.selectedIndex+1)%panels.length;load()}
+load()
+</script>
+</html>

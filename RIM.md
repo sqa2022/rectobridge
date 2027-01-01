@@ -1,5 +1,7 @@
 # Following fibres across the margins of a scroll
 
+[Compare winding fits on two scrolls](WINDING_FUSION.md) · [Open the panel gallery](PANELS.md)
+
 [Build and score](RIM_REPLAY.md) · [Turn support](results/rim-turns.csv) · [Fibre comparisons](results/rim-paired.csv) · [Scan atlas](results/atlas-scans.csv) · [Credits](NOTICE.md#turn-refinement-and-scan-atlas)
 
 A small gap can leave a long hand-traced fibre without two surfaces to locate it. We extend the edge of an existing grid by up to two nodes and halve its pitch. On PHerc0139 this increases the share of fibre samples bracketed by surfaces from 82.30% to 85.77% while retaining every original triangle. Allowing the surface to bend improves winding consistency further, at a cost in distance to the reference maps.

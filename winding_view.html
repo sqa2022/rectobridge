@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RectoBridge · Inspect a winding</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;margin:0;background:#141b21;color:#f4f0de}
+main{max-width:1100px;margin:auto;padding:3vw}
+h1{font:500 clamp(30px,5vw,52px) Georgia,serif;margin:0} h2{font:500 17px system-ui;margin:8px 0}
+section{display:flex;gap:1.5rem;flex-wrap:wrap}article{flex:1 1 270px}
+canvas{background:#101418;width:100%;height:auto;display:block;aspect-ratio:1}
+footer,small{font-size:13px;color:#a8b7c1}label{display:inline-flex;gap:.5em;margin:0 1em .3em 0}
+input{accent-color:#44eedc;vertical-align:middle}input[type=range]{width:min(450px,60vw)}
+button{color:inherit;background:transparent;font:inherit;border:1px solid #718388;border-radius:4px;padding:.25em .75em}
+footer{margin-top:2em}a{color:inherit}output{font-variant-numeric:tabular-nums}
+</style>
+<main>
+<small id="volume"></small>
+<h1 id="name"></h1>
+<p>Follow the same section through the scan and across the patch. Move the slider to change depth. Point at the texture to read a surface vertex.</p>
+<label style="color:#ffb242"><input type="checkbox" id="old" checked>Primary turn</label>
+<label style="color:#44eedc"><input type="checkbox" id="extra" checked>Added patch</label>
+<section>
+<article><h2>CT · XY section</h2><canvas width="498" height="498" id="xy"></canvas></article>
+<article><h2>Surface · maximum across 7 samples</h2><canvas width="498" height="498" id="uv"></canvas></article>
+</section>
+<p><label>Slice <input type="range" min="0" max="24" value="12" id="z"></label> <output id="position"></output> <button type="button" id="home">Centre</button></p>
+<output id="coords"></output>
+<footer>The scan uses level 2 (9.596 µm). XYZ values refer to level 0 (2.399 µm). The dots mark grid edge crossings. The texture shows a 1.73 mm patch.</footer>
+<footer>Adapted from Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone, Paul Henderson, Hendrik Schilling, Forrest McDonald, David Josey, Youssef Nader, C. Seth Parker and W. Brent Seales, <a href="https://scrollprize.org/data">Vesuvius Challenge – CT Scans of Herculaneum Papyri</a>. Winding inputs by <a href="https://github.com/musicowololo-source/sheetwalk">Sheetwalk</a> and <a href="https://github.com/AndreasHad04">AndreasHad04</a>. Crops, projections and surface data under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</footer>
+</main>
+<script>
+const data = /*CASE*/
+const field = id => document.getElementById(id)
+const xy = field('xy').getContext('2d'), uv = field('uv').getContext('2d')
+const z = field('z')
+field('volume').textContent = data.volume + '  /  ' + data.surface
+field('name').textContent = data.scan + ' · Winding detail'
+function loadImage(b64) {
+  const image = new Image()
+  image.onload = draw
+  image.src = 'data:image/png;base64,' + b64
+  return image
+}
+const texture = loadImage(data.texture)
+const stack = data.frames.map(f => loadImage(f.ct))
+function mark(ctx, x, y, colour) {
+  ctx.fillStyle = colour
+  ctx.beginPath()
+  ctx.arc(x,y,2.5,0,Math.PI*2)
+  ctx.fill()
+}
+function draw() {
+  const f = data.frames[z.value]
+  field('position').textContent = 'Z ' + f.z + ' · level 2'
+  if (!texture.complete || !stack[z.value].complete) return
+  xy.drawImage(stack[z.value],0,0,498,498)
+  uv.drawImage(texture,0,0,498,498)
+  if (field('old').checked)
+    for (const [x,y] of f.a) mark(xy,2*x+1,2*y+1,'#ffb242')
+  if (field('extra').checked)
+    for (const [x,y,u,v] of f.b) {
+      mark(xy,2*x+1,2*y+1,'#44eedc')
+      mark(uv,(9*u+.5)*498/181,(9*v+.5)*498/181,'#44eedc')
+    }
+}
+function describe(u,v) {
+  const xyz = data.xyz[v][u].map(x=>x.toFixed(1)).join(' , ')
+  const support = data.flags[v][u]===4 ? 'M7 refit' : 'Transferred'
+  field('coords').textContent = support + '  ·  XYZ  ' + xyz
+}
+field('uv').onpointermove = e => {
+  const box = field('uv').getBoundingClientRect()
+  const grid = pos => Math.max(0,Math.min(20, Math.round((pos*181-.5)/9)))
+  describe(grid((e.clientX-box.left)/box.width),grid((e.clientY-box.top)/box.height))
+}
+for (const id of ['z','old','extra']) field(id).oninput=draw
+field('home').onclick=()=>{z.value=12;draw();describe(10,10)}
+describe(10,10)
+draw()
+</script>
+</html>

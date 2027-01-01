@@ -143,6 +143,17 @@ class KernelTests(unittest.TestCase):
         groups = self.ops.trace(np.packbits(data, axis=-1), grid)
         self.assertEqual(sorted(map(len, groups)), [512, 512])
 
+    def test_large_field_keeps_outer_shell(self):
+        rays = self.ops.sample(np.zeros((48, 12, 13), "u1"), (6, 5), 64, 9216, 4)
+        self.assertFalse(rays.any())
+        rays[:, :, 1100] = 0b00111100
+        (group,) = self.ops.trace(rays, Grid(0, angles=32))
+        np.testing.assert_array_equal(group[:, 1], 2 * 8800 + 7)
+        from radial import patches
+
+        with self.assertRaisesRegex(ValueError, "16-bit"):
+            list(patches([group], Grid(0, angles=32)))
+
     def test_invalid_dimensions_do_not_reach_kernel(self):
         with self.assertRaises(ValueError):
             self.ops.trace(np.zeros((100, 32, 8), "u1"), Grid(100))
